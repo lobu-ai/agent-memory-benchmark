@@ -247,6 +247,30 @@
         },
         "judge_calls": 9,
         "judge_cost_usd": 0.0038
+      },
+      "device-sqlite": {
+        "tests_graded": 40,
+        "passed": 35,
+        "retrieval_tests": 40,
+        "mean_source_recall_at_k": 0.9708,
+        "all_sources_retrieved": 37,
+        "mean_memory_tool_calls": 8.22,
+        "mean_unique_memories_seen": 44.92,
+        "accuracy": 0.875,
+        "per_persona": {
+          "morgan": {
+            "n": 40,
+            "passed": 35
+          }
+        },
+        "ingested_interactions": 0,
+        "checkpoints": 1,
+        "retried_interactions": 0,
+        "agent_cost_usd": {
+          "tests": 0.219
+        },
+        "judge_calls": 36,
+        "judge_cost_usd": 0.013
       }
     },
     "paired": {
@@ -291,6 +315,12 @@
         "remote-tools_only_passed": 0,
         "lobu-tools_only_passed": 2,
         "mcnemar_p": 0.5
+      },
+      "device-sqlite_vs_fts-tools": {
+        "paired_tests": 40,
+        "device-sqlite_only_passed": 3,
+        "fts-tools_only_passed": 3,
+        "mcnemar_p": 1.0
       }
     },
     "retrieval_paired": {
@@ -335,6 +365,12 @@
         "remote-tools_only": 1,
         "lobu-tools_only": 3,
         "mcnemar_p": 0.625
+      },
+      "device-sqlite_vs_fts-tools_all_sources_retrieved": {
+        "paired_tests": 40,
+        "device-sqlite_only": 2,
+        "fts-tools_only": 0,
+        "mcnemar_p": 0.5
       }
     }
   }

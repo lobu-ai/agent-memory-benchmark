@@ -394,6 +394,9 @@ file nor ingests its rows into Lobu.
 4. Run `ingest` for the same persona and test sample. This stage confirms the
    source checkpoint and reads a witness row through the paired device.
    Then run `evaluate` with the same model, sample, and judge as the FTS arm.
+5. Run `scripts/summarize-full-runs.py` with `--dolphin-prefix dolphin-pilot2`
+   and `--dolphin-release <dolphinbench>` to compare outcomes and source recall
+   against the direct FTS5 tool arm on the same questions.
 
 In the example configs, release and output paths resolve from the config
 directory. `./` paths in `runtime_argv` and `memory_from` resolve from this

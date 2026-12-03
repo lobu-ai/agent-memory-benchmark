@@ -15,7 +15,7 @@ from pathlib import Path
 V2_ARMS = ['none', 'fts', 'lobu', 'ontology', 'hybrid']
 DOLPHIN_ARMS = {'fts': 'benchmark-raw-fts', 'lobu': 'benchmark-lobu-events',
                 'fts-tools': 'benchmark-raw-fts', 'lobu-tools': 'benchmark-lobu-events',
-                'remote-tools': 'benchmark-remote-sql'}
+                'remote-tools': 'benchmark-remote-sql', 'device-sqlite': 'benchmark-device-sqlite'}
 
 
 def mcnemar(a, b):
@@ -156,7 +156,7 @@ def dolphin(run_root, prefix='dolphin-full', release=None):
             'agent_cost_usd': {k: round(v, 3) for k, v in cost.items()},
             'judge_calls': len(judge_rows), 'judge_cost_usd': round(sum(r.get('costUsd') or 0 for r in judge_rows), 4)}
     pairs = [('lobu', 'fts'), ('fts-tools', 'fts'), ('lobu-tools', 'lobu'), ('lobu-tools', 'fts-tools'), ('lobu-tools', 'fts'),
-             ('remote-tools', 'fts-tools'), ('remote-tools', 'lobu-tools')]
+             ('remote-tools', 'fts-tools'), ('remote-tools', 'lobu-tools'), ('device-sqlite', 'fts-tools')]
     for first, second in pairs:
         if outcomes.get(first) and outcomes.get(second):
             a_only, b_only, p = mcnemar(outcomes[first], outcomes[second])
