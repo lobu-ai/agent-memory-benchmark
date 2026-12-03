@@ -13,7 +13,7 @@ published to that leaderboard and do not establish a Lobu performance advantage.
 
 ## Reproducible environment and contract checks
 
-Tested with Python 3.14, Bun 1.4.0, OpenCode 2.0.32, and the installed
+Tested with Python 3.14, Bun 1.4.0, Node.js 26, OpenCode 2.0.32, and the installed
 `opencode-go/deepseek-v4.1-flash` model. V4.1 is the exact available model;
 it is not V4. Reuse existing OpenCode authorization. No credentials are copied
 into this repository or model prompts.
