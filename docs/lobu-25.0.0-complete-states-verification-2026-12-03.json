@@ -1,0 +1,1544 @@
+{
+  "status": "verified-bounded-custom-text-only",
+  "canonical_reader": false,
+  "upstream_revision": "2cc8c540bdb87fe6761629b585e727e1c4704520",
+  "manifest": {
+    "dataset": "https://huggingface.co/datasets/xiaowu0162/longmemeval-v2",
+    "selection": "first lexicographically sorted text-only deterministic-grader questions; complete small haystacks",
+    "domain": "web",
+    "question_ids": [
+      "00aa905a",
+      "05cce9b3",
+      "06a5a25f",
+      "06e965cf",
+      "0738c1ac"
+    ],
+    "trajectories": 100,
+    "states": 1737,
+    "files": {
+      "questions.json": "6242e3f60efbfd1630fa4b64038afd2d60685a56ca072372bfa15ff1ce085932",
+      "haystack.json": "8da51a4da8bc6b61114e94aa6ca3116b7b94803990bfa2538ad19a6f0db01549",
+      "trajectories.jsonl": "8f8abf8d67566df38bc1c385dac18132e72dec565d376b4ca25263fbb95d45d9"
+    },
+    "source_revision_metadata": "f152293e235517d504809563c833d7190b8c713b\n363cec9a8e87aa8d9101ce4e600aadbf7031d674056ebe4f969e8424abc5f3c6\n1796254333.401296\n"
+  },
+  "arms": {
+    "none": {
+      "correct": 1,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": true,
+        "05cce9b3": false,
+        "06a5a25f": false,
+        "06e965cf": false,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "False",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "51459d7c314aa8cf0838ae128325d8229af1bdc86cc4bd5ad8ea678be7c7666c",
+          "retrieval_audit": {
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        },
+        "05cce9b3": {
+          "answer": "UNKNOWN",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        },
+        "06a5a25f": {
+          "answer": "You updated the product(s).",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "76c5cf927a22672fb264c0af2180b5b18ddfaf15183d4d0339e9bce61b4d369e",
+          "retrieval_audit": {
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        },
+        "06e965cf": {
+          "answer": "UNKNOWN",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        }
+      },
+      "source_inventory_entries_verified": 0,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.003958349999999999,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 1537,
+        "completion_tokens": 6213,
+        "total_tokens": 7750,
+        "avg_prompt_tokens": 307.4,
+        "avg_completion_tokens": 1242.6,
+        "avg_total_tokens": 1550.0
+      },
+      "query_timing": {
+        "avg_seconds": 8.683186024427414e-06,
+        "p50_seconds": 5.958136171102524e-06,
+        "p95_seconds": 2.8167152777314186e-05,
+        "max_seconds": 2.8167152777314186e-05,
+        "total_seconds": 4.341593012213707e-05
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "643e27327366f74fea6d09527806b49d707138a90d0ad346cb69ed5e21a75215",
+        "per_question.jsonl": "b4ccfbcc3c6810478d8c454fc0f8f02077382c58a8563025ded1e60d5f734128",
+        "opencode-reader-calls.jsonl": "d32fafcf087f98b58f692c98e20a292d4677c7fa29e11ed20e9a70e7a519e12b",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "fts": {
+      "correct": 2,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": true,
+        "05cce9b3": false,
+        "06a5a25f": false,
+        "06e965cf": true,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "False",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "51459d7c314aa8cf0838ae128325d8229af1bdc86cc4bd5ad8ea678be7c7666c",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "4ba5e9cb:4",
+                "characters": 5793,
+                "sha256": "44c84b5f3f52fae483085c9810d498f9a7261378f54c91632e9e159810c6e161"
+              },
+              {
+                "source_id": "4ba5e9cb:2",
+                "characters": 4269,
+                "sha256": "3c7855c87047e50a1e05c3ea584ede4336b29f5f922962c08b2c72e3b9a48e54"
+              },
+              {
+                "source_id": "4ba5e9cb:5",
+                "characters": 5854,
+                "sha256": "9b1416f59e6a08cac78a62d47e6beda212613020f0150b1c394a7049cf735374"
+              },
+              {
+                "source_id": "4ba5e9cb:1",
+                "characters": 27875,
+                "sha256": "0da505113f7cd33d5c4e62fd9c60ab6e9773e679295697fd58eafe4a70514f2d"
+              },
+              {
+                "source_id": "868ad4c0:5",
+                "characters": 14561,
+                "sha256": "8d7ea0019b53648a0ea5b4ba8eab8fb97094185b8508918d37bd3fb6d452209d"
+              },
+              {
+                "source_id": "4ae82e48:0",
+                "characters": 33277,
+                "sha256": "38b38d30d052b36622ec9322fad321e458466df1d606b0970f0fdbd60cadd731"
+              },
+              {
+                "source_id": "4ba5e9cb:3",
+                "characters": 4533,
+                "sha256": "9fa86da9c120473d30f0da1a0f11bd0e4639b0d1b330886f71dfe1636e0cb865"
+              },
+              {
+                "source_id": "8012d4f3:3",
+                "characters": 28406,
+                "sha256": "1ac11e3a5b5b3576acd20b071e4fe5ca578b3413b6d2e823223c767647a984de"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "4ba5e9cb:4",
+            "4ba5e9cb:2",
+            "4ba5e9cb:5"
+          ],
+          "memory_tokens_before_budget": 46881,
+          "memory_tokens_after_budget": 5464
+        },
+        "05cce9b3": {
+          "answer": "Reset",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "add01dc2a7f8115f945b445c43413400afee76c57c290e261db000a03d01bf02",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "4ae82e48:0",
+                "characters": 33277,
+                "sha256": "38b38d30d052b36622ec9322fad321e458466df1d606b0970f0fdbd60cadd731"
+              },
+              {
+                "source_id": "d4949793:10",
+                "characters": 7028,
+                "sha256": "9fb9514c91e27423fa74cdd6df6552612423a993af2713232df73b8b13d9f855"
+              },
+              {
+                "source_id": "5502a021:13",
+                "characters": 33705,
+                "sha256": "c0e23b32c2f0be27b423386ed29345d85549cb484848ccb254034c3abf76a8db"
+              },
+              {
+                "source_id": "56b3344d:0",
+                "characters": 33333,
+                "sha256": "3999567a6a8bf34f56093483dd447859c1963cfa952e674eadfe1edf444edece"
+              },
+              {
+                "source_id": "5502a021:12",
+                "characters": 33695,
+                "sha256": "f8165090772a4c1308e6f9d66dfffee479a2f2cf5c6a9494f50235a12a6c85d4"
+              },
+              {
+                "source_id": "518d6fea:0",
+                "characters": 23941,
+                "sha256": "b79fced2b6098ce4617c0be67fb8261027b7d1545e093d58b647a05724042cd3"
+              },
+              {
+                "source_id": "868ad4c0:6",
+                "characters": 15068,
+                "sha256": "c613851f61367b5cb2be5d6b4d9a8a8d7124f0042351c48e1a88678c674fe558"
+              },
+              {
+                "source_id": "868ad4c0:5",
+                "characters": 14561,
+                "sha256": "8d7ea0019b53648a0ea5b4ba8eab8fb97094185b8508918d37bd3fb6d452209d"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "4ae82e48:0",
+            "d4949793:10"
+          ],
+          "memory_tokens_before_budget": 73180,
+          "memory_tokens_after_budget": 15228
+        },
+        "06a5a25f": {
+          "answer": "You updated the products.",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "abcc601fb349b470c984752c4226711900a912acad914adcf3471adc444e1388",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "518d6fea:0",
+                "characters": 23941,
+                "sha256": "b79fced2b6098ce4617c0be67fb8261027b7d1545e093d58b647a05724042cd3"
+              },
+              {
+                "source_id": "e9a95d4f:19",
+                "characters": 45041,
+                "sha256": "d91a888c6aaefd528b8000e36f25a32c43b72fc3f8322755677f5d55ad07e32d"
+              },
+              {
+                "source_id": "ef39085f:10",
+                "characters": 57626,
+                "sha256": "403a81c4d477300f569e70b489cd29fbfc83c4cfe406013452f7e26d91aa92dd"
+              },
+              {
+                "source_id": "90d36b63:21",
+                "characters": 45384,
+                "sha256": "6995357d2b036a96a072c5d7c11028831e05e8de4e2260198d865939221c6d24"
+              },
+              {
+                "source_id": "90d36b63:33",
+                "characters": 45401,
+                "sha256": "ed58093e818d7053d26ce68871ecf7609b6a5ecfe82b0e86a31684abb8cc2d7e"
+              },
+              {
+                "source_id": "e9a95d4f:21",
+                "characters": 44627,
+                "sha256": "5cafaf16c9e8f08584ca312ad1ce998e6447c605b4200eeb3c384046f41f9c96"
+              },
+              {
+                "source_id": "e9a95d4f:20",
+                "characters": 44630,
+                "sha256": "5c70a017a9562f667b6038327b9c4889e8a55a0cd18e51ed093288933fbc8591"
+              },
+              {
+                "source_id": "2e8f6477:5",
+                "characters": 28474,
+                "sha256": "db6078885b7be5fb489855568f79a7fbddd0db2bdc2e76f55904b22f1ae5e397"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "518d6fea:0"
+          ],
+          "memory_tokens_before_budget": 124840,
+          "memory_tokens_after_budget": 9260
+        },
+        "06e965cf": {
+          "answer": "B",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "9129bb9962b1340f34cae443c372aa39bec5edf67464ce020519a79e11378247",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "2e66df34:2",
+                "characters": 30207,
+                "sha256": "9f5418c046ecbc961d8dd461d2fa9de5d31e6ce009aea19e7111c1b7f8469f04"
+              },
+              {
+                "source_id": "2e8f6477:5",
+                "characters": 28474,
+                "sha256": "db6078885b7be5fb489855568f79a7fbddd0db2bdc2e76f55904b22f1ae5e397"
+              },
+              {
+                "source_id": "4ae82e48:3",
+                "characters": 33033,
+                "sha256": "cada0adc56dbe09639808b8644c07b5bb11aac6b864ddbdfc4190a493e5ba87a"
+              },
+              {
+                "source_id": "1ad1af4b:0",
+                "characters": 33218,
+                "sha256": "b51ae6ca1c309acfeae1352ffab3dea4fb431976d31e8ef4a9a9384c54d0f2f1"
+              },
+              {
+                "source_id": "8012d4f3:2",
+                "characters": 29510,
+                "sha256": "f027119e69997f2c8dac59705cc7d5f54a398448a92883c36a4ec6d0f4c5f732"
+              },
+              {
+                "source_id": "5502a021:4",
+                "characters": 29285,
+                "sha256": "3cb879ae9aa7d12b86045cb150b5cbfb231b876c6de6f9ec071ec99df2a70cfc"
+              },
+              {
+                "source_id": "56b3344d:0",
+                "characters": 33333,
+                "sha256": "3999567a6a8bf34f56093483dd447859c1963cfa952e674eadfe1edf444edece"
+              },
+              {
+                "source_id": "5502a021:2",
+                "characters": 30334,
+                "sha256": "b7c92fee80f254112633eae0b31b04bb96f731e9bad592b233a289d7abbb647f"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "2e66df34:2"
+          ],
+          "memory_tokens_before_budget": 96482,
+          "memory_tokens_after_budget": 11767
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "07d1d6f4:6",
+                "characters": 22735,
+                "sha256": "52502b113581dccdc7873a804a979ca4cd276bb2793ddf9c25881449d44e78ad"
+              },
+              {
+                "source_id": "518d6fea:0",
+                "characters": 23941,
+                "sha256": "b79fced2b6098ce4617c0be67fb8261027b7d1545e093d58b647a05724042cd3"
+              },
+              {
+                "source_id": "07d1d6f4:7",
+                "characters": 15702,
+                "sha256": "6bc1c1dff67392574e4e47efcd84e8289b45e4d94eed20172ce39c3f838dc3ff"
+              },
+              {
+                "source_id": "07d1d6f4:4",
+                "characters": 22849,
+                "sha256": "906f77df2ae9c07f1028e8b994beea60c18efdd3d8541103ec606e1d9f5976e3"
+              },
+              {
+                "source_id": "07d1d6f4:9",
+                "characters": 22717,
+                "sha256": "c392243ffc2142f557295e6b4f42841c7103b03becdec58b069ad822da910a45"
+              },
+              {
+                "source_id": "07d1d6f4:8",
+                "characters": 22848,
+                "sha256": "2f5f3cabd57aa05fb6494a2aea6e85d02f86c89eb40b9f68f888906fe3bf7b1c"
+              },
+              {
+                "source_id": "01b7cff8:1",
+                "characters": 16083,
+                "sha256": "1076d8ec9687529213de28228474ce53bd6b7f47a20817fbcd5b46c39cacd989"
+              },
+              {
+                "source_id": "07d1d6f4:5",
+                "characters": 15644,
+                "sha256": "ca7f4874d2578735157f87f41603f7ce819090e893e768b7da8ff3328517b5e4"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "07d1d6f4:6"
+          ],
+          "memory_tokens_before_budget": 62092,
+          "memory_tokens_after_budget": 8816
+        }
+      },
+      "source_inventory_entries_verified": 40,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.0113655,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 63766,
+        "completion_tokens": 3001,
+        "total_tokens": 66767,
+        "avg_prompt_tokens": 12753.2,
+        "avg_completion_tokens": 600.2,
+        "avg_total_tokens": 13353.4
+      },
+      "query_timing": {
+        "avg_seconds": 0.015508917020633816,
+        "p50_seconds": 0.01552316709421575,
+        "p95_seconds": 0.024383958894759417,
+        "max_seconds": 0.024383958894759417,
+        "total_seconds": 0.07754458510316908
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "4a79d04097f3bf647a463c3e0cd4d44b94f38ea16045410a04b0bc2c7acb6a10",
+        "per_question.jsonl": "fd2afb5b2a55dd50d66037a051fcf0753d7fa8e98693b935052e75cfe97cda13",
+        "opencode-reader-calls.jsonl": "51540bdce54e64ab4ab89df6a6b868864f43deed3c42fdd7e343ce7f6e3235a1",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "lobu": {
+      "correct": 2,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": true,
+        "05cce9b3": false,
+        "06a5a25f": false,
+        "06e965cf": true,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "False",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "51459d7c314aa8cf0838ae128325d8229af1bdc86cc4bd5ad8ea678be7c7666c",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "90d36b63:21",
+                "characters": 45384,
+                "sha256": "6995357d2b036a96a072c5d7c11028831e05e8de4e2260198d865939221c6d24"
+              },
+              {
+                "source_id": "90d36b63:33",
+                "characters": 45401,
+                "sha256": "ed58093e818d7053d26ce68871ecf7609b6a5ecfe82b0e86a31684abb8cc2d7e"
+              },
+              {
+                "source_id": "90d36b63:41",
+                "characters": 45450,
+                "sha256": "66de1ac8b3a94bf2de3496f10320d19690328c0f4f46c6fbac92d9cdbba37ed6"
+              },
+              {
+                "source_id": "90d36b63:50",
+                "characters": 45187,
+                "sha256": "ecd3465b476ac2be1cd13b67b401330e86b9ff7d6da85465b396cff02721b57f"
+              },
+              {
+                "source_id": "e9a95d4f:19",
+                "characters": 45041,
+                "sha256": "d91a888c6aaefd528b8000e36f25a32c43b72fc3f8322755677f5d55ad07e32d"
+              },
+              {
+                "source_id": "e9a95d4f:20",
+                "characters": 44630,
+                "sha256": "5c70a017a9562f667b6038327b9c4889e8a55a0cd18e51ed093288933fbc8591"
+              },
+              {
+                "source_id": "e9a95d4f:21",
+                "characters": 44627,
+                "sha256": "5cafaf16c9e8f08584ca312ad1ce998e6447c605b4200eeb3c384046f41f9c96"
+              },
+              {
+                "source_id": "ef39085f:10",
+                "characters": 57626,
+                "sha256": "403a81c4d477300f569e70b489cd29fbfc83c4cfe406013452f7e26d91aa92dd"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 137608,
+          "memory_tokens_after_budget": 0
+        },
+        "05cce9b3": {
+          "answer": "UNKNOWN",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "83047b5f:3",
+                "characters": 238456,
+                "sha256": "b04c4a2ce8c8318d5f5c32ffcbca6e9896cb7b532b3af5e4c9bf3be94354f2d6"
+              },
+              {
+                "source_id": "83047b5f:4",
+                "characters": 238416,
+                "sha256": "79541aee178033580d9737213c660475c45400c75edcbcdaf016d947ad944ef7"
+              },
+              {
+                "source_id": "83047b5f:5",
+                "characters": 238382,
+                "sha256": "69e77d8f309962817eb920a3a3654c243548ba3eed4b8daa7588d4348271b643"
+              },
+              {
+                "source_id": "01b7cff8:13",
+                "characters": 223682,
+                "sha256": "3d3a1fddd522680f27a0609b3ac242653b301f1bd30dcd0aa01ccb33ece54115"
+              },
+              {
+                "source_id": "83047b5f:2",
+                "characters": 234690,
+                "sha256": "6bba39c4615c1622d01c060665607ead27a51cb4e3222542569f3450feef0ab8"
+              },
+              {
+                "source_id": "01b7cff8:14",
+                "characters": 310797,
+                "sha256": "f4688b0ad4d51704ee1fd3a44f7caddd27427111fb9adb771071c1abc5184118"
+              },
+              {
+                "source_id": "01b7cff8:15",
+                "characters": 313900,
+                "sha256": "2a17d98bef0d8044833650caa514e3bf99671647619d049b194f2b30378aea42"
+              },
+              {
+                "source_id": "01b7cff8:16",
+                "characters": 313891,
+                "sha256": "309558786c96e98e5184150a7dafa9be1acea339abb61e6a56b9001cb6c11ffc"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 861960,
+          "memory_tokens_after_budget": 0
+        },
+        "06a5a25f": {
+          "answer": "You updated the products.",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "abcc601fb349b470c984752c4226711900a912acad914adcf3471adc444e1388",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "366f17da:6",
+                "characters": 55649,
+                "sha256": "06f51723d6dd55993e855ff16e29211b341f2dfd2c0467c715836403759b2290"
+              },
+              {
+                "source_id": "366f17da:25",
+                "characters": 55694,
+                "sha256": "c2bcbdc99e0386d8d1d809535eca0d69581b9c54b2b37079ccb9052ab95548de"
+              },
+              {
+                "source_id": "366f17da:7",
+                "characters": 56853,
+                "sha256": "b4d014c27d1de81e87712acccfcafab815ced2402ba934198b7e7f349a4f6018"
+              },
+              {
+                "source_id": "366f17da:34",
+                "characters": 61401,
+                "sha256": "b801129c4596d29f58560c308c3b431ebc1843fd2c9d935dc4882dc60a28499b"
+              },
+              {
+                "source_id": "366f17da:30",
+                "characters": 61886,
+                "sha256": "55a04944ae8093331e98c27981c78e17d0ff49917065bc372de117c56be5b915"
+              },
+              {
+                "source_id": "366f17da:29",
+                "characters": 52226,
+                "sha256": "e9f3ceb72d198e16e55c1ca7ca276b8594f7908ee8328a7e140a5fbac52b5675"
+              },
+              {
+                "source_id": "366f17da:31",
+                "characters": 56884,
+                "sha256": "ba4161ab972b631ac234a081d43b137290a906fdee6e2a5be9e414a331bbf7a5"
+              },
+              {
+                "source_id": "366f17da:33",
+                "characters": 52234,
+                "sha256": "f9f080e7dfc9627fabebfbd014711bdf7c3dfd03b43ad9c6c934a363c4cd1285"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 179641,
+          "memory_tokens_after_budget": 0
+        },
+        "06e965cf": {
+          "answer": "B",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "9129bb9962b1340f34cae443c372aa39bec5edf67464ce020519a79e11378247",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "ef39085f:10",
+                "characters": 57626,
+                "sha256": "403a81c4d477300f569e70b489cd29fbfc83c4cfe406013452f7e26d91aa92dd"
+              },
+              {
+                "source_id": "ef39085f:9",
+                "characters": 57320,
+                "sha256": "909cc6c37ad3609b35f21c473167cb34553ba5b9b37e727dc802d4d4ca6e3cd6"
+              },
+              {
+                "source_id": "2cfe4dab:6",
+                "characters": 57913,
+                "sha256": "f33b0d09fad2b039f5184b97b936ea5da60c25edbc60f40f62706c5997ace8c1"
+              },
+              {
+                "source_id": "2cfe4dab:5",
+                "characters": 57217,
+                "sha256": "013934fe75509d62d966f5b8eca22e52f63b1eab0e88ef8edad0ca50539c14af"
+              },
+              {
+                "source_id": "e9a95d4f:19",
+                "characters": 45041,
+                "sha256": "d91a888c6aaefd528b8000e36f25a32c43b72fc3f8322755677f5d55ad07e32d"
+              },
+              {
+                "source_id": "90d36b63:21",
+                "characters": 45384,
+                "sha256": "6995357d2b036a96a072c5d7c11028831e05e8de4e2260198d865939221c6d24"
+              },
+              {
+                "source_id": "90d36b63:33",
+                "characters": 45401,
+                "sha256": "ed58093e818d7053d26ce68871ecf7609b6a5ecfe82b0e86a31684abb8cc2d7e"
+              },
+              {
+                "source_id": "90d36b63:41",
+                "characters": 45450,
+                "sha256": "66de1ac8b3a94bf2de3496f10320d19690328c0f4f46c6fbac92d9cdbba37ed6"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 155181,
+          "memory_tokens_after_budget": 0
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "ab3a3f6b:8",
+                "characters": 374495,
+                "sha256": "84484e873382fd4d002e37d222f56f953a773d9f2f89c9302ecd5da904b492a1"
+              },
+              {
+                "source_id": "ab3a3f6b:9",
+                "characters": 374436,
+                "sha256": "7aa076a5425ffac85dc83ca6640b587e3479491b940343c93d9567932ac1f359"
+              },
+              {
+                "source_id": "ab3a3f6b:11",
+                "characters": 378047,
+                "sha256": "4183c2a25f89c26f640014c5a86f81d2a83a2c5dec259a36d9abc434b7648272"
+              },
+              {
+                "source_id": "ab3a3f6b:10",
+                "characters": 378011,
+                "sha256": "b0e20e02426280806d2b1ddb7a5c73d3b8523ab1e9282c919ac88b73a4ba0bf3"
+              },
+              {
+                "source_id": "ab3a3f6b:12",
+                "characters": 378098,
+                "sha256": "0b2cd5ca7585925fd45872e48eaa68d826c804b43e30df8d13c06f12508c6c21"
+              },
+              {
+                "source_id": "90d36b63:26",
+                "characters": 40070,
+                "sha256": "f3dbd6b77d24d972cb3e05a37b592f7af86df0cc954a967d4c570d302bb5dce8"
+              },
+              {
+                "source_id": "90d36b63:25",
+                "characters": 39550,
+                "sha256": "b8aca439dc295301f76072fdf5bc9a9eacba3dbbb91b374ab1be9a7c26e82c25"
+              },
+              {
+                "source_id": "90d36b63:28",
+                "characters": 39569,
+                "sha256": "bc38be7541f196c8bcc2452d01eaad481c81cb4b8a49193f25bf85954d228345"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 840542,
+          "memory_tokens_after_budget": 0
+        }
+      },
+      "source_inventory_entries_verified": 40,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.00439755,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 1537,
+        "completion_tokens": 6945,
+        "total_tokens": 8482,
+        "avg_prompt_tokens": 307.4,
+        "avg_completion_tokens": 1389.0,
+        "avg_total_tokens": 1696.4
+      },
+      "query_timing": {
+        "avg_seconds": 0.7765213082544505,
+        "p50_seconds": 0.8006234581116587,
+        "p95_seconds": 0.8794902500230819,
+        "max_seconds": 0.8794902500230819,
+        "total_seconds": 3.882606541272253
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "b993b04ce3df0075f49db5bf1c49c60d3c38120ca263193460580152da077fee",
+        "per_question.jsonl": "3a882f0f3f1dcf553835d71147be3c95f0518c01638fe8c1aad68a65f421ea47",
+        "opencode-reader-calls.jsonl": "ff5e1756e833375de062cf075bb43f4ba31039c0c2264c756f4aab9eef117f96",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "ontology": {
+      "correct": 1,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": false,
+        "05cce9b3": true,
+        "06a5a25f": false,
+        "06e965cf": false,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "UNKNOWN",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 18427,
+                "sha256": "9fe9d3deb53e470564903b3c8df6b040431bdb559cd4ba1948878221d0b72f32"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 18848,
+                "sha256": "a28df096c1babdae88850103a86672578e9495a10b95e30650528ff92a435b52"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 19371,
+                "sha256": "0f53e41a52d79d658cc7a71d748cddb5640a8d76cb1bfe221fb7de4afd3055c5"
+              },
+              {
+                "source_id": "6ea56646:10",
+                "characters": 53931,
+                "sha256": "0472fad12145776b61563fe8eed8fd1731e8c65c4b489612f6604f02637853a9"
+              },
+              {
+                "source_id": "6ea56646:17",
+                "characters": 53706,
+                "sha256": "4bc5d66405a9e2cb18ee5d3d74e9c551a8d744d6fa152569eecbe6ea177d0f67"
+              },
+              {
+                "source_id": "6ea56646:6",
+                "characters": 52994,
+                "sha256": "6ddb909781ba98fcdfce682be3796aeac3b22a5f7103ae2d8b580fea9ab93d05"
+              },
+              {
+                "source_id": "6ea56646:8",
+                "characters": 53942,
+                "sha256": "b7f9d9e5c92af58ea59fa6bc522fa77d13cc7accf58660e36cd721b421bad22a"
+              },
+              {
+                "source_id": "8db2b8cf:4",
+                "characters": 22329,
+                "sha256": "59c0d4cc7999bc91cbd7cd7314bd4e475d166a30c57f79d54306a1840e3d2fad"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "cdc1b110:3",
+            "cdc1b110:4"
+          ],
+          "memory_tokens_before_budget": 116453,
+          "memory_tokens_after_budget": 14890
+        },
+        "05cce9b3": {
+          "answer": "Login as Customer",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "a2178f449c15a06c623f752a36f0656094098e5c4d190afc65584dd475c937c7",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "06c70de4:38",
+                "characters": 6837,
+                "sha256": "c23bd6391dd327af5114d5e708c9b3c91d4e3382a87eadf980bf621ea3b6e3f5"
+              },
+              {
+                "source_id": "06c70de4:30",
+                "characters": 193232,
+                "sha256": "07429dcc20469b14b42c999fd48ac81fa8510d443f5e8852a1aa8a0638214fe0"
+              },
+              {
+                "source_id": "06c70de4:39",
+                "characters": 12886,
+                "sha256": "0488eea695610a4d5018119ff719bfdb6ea942c6723134636240623b8a20d907"
+              },
+              {
+                "source_id": "49886eee:1",
+                "characters": 12335,
+                "sha256": "42e66ad7818c5918a33a7f6f419090abe178c97734b38ce9eb773dfd55e3dde5"
+              },
+              {
+                "source_id": "317e3887:22",
+                "characters": 7274,
+                "sha256": "2167d2c33a712a339ed85df872aeacea6296ba878315ae2dc45f2cf0a76d5b54"
+              },
+              {
+                "source_id": "90d36b63:23",
+                "characters": 10561,
+                "sha256": "edbff12c1913cc6c920c8c528a28939bd4ba94ed1e5032670a8baaeaf2041a02"
+              },
+              {
+                "source_id": "90d36b63:35",
+                "characters": 10538,
+                "sha256": "ac7f2609140d0cb41da5f4b216efd231bedc5f327ef0e052aaf1c0d3efb613e5"
+              },
+              {
+                "source_id": "90d36b63:43",
+                "characters": 10545,
+                "sha256": "2ff2503ed0523fa49939de434031aaa31a1fa7813f8f670be49eacd7a29ff5ab"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "06c70de4:38"
+          ],
+          "memory_tokens_before_budget": 105960,
+          "memory_tokens_after_budget": 2343
+        },
+        "06a5a25f": {
+          "answer": "The product attributes have been updated.",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "46d1568cb6b14feea76862ccc6e17a8f7bd14ba1647ff5ddf84795fec609583c",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 18427,
+                "sha256": "9fe9d3deb53e470564903b3c8df6b040431bdb559cd4ba1948878221d0b72f32"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 18848,
+                "sha256": "a28df096c1babdae88850103a86672578e9495a10b95e30650528ff92a435b52"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 19371,
+                "sha256": "0f53e41a52d79d658cc7a71d748cddb5640a8d76cb1bfe221fb7de4afd3055c5"
+              },
+              {
+                "source_id": "8db2b8cf:5",
+                "characters": 22261,
+                "sha256": "5b306446c7c62aaf939fb6ad4099d610d39f1969c7e89a913627c131f24ddabf"
+              },
+              {
+                "source_id": "8db2b8cf:6",
+                "characters": 22347,
+                "sha256": "7d79052907054140c71d0596d09e35a36e3425ed26cf1eeb29e4abfa6dfd85a9"
+              },
+              {
+                "source_id": "8db2b8cf:8",
+                "characters": 22368,
+                "sha256": "9ac1a32fef9cad84e87ae23601ec6e39e9643c3edc15998d39e963e9f9b2f3b2"
+              },
+              {
+                "source_id": "8db2b8cf:9",
+                "characters": 22353,
+                "sha256": "756e3294d4a38355167ce6b7faae2299bbb47d3d6c2e58eba21eae5f6df2a1d8"
+              },
+              {
+                "source_id": "8db2b8cf:4",
+                "characters": 22329,
+                "sha256": "59c0d4cc7999bc91cbd7cd7314bd4e475d166a30c57f79d54306a1840e3d2fad"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "cdc1b110:3",
+            "cdc1b110:4"
+          ],
+          "memory_tokens_before_budget": 61734,
+          "memory_tokens_after_budget": 14890
+        },
+        "06e965cf": {
+          "answer": "UNKNOWN",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 18427,
+                "sha256": "9fe9d3deb53e470564903b3c8df6b040431bdb559cd4ba1948878221d0b72f32"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 18848,
+                "sha256": "a28df096c1babdae88850103a86672578e9495a10b95e30650528ff92a435b52"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 19371,
+                "sha256": "0f53e41a52d79d658cc7a71d748cddb5640a8d76cb1bfe221fb7de4afd3055c5"
+              },
+              {
+                "source_id": "8db2b8cf:4",
+                "characters": 22329,
+                "sha256": "59c0d4cc7999bc91cbd7cd7314bd4e475d166a30c57f79d54306a1840e3d2fad"
+              },
+              {
+                "source_id": "8db2b8cf:5",
+                "characters": 22261,
+                "sha256": "5b306446c7c62aaf939fb6ad4099d610d39f1969c7e89a913627c131f24ddabf"
+              },
+              {
+                "source_id": "8db2b8cf:7",
+                "characters": 22260,
+                "sha256": "e27014e8bd4c2fd968eaed4c0f58facc90100154b08465e6366401131a3b3d9a"
+              },
+              {
+                "source_id": "8db2b8cf:9",
+                "characters": 22353,
+                "sha256": "756e3294d4a38355167ce6b7faae2299bbb47d3d6c2e58eba21eae5f6df2a1d8"
+              },
+              {
+                "source_id": "366f17da:8",
+                "characters": 48496,
+                "sha256": "b4bca5794fa54dd5f484f54855a2973f7edc6e60095088855092c8b655af313a"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "cdc1b110:3",
+            "cdc1b110:4"
+          ],
+          "memory_tokens_before_budget": 73116,
+          "memory_tokens_after_budget": 14890
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "90d36b63:35",
+                "characters": 10538,
+                "sha256": "ac7f2609140d0cb41da5f4b216efd231bedc5f327ef0e052aaf1c0d3efb613e5"
+              },
+              {
+                "source_id": "90d36b63:23",
+                "characters": 10561,
+                "sha256": "edbff12c1913cc6c920c8c528a28939bd4ba94ed1e5032670a8baaeaf2041a02"
+              },
+              {
+                "source_id": "90d36b63:43",
+                "characters": 10545,
+                "sha256": "2ff2503ed0523fa49939de434031aaa31a1fa7813f8f670be49eacd7a29ff5ab"
+              },
+              {
+                "source_id": "90d36b63:22",
+                "characters": 10795,
+                "sha256": "648b3ceaa537624388d5902b481547390cdf5f794a3a3ee0167220e5ad11add0"
+              },
+              {
+                "source_id": "90d36b63:34",
+                "characters": 10833,
+                "sha256": "80e1eb61f4cf856c501f8dc566173cb12441cd7280fed3acc78894fc00e68670"
+              },
+              {
+                "source_id": "90d36b63:42",
+                "characters": 10720,
+                "sha256": "3853dc59435ad2660e0830a3de9e48223cfe3740004a488a7d0a4734188a020a"
+              },
+              {
+                "source_id": "01b7cff8:1",
+                "characters": 16083,
+                "sha256": "1076d8ec9687529213de28228474ce53bd6b7f47a20817fbcd5b46c39cacd989"
+              },
+              {
+                "source_id": "2a99f536:1",
+                "characters": 16036,
+                "sha256": "293b5a2ae3693cc8c46c6d78886fcf1d742610c134fcf53e80b0f4a3c6964500"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "90d36b63:35",
+            "90d36b63:23",
+            "90d36b63:43",
+            "90d36b63:22"
+          ],
+          "memory_tokens_before_budget": 33779,
+          "memory_tokens_after_budget": 14701
+        }
+      },
+      "source_inventory_entries_verified": 40,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.0112701,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 70882,
+        "completion_tokens": 1063,
+        "total_tokens": 71945,
+        "avg_prompt_tokens": 14176.4,
+        "avg_completion_tokens": 212.6,
+        "avg_total_tokens": 14389.0
+      },
+      "query_timing": {
+        "avg_seconds": 18.068035958427934,
+        "p50_seconds": 18.29909887514077,
+        "p95_seconds": 19.250856708036736,
+        "max_seconds": 19.250856708036736,
+        "total_seconds": 90.34017979213968
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "fea6e5dea80177b1ba9eaca6f9501eaeb6e4d8498968be3c9c3e663dcdc31008",
+        "per_question.jsonl": "f478a6281248855f423809e6007ee84c4ada2b4960a1bae6135460597b5a3ba9",
+        "opencode-reader-calls.jsonl": "67070617256c19f6a0098df29649d63ba40dfcd971356c81b903433649bca989",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "hybrid": {
+      "correct": 2,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": false,
+        "05cce9b3": true,
+        "06a5a25f": false,
+        "06e965cf": true,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "UNKNOWN",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "2af3e2bb:11",
+                "characters": 877,
+                "sha256": "eae7d0c4188152bbd7f0b37286b5640c59e95aed2c4191b2628dd7866dbb97e7"
+              },
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 18427,
+                "sha256": "9fe9d3deb53e470564903b3c8df6b040431bdb559cd4ba1948878221d0b72f32"
+              },
+              {
+                "source_id": "89ea183d:0",
+                "characters": 16409,
+                "sha256": "8b999c5b88713c6b16c86025807c0265a24ff3a110ed82302e94969c7a05468a"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 18848,
+                "sha256": "a28df096c1babdae88850103a86672578e9495a10b95e30650528ff92a435b52"
+              },
+              {
+                "source_id": "ab3a3f6b:11",
+                "characters": 378047,
+                "sha256": "4183c2a25f89c26f640014c5a86f81d2a83a2c5dec259a36d9abc434b7648272"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 19371,
+                "sha256": "0f53e41a52d79d658cc7a71d748cddb5640a8d76cb1bfe221fb7de4afd3055c5"
+              },
+              {
+                "source_id": "28e88ef7:7",
+                "characters": 22524,
+                "sha256": "bb69b451df0d0c974a2dd81f38395c13a5d5036513f3867d6fe7e6b6e58b40dc"
+              },
+              {
+                "source_id": "6ea56646:10",
+                "characters": 53931,
+                "sha256": "0472fad12145776b61563fe8eed8fd1731e8c65c4b489612f6604f02637853a9"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "2af3e2bb:11",
+            "cdc1b110:3",
+            "89ea183d:0"
+          ],
+          "memory_tokens_before_budget": 219484,
+          "memory_tokens_after_budget": 14072
+        },
+        "05cce9b3": {
+          "answer": "Login as Customer",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "a2178f449c15a06c623f752a36f0656094098e5c4d190afc65584dd475c937c7",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "06c70de4:38",
+                "characters": 6837,
+                "sha256": "c23bd6391dd327af5114d5e708c9b3c91d4e3382a87eadf980bf621ea3b6e3f5"
+              },
+              {
+                "source_id": "ab3a3f6b:11",
+                "characters": 378047,
+                "sha256": "4183c2a25f89c26f640014c5a86f81d2a83a2c5dec259a36d9abc434b7648272"
+              },
+              {
+                "source_id": "06c70de4:30",
+                "characters": 193232,
+                "sha256": "07429dcc20469b14b42c999fd48ac81fa8510d443f5e8852a1aa8a0638214fe0"
+              },
+              {
+                "source_id": "ab3a3f6b:3",
+                "characters": 329023,
+                "sha256": "44b3645b0189958e449e103aad754bc26e30c35aad94e292193ac0782522c3ec"
+              },
+              {
+                "source_id": "06c70de4:39",
+                "characters": 12886,
+                "sha256": "0488eea695610a4d5018119ff719bfdb6ea942c6723134636240623b8a20d907"
+              },
+              {
+                "source_id": "ab3a3f6b:8",
+                "characters": 374495,
+                "sha256": "84484e873382fd4d002e37d222f56f953a773d9f2f89c9302ecd5da904b492a1"
+              },
+              {
+                "source_id": "49886eee:1",
+                "characters": 12335,
+                "sha256": "42e66ad7818c5918a33a7f6f419090abe178c97734b38ce9eb773dfd55e3dde5"
+              },
+              {
+                "source_id": "ab3a3f6b:12",
+                "characters": 378098,
+                "sha256": "0b2cd5ca7585925fd45872e48eaa68d826c804b43e30df8d13c06f12508c6c21"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "06c70de4:38"
+          ],
+          "memory_tokens_before_budget": 704598,
+          "memory_tokens_after_budget": 2343
+        },
+        "06a5a25f": {
+          "answer": "You have updated the selected products.",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "08d7e69ff01c1d974ab0ecfc5a368695e4704f68c3927f46f90f537501f612e6",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "ab3a3f6b:11",
+                "characters": 378047,
+                "sha256": "4183c2a25f89c26f640014c5a86f81d2a83a2c5dec259a36d9abc434b7648272"
+              },
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 18427,
+                "sha256": "9fe9d3deb53e470564903b3c8df6b040431bdb559cd4ba1948878221d0b72f32"
+              },
+              {
+                "source_id": "2325099f:1",
+                "characters": 13978,
+                "sha256": "0dfe5249f9daa2a6bfc27ab6351875196e5908570a8974bd4651a2ad2aa8efe2"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 18848,
+                "sha256": "a28df096c1babdae88850103a86672578e9495a10b95e30650528ff92a435b52"
+              },
+              {
+                "source_id": "ab3a3f6b:3",
+                "characters": 329023,
+                "sha256": "44b3645b0189958e449e103aad754bc26e30c35aad94e292193ac0782522c3ec"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 19371,
+                "sha256": "0f53e41a52d79d658cc7a71d748cddb5640a8d76cb1bfe221fb7de4afd3055c5"
+              },
+              {
+                "source_id": "2325099f:0",
+                "characters": 11783,
+                "sha256": "58d2c0372de66ac350483cbe0bf307b9f02759d2793494371b87a713f8e59acd"
+              },
+              {
+                "source_id": "8db2b8cf:5",
+                "characters": 22261,
+                "sha256": "5b306446c7c62aaf939fb6ad4099d610d39f1969c7e89a913627c131f24ddabf"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 334433,
+          "memory_tokens_after_budget": 0
+        },
+        "06e965cf": {
+          "answer": "B",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "9129bb9962b1340f34cae443c372aa39bec5edf67464ce020519a79e11378247",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "ab3a3f6b:11",
+                "characters": 378047,
+                "sha256": "4183c2a25f89c26f640014c5a86f81d2a83a2c5dec259a36d9abc434b7648272"
+              },
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 18427,
+                "sha256": "9fe9d3deb53e470564903b3c8df6b040431bdb559cd4ba1948878221d0b72f32"
+              },
+              {
+                "source_id": "ab3a3f6b:3",
+                "characters": 329023,
+                "sha256": "44b3645b0189958e449e103aad754bc26e30c35aad94e292193ac0782522c3ec"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 18848,
+                "sha256": "a28df096c1babdae88850103a86672578e9495a10b95e30650528ff92a435b52"
+              },
+              {
+                "source_id": "ab3a3f6b:8",
+                "characters": 374495,
+                "sha256": "84484e873382fd4d002e37d222f56f953a773d9f2f89c9302ecd5da904b492a1"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 19371,
+                "sha256": "0f53e41a52d79d658cc7a71d748cddb5640a8d76cb1bfe221fb7de4afd3055c5"
+              },
+              {
+                "source_id": "8db2b8cf:4",
+                "characters": 22329,
+                "sha256": "59c0d4cc7999bc91cbd7cd7314bd4e475d166a30c57f79d54306a1840e3d2fad"
+              },
+              {
+                "source_id": "ab3a3f6b:9",
+                "characters": 374436,
+                "sha256": "7aa076a5425ffac85dc83ca6640b587e3479491b940343c93d9567932ac1f359"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 641166,
+          "memory_tokens_after_budget": 0
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "retrieval_inventory": [
+              {
+                "source_id": "90d36b63:35",
+                "characters": 10538,
+                "sha256": "ac7f2609140d0cb41da5f4b216efd231bedc5f327ef0e052aaf1c0d3efb613e5"
+              },
+              {
+                "source_id": "ab3a3f6b:11",
+                "characters": 378047,
+                "sha256": "4183c2a25f89c26f640014c5a86f81d2a83a2c5dec259a36d9abc434b7648272"
+              },
+              {
+                "source_id": "90d36b63:23",
+                "characters": 10561,
+                "sha256": "edbff12c1913cc6c920c8c528a28939bd4ba94ed1e5032670a8baaeaf2041a02"
+              },
+              {
+                "source_id": "ab3a3f6b:8",
+                "characters": 374495,
+                "sha256": "84484e873382fd4d002e37d222f56f953a773d9f2f89c9302ecd5da904b492a1"
+              },
+              {
+                "source_id": "41e879fd:1",
+                "characters": 11695,
+                "sha256": "c6127306552a5e0a32c94fbcd7c43d6696e1f410b99ae26f17aff5f2567d9e39"
+              },
+              {
+                "source_id": "90d36b63:43",
+                "characters": 10545,
+                "sha256": "2ff2503ed0523fa49939de434031aaa31a1fa7813f8f670be49eacd7a29ff5ab"
+              },
+              {
+                "source_id": "90d36b63:22",
+                "characters": 10795,
+                "sha256": "648b3ceaa537624388d5902b481547390cdf5f794a3a3ee0167220e5ad11add0"
+              },
+              {
+                "source_id": "ab3a3f6b:9",
+                "characters": 374436,
+                "sha256": "7aa076a5425ffac85dc83ca6640b587e3479491b940343c93d9567932ac1f359"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "90d36b63:35"
+          ],
+          "memory_tokens_before_budget": 494533,
+          "memory_tokens_after_budget": 3656
+        }
+      },
+      "source_inventory_entries_verified": 40,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.00737085,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 25007,
+        "completion_tokens": 6033,
+        "total_tokens": 31040,
+        "avg_prompt_tokens": 5001.4,
+        "avg_completion_tokens": 1206.6,
+        "avg_total_tokens": 6208.0
+      },
+      "query_timing": {
+        "avg_seconds": 23.721434416715056,
+        "p50_seconds": 24.57697116700001,
+        "p95_seconds": 26.103670291835442,
+        "max_seconds": 26.103670291835442,
+        "total_seconds": 118.60717208357528
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "03160b4a481642e2477577f63de001923b68497cbdce79bb53ed209f85006168",
+        "per_question.jsonl": "e08ec306e2168ed7f64c541e5a8e907c05b66905d73f452a914701c21e30f033",
+        "opencode-reader-calls.jsonl": "10d43869bd5f8b8c11278fba2c1f361e9993879e682ef01090df63bd7fe40f3f",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    }
+  },
+  "runtime_ref": "@lobu/cli@25.0.0",
+  "source_head_chars": 0,
+  "require_indexed": false,
+  "final_implementation_sha256": {
+    "integrations/__init__.py": "a53f711414a21985937d70fcf5274ec59739408423176b4a175fecb8ad5a066b",
+    "integrations/command_client.py": "e801571c19d9aec37a384537f449feafc18157f23b5da4df4268257396c981b2",
+    "integrations/dolphinbench.py": "cdd69b798374cfff1b9faa6414b43c94c4de8c191b791440ffac7d98f2240a0f",
+    "integrations/event_store.py": "e68a12b5158aeb610b91337bb50ae61d39b096d0f16a5065117049d814f52323",
+    "integrations/longmemeval_v2.py": "7d1f16c7240b51eccb35af257165f96e313c9a64924d63a9503f6ca1e7fcbe48",
+    "integrations/mcp_bridge.py": "63ed12b8b55bb1b97bd22b15a19ee4f7958d84722972063ec85ab7b56f0acebb",
+    "integrations/opencode-recorder/index.ts": "4de36c1a74a629ba660e53dc16c4b8043836f0321ef3427583b8f88b42484407",
+    "integrations/opencode_dolphin_runtime.py": "5b604262c786d6ec151292d6a0b7dc1fe2de4774cfe0b3f499453dca7d580f42",
+    "integrations/opencode_reader.py": "ac9927d5216660efb7b8ce932c8ee8f1e1c12a68353d1b505154e23d5b5edcf5",
+    "integrations/run_upstream.py": "2e2ad704bf551a4868e6ad1fdce2bb8f3245f18d4b7439db349a26a354eebebb",
+    "integrations/v2_lobu_ontology.py": "4be5505f77878f27e3f93cfcb32757f520be82c0aaef9cf1e1a452a9d51b3ba6",
+    "integrations/v2_opencode.py": "e568f45af94b33ebea1d018ec24494bd987e154004ed1fd25ebb413cfb93acf8",
+    "adapters/_bench_protocol.py": "9c2cf31115d4b67dc683d9f174f9cf429a8ca423ebd8f6db3e2229ead2b234b9",
+    "adapters/hindsight_adapter.py": "4242e16c45274ef0326484d6ca61266453e3611cac8fbaeb10c63fcd5978f4a8",
+    "adapters/letta_adapter.py": "194073f78cbf0b3e4455366a8803ec713448b3e3f909f799aab4b20cefbca015",
+    "adapters/lobu_adapter.py": "d9034b98e61c39da5a063980bd0164f10d144f345e0e46194c8c8d57011a5fde",
+    "adapters/lobu_agentic_adapter.py": "ed608bf5bdb0141896846f0f8526b9bac342d0aecdea6757383c2ab28491bdb7",
+    "adapters/lobu_search.py": "365603c5721d12cb51d8eb70dec7104279f342ee49235853f3dc9ffe7bbe6821",
+    "adapters/mem0_adapter.py": "80720066db3eab3f47fe26f723a2a1c11daa3d176df8441445cadebed42d1815",
+    "adapters/mem0_local_adapter.py": "266f84eba20e89791472c8eabf2292b5ff2655c11638074d9f5a01f35c6ab622",
+    "adapters/sqlite_fts_adapter.py": "0596d957adc145a7317d28374f61a9b009a2e947da2ea22cd5c79619468858bc",
+    "adapters/supermemory_adapter.py": "88ee4e9a75216ba2a128decd1a5250d6acbb7bd5eb7fe2de11c6b9e024c4194d",
+    "adapters/test_lobu_visibility.py": "9ea7be3d850e6fc49de170ec66d18efcc9f99648be3642e7fa8cf458653453c4",
+    "scripts/build-mixed-suite.ts": "f4cad65192992bd22bed774dba33024485eeb7fad94dda541c1284082656fd07",
+    "scripts/check-lobu-search.py": "fedc96e839ab50ff12f108b0c5fe49525a20aedb32efa593c93384f8f1020257",
+    "scripts/convert-xafs.py": "41e1ae690377801c70129ea99df28466df0f57154ef6875baf121b0da62ec016",
+    "scripts/ontology-benchmark.py": "34f761920d737d4ec6c6aa9f65aee29945569ada354ec055dd5431bc80a6e36c",
+    "scripts/prepare-v2-subset.py": "633c8fff86c7ab26a40f322f31aa1fb42ac3327716d2a7c0d3f3bd97f9ce7109",
+    "scripts/reconcile-opencode-captures.py": "b0005665736f8ce97c50cff005ce22c52057291cab3d952cddf7107337a3d081",
+    "scripts/run-dolphin-smoke.py": "18f81719fd019ec178a2f2b122dc5f5247c16dcf102383a8903941671a664f88",
+    "scripts/run-local-pilot.py": "040bafe4527875352827487a9e05d825fbe947c8e7faf2df9b838ed9eda6ce1b",
+    "scripts/run-v2-local.py": "b21836687f19eaec4aa524ec7423809880241d367e42cd739c5d8ab2d33f4c7b",
+    "scripts/run.ts": "814a685ce74ba8646a4e8e3354d8242cc63b7f3194449def781c75fa077d6da9",
+    "scripts/test_ontology_benchmark.py": "191914391f5a1c7f02ec51e824857fae072d6aecebb66a1f9acb2422d92de61f",
+    "scripts/verify-v2-run.py": "b0a8b0ebde7e1b54e8d7d395206773ac432952f21f7920ec2fc36b1c0df74e30"
+  }
+}

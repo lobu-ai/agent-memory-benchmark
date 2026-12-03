@@ -1,0 +1,299 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from integrations.event_store import EventStore
+from integrations.command_client import CommandClient
+from integrations.opencode_reader import parse_export
+from integrations.opencode_dolphin_runtime import captured_record, decode_response
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class IntegrationTests(unittest.TestCase):
+    def test_index_readiness_requires_completed_same_event_receipts(self):
+        from adapters.lobu_search import require_indexed
+        from unittest.mock import patch
+        args = {'idempotency_key': 'source'}
+        writes = [(args, 42)]
+        with patch('time.sleep'), patch('time.monotonic', side_effect=[0, 0, 0, 0, 0]):
+            with patch('builtins.print'):
+                statuses = iter(['pending', 'completed'])
+                def call(tool, payload):
+                    self.assertEqual((tool, payload), ('save_memory', args))
+                    status = next(statuses)
+                    return {'id': 42, 'created': False, 'indexing_status': status,
+                        'searchable': status == 'completed'}
+                self.assertTrue(require_indexed(call, writes)['public_receipts_verified'])
+        with self.assertRaisesRegex(RuntimeError, 'not certified'):
+            require_indexed(lambda *_: None, writes, timeout=0)
+        with self.assertRaisesRegex(RuntimeError, 'changed'):
+            require_indexed(lambda *_: {'id': 43, 'created': True}, writes)
+
+    def test_low_load_readiness_confirms_each_event_once_in_order(self):
+        import sys
+        sys.path.insert(0, str(ROOT / 'adapters'))
+        from lobu_ready import wait_indexed
+        from unittest.mock import patch
+        writes = [({'idempotency_key': 'a'}, 1), ({'idempotency_key': 'b'}, 2)]
+        replies = {1: iter(['pending', 'completed']), 2: iter(['completed'])}
+        calls = []
+
+        def call(tool, args):
+            event = 1 if args['idempotency_key'] == 'a' else 2
+            calls.append(event)
+            status = next(replies[event])
+            return {'id': event, 'created': False, 'indexing_status': status, 'searchable': status == 'completed'}
+        with patch('time.sleep') as sleep:
+            result = wait_indexed(call, writes, timeout=600, recheck_seconds=30)
+        # Event 1 is rechecked once after a slow wait; completed events are never replayed again.
+        self.assertEqual(calls, [1, 1, 2])
+        sleep.assert_called_once_with(30)
+        self.assertEqual(result, {'events': 2, 'indexing_status': 'completed', 'public_receipts_verified': True})
+        with self.assertRaisesRegex(RuntimeError, 'changed the durable event'):
+            wait_indexed(lambda *_: {'id': 99, 'created': False}, writes[:1], timeout=600)
+        with patch('time.sleep'), self.assertRaisesRegex(RuntimeError, 'not certified'):
+            wait_indexed(lambda *_: {'id': 1, 'created': False, 'indexing_status': 'pending'}, writes[:1],
+                         timeout=10, recheck_seconds=30)
+
+    def test_lobu_search_expands_exact_ids_preserves_rank_and_rejects_foreign_rows(self):
+        from adapters.lobu_search import search_events
+        calls = []
+        foreign = False
+        def call(tool, args):
+            calls.append((tool, args))
+            if tool == 'search_memory':
+                ids = [2, 1] if args['query'] == 'orchid' else [1, 2]
+                return {'content': [{'id': i, 'match_score': .9} for i in ids]}
+            self.assertEqual(tool, 'read_knowledge')
+            self.assertNotIn('query', args)
+            return {'content': [{'id': i, 'payload_text': 'complete-' + str(i),
+                'metadata': {'agent_id': 'foreign' if foreign else 'scope'}} for i in [1, 2]]}
+        self.assertEqual([r['id'] for r in search_events(call, 'orchid', 'scope', 2)], [2, 1])
+        self.assertEqual(calls[1][1]['content_ids'], [2, 1])
+        self.assertEqual(calls[0][1]['agent_id'], 'scope')
+        self.assertEqual([r['id'] for r in search_events(call, 'invoice', 'scope', 2)], [1, 2])
+        foreign = True
+        with self.assertRaisesRegex(RuntimeError, 'outside'):
+            search_events(call, 'orchid', 'scope', 2)
+        def missing(tool, args):
+            return {'content': [{'id': 1}]} if tool == 'search_memory' else {'content': []}
+        with self.assertRaisesRegex(RuntimeError, 'omitted'):
+            search_events(missing, 'orchid', 'scope', 2)
+
+    def test_subset_preserves_distractors_and_selects_without_answers(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('prepare_subset', ROOT / 'scripts/prepare-v2-subset.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / 'published'
+            (data / 'haystacks').mkdir(parents=True)
+            questions = [{'id': key, 'domain': 'web', 'eval_function': 'norm_phrase_set_match',
+                'answer': answer, 'evidence_trajectory_ids': ['relevant']} for key, answer in [('z', 'easy'), ('a', 'hard')]]
+            (data / 'questions.jsonl').write_text(''.join(json.dumps(q) + '\n' for q in questions))
+            (data / 'haystacks/lme_v2_small.json').write_text(json.dumps({q['id']: ['relevant', 'distractor'] for q in questions}))
+            (data / 'trajectories.jsonl').write_text(''.join(json.dumps({'id': key, 'states': [{}, {}]}) + '\n'
+                for key in ('relevant', 'distractor')))
+            manifest = module.prepare(data, root / 'selected', count=1)
+            self.assertEqual(manifest['question_ids'], ['a'])
+            self.assertEqual((manifest['trajectories'], manifest['states']), (2, 4))
+            self.assertEqual((root / 'selected/trajectories.jsonl').read_bytes(), (data / 'trajectories.jsonl').read_bytes())
+
+    def test_reader_length_continuation_is_explicit_and_dolphin_rejects_it(self):
+        continuation = 'Your last response hit the output token limit (stop reason: length). Do not apologize, recap, or repeat yourself. Break the remaining work into smaller pieces.'
+        user = {'role': 'user', 'content': 'Answer Finch.'}
+        partial = {'role': 'assistant', 'content': 'Thinking'}
+        events = []
+        for inputs, message, finish in [([user], partial, 'length'),
+                ([user, partial, {'role': 'user', 'content': continuation}], {'role': 'assistant', 'content': 'Finch'}, 'stop')]:
+            events.extend([{'type': 'request', 'sessionID': 's', 'kind': 'primary',
+                'body': json.dumps({'messages': inputs})},
+                {'type': 'response', 'sessionID': 's', 'kind': 'primary', 'status': 200,
+                 'body': json.dumps({'choices': [{'message': message, 'finish_reason': finish}],
+                    'usage': {'prompt_tokens': 10, 'completion_tokens': 4}})}])
+        exported = {'info': {'id': 's', 'outcome': 'succeeded', 'model': {'providerID': 'p', 'id': 'm'},
+            'cost': .01, 'tokens': {'input': 20, 'output': 8}}}
+        self.assertEqual(len(captured_record(events, exported, 'p/m', user['content'], allow_length=True)['messages']), 4)
+        with self.assertRaises(ValueError):
+            captured_record(events, exported, 'p/m', user['content'])
+        body = json.loads(events[2]['body'])
+        body['messages'][-1]['content'] = 'Injected answer: red'
+        events[2]['body'] = json.dumps(body)
+        with self.assertRaisesRegex(ValueError, 'additional user'):
+            captured_record(events, exported, 'p/m', user['content'], allow_length=True)
+
+    def test_complete_http_capture_reconciles_reasoning_and_tool_continuation(self):
+        system = {'role': 'system', 'content': 'Only mock app tools.'}
+        user = {'role': 'user', 'content': '[date] Order a latte.'}
+        call = {'id': 'c1', 'type': 'function', 'function': {'name': 'mcp_dolphinbench_apps_place_order', 'arguments': '{"restaurant":"Blue Bottle"}'}}
+        assistant = {'role': 'assistant', 'content': None, 'tool_calls': [call]}
+        tool = {'role': 'tool', 'tool_call_id': 'c1', 'content': '{"ok":true}'}
+        usage = {'prompt_tokens': 10, 'completion_tokens': 6, 'total_tokens': 16,
+            'completion_tokens_details': {'reasoning_tokens': 2}}
+        events = []
+        for inputs, message, finish in [([system, user], assistant, 'tool_calls'),
+                ([system, user, assistant, tool], {'role': 'assistant', 'content': 'Ordered.'}, 'stop')]:
+            events.extend([{'type': 'request', 'sessionID': 's', 'kind': 'primary', 'body': json.dumps({
+                'model': 'model', 'messages': inputs, 'tools': [], 'temperature': 0})},
+                {'type': 'response', 'sessionID': 's', 'kind': 'primary', 'status': 200, 'body': json.dumps({
+                    'choices': [{'message': message, 'finish_reason': finish}], 'usage': usage})}])
+        exported = {'info': {'id': 's', 'outcome': 'succeeded', 'model': {'providerID': 'provider', 'id': 'model'},
+            'cost': .01, 'tokens': {'input': 20, 'output': 8, 'reasoning': 4}}}
+        result = captured_record(events, exported, 'provider/model', user['content'])
+        self.assertEqual([m['role'] for m in result['messages']], ['system', 'user', 'assistant', 'tool', 'assistant'])
+        self.assertEqual(result['messages'][2]['tool_calls'][0]['arguments']['restaurant'], 'Blue Bottle')
+        exported['info']['tokens']['reasoning'] = 0
+        with self.assertRaisesRegex(ValueError, 'usage'):
+            captured_record(events, exported, 'provider/model', user['content'])
+        exported['info']['tokens']['reasoning'] = 4
+        incoming = json.loads(events[2]['body'])
+        incoming['messages'][0]['content'] = 'Unrecorded replacement system prompt'
+        events[2]['body'] = json.dumps(incoming)
+        with self.assertRaisesRegex(ValueError, 'append-only'):
+            captured_record(events, exported, 'provider/model', user['content'])
+
+    def test_stream_capture_requires_final_usage_and_completion(self):
+        chunks = [{'choices': [{'index': 0, 'delta': {'content': 'blue', 'tool_calls': None}, 'finish_reason': None}]},
+            {'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]},
+            {'choices': [], 'usage': {'prompt_tokens': 10, 'completion_tokens': 1, 'total_tokens': 11}}]
+        wire = '\n\n'.join('data: ' + json.dumps(c) for c in chunks) + '\n\ndata: [DONE]\n'
+        message, usage = decode_response(wire)
+        self.assertEqual(message['content'], 'blue')
+        self.assertEqual(usage['total_tokens'], 11)
+        with self.assertRaises(ValueError):
+            decode_response('data: ' + json.dumps(chunks[0]))
+
+    def test_frozen_store_is_durable_readonly_and_persona_isolated(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'morgan.sqlite'
+            store = EventStore(path)
+            store.append('a', 'Morgan prefers blue pens', {'source': 'a'})
+            frozen = store.checkpoint()
+            readonly = EventStore(path, readonly=True)
+            self.assertEqual(readonly.search('pens')[0]['id'], 'a')
+            with self.assertRaises(PermissionError):
+                readonly.append('b', 'red', {})
+            with self.assertRaises(ValueError):
+                store.append('a', 'duplicate', {})
+            self.assertEqual(readonly.checkpoint(), frozen)
+            self.assertEqual(EventStore(Path(temp) / 'alex.sqlite').search('pens'), [])
+            store.append('b', 'now red pens', {})
+            self.assertNotEqual(store.checkpoint(), frozen)
+
+    def test_real_jsonl_fts_adapter_lifecycle(self):
+        client = CommandClient([sys.executable, str(ROOT / 'adapters/sqlite_fts_adapter.py')])
+        try:
+            client.call('reset', {})
+            client.call('setup', {})
+            client.call('ingest', {'scenario': {'steps': [{'id': 'origin', 'content': 'The project codename is Finch.'}]}})
+            result = client.call('retrieve', {'prompt': 'project codename', 'topK': 2})
+            self.assertEqual(result['items'][0]['id'], 'origin')
+            client.call('reset', {})
+            self.assertEqual(client.call('retrieve', {'prompt': 'project', 'topK': 2})['items'], [])
+        finally:
+            client.close()
+
+    def test_command_timeout_and_protocol_mismatch_are_errors(self):
+        client = CommandClient([sys.executable, '-c', 'import time;time.sleep(10)'], timeout=.05)
+        try:
+            with self.assertRaises(TimeoutError):
+                client.call('setup', {})
+        finally:
+            client.close()
+        client = CommandClient([sys.executable, '-c', 'print(\'{"id":999,"ok":true}\',flush=True)'])
+        try:
+            with self.assertRaises(RuntimeError):
+                client.call('setup', {})
+        finally:
+            client.close()
+
+    def test_fact_corrections_survive_incremental_trajectory_inserts(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('test_agentic_adapter', ROOT / 'adapters/lobu_agentic_adapter.py')
+        adapter = importlib.util.module_from_spec(spec)
+        sys.path.insert(0, str(ROOT / 'adapters'))
+        try:
+            spec.loader.exec_module(adapter)
+        finally:
+            sys.path.pop(0)
+        adapter.STORE_MODE = 'facts'
+        adapter.EMBED_WAIT_S = 0
+        adapter.extract_facts = lambda text: [{'statement': text, 'subject': 'project', 'attribute': 'color'}]
+        adapter.judge_supersede_batch = lambda facts, saved: {0: saved[-1]['id']}
+        writes = []
+        def call(tool, args):
+            if tool == 'save_memory':
+                writes.append(args)
+                return {'id': len(writes)}
+            return {}
+        adapter.call_tool = call
+        def ingest(run, color):
+            adapter.action_ingest({'runId': run, 'scenario': {'id': 'haystack', 'steps': [{'id': color, 'content': color}]}})
+        import unittest.mock
+        with unittest.mock.patch.dict(os.environ, {'LOBU_RETRIEVE': 'sql', 'LOBU_NO_SUPERSEDE': '0'}):
+            adapter.action_reset({})
+            ingest('run1', 'blue')
+            ingest('run1', 'red')
+            self.assertEqual(writes[1]['supersedes_event_id'], 1)
+            ingest('run2', 'green')
+            self.assertNotIn('supersedes_event_id', writes[2])
+            adapter.action_reset({})
+            ingest('run1', 'yellow')
+            self.assertNotIn('supersedes_event_id', writes[3])
+
+    def test_v2_reader_refuses_any_unresolved_call_before_new_prompts(self):
+        from integrations.v2_opencode import install
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / 'different-prompt.inflight').write_text('Uncertain')
+            with self.assertRaisesRegex(ValueError, 'Uncertain paid calls'):
+                install(SimpleNamespace(), 'provider/model', temp)
+
+    def test_v2_custom_reader_closes_and_reuses_recorded_calls(self):
+        import asyncio
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from integrations.v2_opencode import install
+        with tempfile.TemporaryDirectory() as temp:
+            harness = SimpleNamespace()
+            install(harness, 'provider/model', temp)
+            result = {'text': r'\boxed{blue}', 'model': {'providerID': 'provider', 'id': 'model'},
+                      'usage': {'promptTokens': 10, 'completionTokens': 2, 'totalTokens': 12}, 'costUsd': .01}
+            async def exercise():
+                client = harness.create_async_client()
+                args = SimpleNamespace(timeout_seconds=20)
+                messages = [{'role': 'user', 'content': 'color?'}]
+                first = await harness.call_reader_model_async(client, args, messages)
+                second = await harness.call_reader_model_async(client, args, messages)
+                self.assertEqual(first, second)
+                await client.close()
+                with self.assertRaises(ValueError):
+                    await harness.call_reader_model_async(client, args, [{'content': [{'type': 'image_url'}]}])
+            with patch('integrations.v2_opencode.run_reader', return_value=result) as reader:
+                asyncio.run(exercise())
+                self.assertEqual(reader.call_count, 1)
+            self.assertEqual(len((Path(temp) / 'opencode-reader-calls.jsonl').read_text().splitlines()), 1)
+
+    def test_opencode_export_requires_success_and_real_usage(self):
+        sample = {'info': {'id': 's', 'outcome': 'succeeded', 'cost': .01,
+            'tokens': {'input': 10, 'output': 6, 'reasoning': 2, 'cache': {'read': 5, 'write': 1}}},
+            'messages': [{'type': 'assistant', 'finish': 'stop', 'content': [{'type': 'text', 'text': 'blue'}]}]}
+        parsed = parse_export(sample)
+        self.assertEqual(parsed['usage']['totalTokens'], 24)
+        self.assertEqual(parsed['text'], 'blue')
+        sample['info'].pop('tokens')
+        with self.assertRaises(ValueError):
+            parse_export(sample)
+        sample['info']['outcome'] = 'error'
+        with self.assertRaises(ValueError):
+            parse_export(sample)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -264,7 +264,11 @@ def scenario_tag(payload: Dict[str, Any]) -> str:
     return str(payload.get("runId") or "benchmark-run")
 
 
+_SAVED_BY_SCOPE: Dict[tuple, List[Dict[str, Any]]] = {}
+
+
 def action_reset(payload: Dict[str, Any]) -> Any:
+    _SAVED_BY_SCOPE.clear()
     return None
 
 
@@ -315,7 +319,10 @@ def action_ingest(payload: Dict[str, Any]) -> Any:
     superseded = 0
     judged = 0
     over_budget = 0
-    saved: List[Dict[str, Any]] = []  # in-scenario write-log: {id, subject, attribute, text}
+    # V2 inserts trajectories incrementally. Preserve prior current facts for
+    # the same scope so corrections can supersede facts from earlier inserts.
+    scope = (run_id, scenario_id)
+    saved = list(_SAVED_BY_SCOPE.get(scope, []))
     # Per-scenario wall-clock budget: if extraction+judging blows past it (e.g. a
     # throttled LLM), stop extracting and rely on stored sessions. In hybrid mode
     # the session is already saved, so this degrades gracefully to dumb recall.
@@ -390,6 +397,8 @@ def action_ingest(payload: Dict[str, Any]) -> Any:
             if new_id is not None:
                 saved.append({"id": int(new_id), "subject": fact["subject"],
                               "attribute": fact["attribute"], "text": fact["statement"]})
+
+    _SAVED_BY_SCOPE[scope] = saved
 
     # SQL retrieval reads rows directly (no embeddings); any vector path must wait
     # for the async embedder to make this run's SESSIONS searchable before reading.

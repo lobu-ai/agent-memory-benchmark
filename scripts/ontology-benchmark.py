@@ -259,8 +259,7 @@ class Suite:
             "prompt": "Persist the supplied synthetic invoice and assessment.",
             "sources": [{"name": "none", "query": "SELECT id FROM events WHERE false"}],
             "outputs": {"invoices": {"entity": "bench-invoice", "key": ["reference"]},
-                        "assessments": {"event": "bench_assessment"}},
-            "execution_config": {"executor": {"kind": "external"}}})
+                        "assessments": {"event": "bench_assessment"}}})
         self.automation = str(created["automation_id"])
         self.output_ref = self.prefix + "-OUTPUT"
         read = self.window()

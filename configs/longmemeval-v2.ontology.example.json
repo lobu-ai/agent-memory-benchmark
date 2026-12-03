@@ -1,0 +1,9 @@
+{
+  "memory_type": "benchmark_lobu_ontology",
+  "memory_params": {
+    "base_url": "http://localhost:8917",
+    "include_images": false,
+    "retrieval": "ontology",
+    "top_k": 8
+  }
+}

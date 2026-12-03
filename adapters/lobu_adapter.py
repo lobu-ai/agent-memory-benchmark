@@ -30,6 +30,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _bench_protocol import serve  # noqa: E402
+from lobu_search import search_events  # noqa: E402
+from lobu_ready import wait_indexed  # noqa: E402
 
 BASE_URL = os.environ.get("LOBU_BASE_URL", "http://localhost:8787").rstrip("/")
 ORG_SLUG = os.environ.get("LOBU_ORG_SLUG")
@@ -118,7 +120,13 @@ def scenario_tag(payload: Dict[str, Any]) -> str:
     return str(payload.get("runId") or "benchmark-run")
 
 
+_INDEX_WRITES = {}
+_INDEX_READY = {}
+
+
 def action_reset(payload: Dict[str, Any]) -> Any:
+    _INDEX_WRITES.clear()
+    _INDEX_READY.clear()
     # API-only: no bulk wipe. Isolation is enforced at retrieve time by filtering
     # on benchmark_scenario_id. A fresh runId per scenario keeps scopes disjoint.
     return None
@@ -199,10 +207,15 @@ def action_ingest(payload: Dict[str, Any]) -> Any:
                 if turns_per_chunk > 0:
                     raise ValueError('Explicit supersession requires whole-memory ingestion')
                 args['supersedes_event_id'] = saved_ids[step['supersedes']]
+            import hashlib
+            args['idempotency_key'] = hashlib.sha256(
+                json.dumps([run_id, scenario.get('id'), step.get('id'), ci, chunk], ensure_ascii=False).encode()).hexdigest()
             saved = call_tool("save_memory", args)
             if not isinstance(saved, dict) or not isinstance(saved.get('id'), int):
                 raise RuntimeError('Lobu save_memory did not return a durable event id')
             saved_ids[str(step['id'])] = saved['id']
+            _INDEX_WRITES.setdefault(run_id, []).append((args, saved['id']))
+            _INDEX_READY.pop(run_id, None)
         created += 1
 
     if created == 0:
@@ -213,7 +226,7 @@ def action_ingest(payload: Dict[str, Any]) -> Any:
     deadline = time.time() + EMBED_WAIT_S
     probe = (steps[0] or {}).get("content", "")[:80] if steps else ""
     while time.time() < deadline:
-        res = call_tool("read_knowledge", {"query": probe or "memory", "limit": 4, "agent_id": run_id})
+        res = {"content": search_events(call_tool, probe or "memory", run_id, 4)}
         if _has_scenario_hit(res, scenario.get("id"), run_id):
             break
         time.sleep(2)
@@ -236,19 +249,18 @@ def _has_scenario_hit(res: Any, scenario_id: Any, run_id: str) -> bool:
 def action_retrieve(payload: Dict[str, Any]) -> Any:
     scenario_id = payload.get("scenarioId")
     run_id = scenario_tag(payload)
+    if os.environ.get('LOBU_REQUIRE_INDEXED') == '1' and run_id not in _INDEX_READY:
+        _INDEX_READY[run_id] = wait_indexed(call_tool, _INDEX_WRITES.get(run_id, []),
+            float(os.environ.get('LOBU_INDEX_WAIT', '300')))
     top_k = int(payload.get("topK") or 8)
     chunked = int(os.environ.get("LOBU_CHUNK_TURNS", "0")) > 0
     started = time.perf_counter()
     prompt = payload.get("prompt") or ""
-    overfetch = int(os.environ.get("LOBU_OVERFETCH", "400"))
+    overfetch = int(os.environ.get("LOBU_OVERFETCH", "50"))
 
-    # Query set. The raw prompt is ALWAYS queried first so its ranking is
-    # preserved; with LOBU_QUERY_REWRITE, focused rewrites are appended so a
-    # recall-miss question (conversational filler that embeds poorly, or a
-    # synonym gap like doctor/physician) still surfaces its gold sessions. Dedup
-    # by step_id keeps the raw query's hits first → rewrites only ADD sessions
-    # the raw query missed (additive, low regression). Over-fetch covers the
-    # accumulated cross-scenario pool; the answerer still receives only topK.
+    # Preserve raw-query relevance order. Optional generic rewrites append
+    # previously unseen sources; no labels or answer-specific tuning are used.
+    # The public search contract caps each query at 50 content matches.
     queries = [prompt]
     if os.environ.get("LOBU_QUERY_REWRITE") == "1":
         queries += _zai_rewrite_queries(prompt)
@@ -256,9 +268,8 @@ def action_retrieve(payload: Dict[str, Any]) -> Any:
     grouped: Dict[str, Dict[str, Any]] = {}
     order: List[str] = []
     for q in queries:
-        # Generous socket timeout: an over-fetch read over a grown multi-scenario
-        # corpus can exceed the 120s default (one did, killing a whole trial).
-        res = call_tool("read_knowledge", {"query": q, "limit": overfetch, "agent_id": run_id}, timeout=300)
+        # Rank first, then read complete payloads by exact event ID.
+        res = {"content": search_events(call_tool, q, run_id, overfetch)}
         for row in (res or {}).get("content") or []:
             meta = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
             if meta.get("benchmark_run_id") != run_id:
@@ -300,13 +311,7 @@ def action_retrieve(payload: Dict[str, Any]) -> Any:
             idx.append(f"- [{it['id']}] {sd}")
         return {"items": items, "latencyMs": latency_ms, "contextPrefix": "\n".join(idx)}
 
-    # Read-time recency: present the relevance-selected set newest-first so the
-    # CURRENT value of any updated fact leads (no superseding, history intact).
-    items.sort(
-        key=lambda it: (it.get("metadata") or {}).get("session_date") or "",
-        reverse=True,
-    )
-    return {"items": items, "latencyMs": latency_ms}
+    return {"items": items, "latencyMs": latency_ms, "indexing": _INDEX_READY.get(run_id, {"status": "not-certified"})}
 
 
 ACTIONS = {

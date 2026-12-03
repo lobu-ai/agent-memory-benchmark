@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "runtime_ref": "@lobu/cli@25.0.0",
+  "scope_isolation": true,
+  "query_changes_top_result": true,
+  "read_knowledge_query_also_ranks": true,
+  "full_payload_verified": true,
+  "evidence": [
+    {
+      "query": "orchid flowering greenhouse",
+      "matched_source": "orchid",
+      "direct_query_read_characters": 4013,
+      "direct_query_read_payload_truncated": true,
+      "characters": 58051,
+      "sha256": "7a926dbc4f62b0f79d451daf2d6242d1cfc33d21c98278d4d2ab13d6098b5545"
+    },
+    {
+      "query": "invoice billing payment",
+      "matched_source": "invoice",
+      "direct_query_read_characters": 61,
+      "direct_query_read_payload_truncated": false,
+      "characters": 61,
+      "sha256": "ff7d396f27da224801d7692417b556f337f42e6f588ddea1c88ae8e424a1d955"
+    }
+  ],
+  "public_readiness_receipt": {
+    "created": false,
+    "indexing_status": "pending",
+    "searchable": false
+  },
+  "pending_indexing_gate_rejected": true,
+  "note": "Search visibility verified; this does not certify that every async vector is indexed."
+}

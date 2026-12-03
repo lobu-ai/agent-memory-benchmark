@@ -1,0 +1,19 @@
+{
+  "release": "../../../dolphinbench",
+  "output": "../../../results/dolphin-full-fts",
+  "adapter": "integrations.dolphinbench:BenchmarkHarness",
+  "options": {
+    "runtime_argv": [
+      "./.venv/bin/python",
+      "./integrations/opencode_dolphin_runtime.py"
+    ],
+    "runtime_identity": {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "opencode": "opencode v2.0.32"
+    },
+    "mode": "fts",
+    "top_k": 8,
+    "timeout_seconds": 480,
+    "max_attempts": 3
+  }
+}

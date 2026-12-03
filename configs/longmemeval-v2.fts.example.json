@@ -1,0 +1,8 @@
+{
+  "memory_type": "benchmark_fts",
+  "memory_params": {
+    "trajectories_root_dir": "/absolute/path/to/data/longmemeval-v2",
+    "top_k": 8,
+    "include_images": true
+  }
+}

@@ -204,6 +204,7 @@ export async function runBenchmark(
                 contextTokensApprox,
                 answererPromptTokens: usage?.promptTokens ?? 0,
                 answererCompletionTokens: usage?.completionTokens ?? 0,
+                ...(answerResult.provenance ? { answererProvenance: answerResult.provenance } : {}),
                 score,
               });
 

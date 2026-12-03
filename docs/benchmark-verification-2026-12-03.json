@@ -1,0 +1,442 @@
+{
+  "status": "verified-bounded-custom-text-only",
+  "canonical_reader": false,
+  "upstream_revision": "2cc8c540bdb87fe6761629b585e727e1c4704520",
+  "manifest": {
+    "dataset": "https://huggingface.co/datasets/xiaowu0162/longmemeval-v2",
+    "selection": "first lexicographically sorted text-only deterministic-grader questions; complete small haystacks",
+    "domain": "web",
+    "question_ids": [
+      "00aa905a",
+      "05cce9b3",
+      "06a5a25f",
+      "06e965cf",
+      "0738c1ac"
+    ],
+    "trajectories": 100,
+    "states": 1737,
+    "files": {
+      "questions.json": "6242e3f60efbfd1630fa4b64038afd2d60685a56ca072372bfa15ff1ce085932",
+      "haystack.json": "8da51a4da8bc6b61114e94aa6ca3116b7b94803990bfa2538ad19a6f0db01549",
+      "trajectories.jsonl": "8f8abf8d67566df38bc1c385dac18132e72dec565d376b4ca25263fbb95d45d9"
+    },
+    "source_revision_metadata": "f152293e235517d504809563c833d7190b8c713b\n363cec9a8e87aa8d9101ce4e600aadbf7031d674056ebe4f969e8424abc5f3c6\n1796254333.401296\n"
+  },
+  "arms": {
+    "none": {
+      "correct": 0,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": false,
+        "05cce9b3": false,
+        "06a5a25f": false,
+        "06e965cf": false,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "UNKNOWN",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "05cce9b3": {
+          "answer": "Reset",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "add01dc2a7f8115f945b445c43413400afee76c57c290e261db000a03d01bf02"
+        },
+        "06a5a25f": {
+          "answer": "UNKNOWN",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "06e965cf": {
+          "answer": "UNKNOWN",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        }
+      },
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.008596817999999999,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 6,
+      "tokens": {
+        "prompt_tokens": 1863,
+        "completion_tokens": 13925,
+        "total_tokens": 15788,
+        "avg_prompt_tokens": 372.6,
+        "avg_completion_tokens": 2785.0,
+        "avg_total_tokens": 3157.6
+      },
+      "query_timing": {
+        "avg_seconds": 2.091890200972557e-06,
+        "p50_seconds": 9.171199053525925e-07,
+        "p95_seconds": 6.583984941244125e-06,
+        "max_seconds": 6.583984941244125e-06,
+        "total_seconds": 1.0459451004862785e-05
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "e0fd753fbaa012bb98b7540ea3fa6ac3f13bd3ee803f5448572adaac961fe2e4",
+        "per_question.jsonl": "fd0279c5415a9c229bff28c31b7a5cd2cac882f3fd871a46e401059962427dff",
+        "opencode-reader-calls.jsonl": "c6ebc13e7fd07d4e0ccf902dfd840b2f555dcd9f1fb28afc6cad183bbdd1ccc7",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "fts": {
+      "correct": 2,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": true,
+        "05cce9b3": false,
+        "06a5a25f": false,
+        "06e965cf": true,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "False",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "51459d7c314aa8cf0838ae128325d8229af1bdc86cc4bd5ad8ea678be7c7666c"
+        },
+        "05cce9b3": {
+          "answer": "Create Order",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "b01f13e2fee123eac3268ec6c055a1635a49201549640e0a2f9953a32ef304a5"
+        },
+        "06a5a25f": {
+          "answer": "UNKNOWN",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "06e965cf": {
+          "answer": "B",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "9129bb9962b1340f34cae443c372aa39bec5edf67464ce020519a79e11378247"
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        }
+      },
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.013754099999999998,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 63766,
+        "completion_tokens": 6982,
+        "total_tokens": 70748,
+        "avg_prompt_tokens": 12753.2,
+        "avg_completion_tokens": 1396.4,
+        "avg_total_tokens": 14149.6
+      },
+      "query_timing": {
+        "avg_seconds": 0.013168083131313324,
+        "p50_seconds": 0.01594091602601111,
+        "p95_seconds": 0.017063957871869206,
+        "max_seconds": 0.017063957871869206,
+        "total_seconds": 0.06584041565656662
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "48f6eb989ac625b73cd87f6d7825a32eac193390cb1ded9d6a81d7242463f6dd",
+        "per_question.jsonl": "54d7bb24745101d520a48756f6fec66362657b97315e7a8ef386d2cb9be39490",
+        "opencode-reader-calls.jsonl": "103e42c81351cffe665d2ce2aff05ebaa984b06bf1b8d5f10a382ca159e453be",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "lobu": {
+      "correct": 1,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": false,
+        "05cce9b3": false,
+        "06a5a25f": false,
+        "06e965cf": true,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "UNKNOWN",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "05cce9b3": {
+          "answer": "UNKNOWN",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "06a5a25f": {
+          "answer": "UNKNOWN",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "06e965cf": {
+          "answer": "B",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "9129bb9962b1340f34cae443c372aa39bec5edf67464ce020519a79e11378247"
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        }
+      },
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.010487274,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 70807,
+        "completion_tokens": 3258,
+        "total_tokens": 74065,
+        "avg_prompt_tokens": 14161.4,
+        "avg_completion_tokens": 651.6,
+        "avg_total_tokens": 14813.0
+      },
+      "query_timing": {
+        "avg_seconds": 0.43581667500548066,
+        "p50_seconds": 0.390005209017545,
+        "p95_seconds": 0.6131378330755979,
+        "max_seconds": 0.6131378330755979,
+        "total_seconds": 2.1790833750274032
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "8b42a3ef6cb68fb4a4b9c6362c511ae34bdef5fb792e19c59d4ca94b7b823d67",
+        "per_question.jsonl": "a2d5488a31b183d83b9d94ed65e70efca2e8260efcd1c03e01343a3c6604213b",
+        "opencode-reader-calls.jsonl": "32c9f4dd2f845f5b9da2ee9b0350bd8f264e141d1c316e1632a360d3ddcf7753",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "ontology": {
+      "correct": 1,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": false,
+        "05cce9b3": true,
+        "06a5a25f": false,
+        "06e965cf": false,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "UNKNOWN",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "05cce9b3": {
+          "answer": "Login as Customer",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "a2178f449c15a06c623f752a36f0656094098e5c4d190afc65584dd475c937c7"
+        },
+        "06a5a25f": {
+          "answer": "You updated the products.",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "abcc601fb349b470c984752c4226711900a912acad914adcf3471adc444e1388"
+        },
+        "06e965cf": {
+          "answer": "UNKNOWN",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        }
+      },
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.013163099999999999,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 70882,
+        "completion_tokens": 4218,
+        "total_tokens": 75100,
+        "avg_prompt_tokens": 14176.4,
+        "avg_completion_tokens": 843.6,
+        "avg_total_tokens": 15020.0
+      },
+      "query_timing": {
+        "avg_seconds": 23.35135587458499,
+        "p50_seconds": 23.564223165856674,
+        "p95_seconds": 27.772268541157246,
+        "max_seconds": 27.772268541157246,
+        "total_seconds": 116.75677937292494
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "23c4c72b886c0df39440d94d7702f53f2376b6fdf1ef7b007fbb6ef1bceabdf7",
+        "per_question.jsonl": "593cee5c59696d717e0aee33925db4e251d23a7c66d1aa028e8f387885092d8d",
+        "opencode-reader-calls.jsonl": "963fd165c026fb99c8006d114ad72496a07b93cda94d1e6ea3d7be3646afa917",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "hybrid": {
+      "correct": 2,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": true,
+        "05cce9b3": true,
+        "06a5a25f": false,
+        "06e965cf": false,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "False",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "51459d7c314aa8cf0838ae128325d8229af1bdc86cc4bd5ad8ea678be7c7666c"
+        },
+        "05cce9b3": {
+          "answer": "Login as Customer",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "a2178f449c15a06c623f752a36f0656094098e5c4d190afc65584dd475c937c7"
+        },
+        "06a5a25f": {
+          "answer": "UNKNOWN",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "06e965cf": {
+          "answer": "UNKNOWN",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d"
+        }
+      },
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.00915435,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 57701,
+        "completion_tokens": 832,
+        "total_tokens": 58533,
+        "avg_prompt_tokens": 11540.2,
+        "avg_completion_tokens": 166.4,
+        "avg_total_tokens": 11706.6
+      },
+      "query_timing": {
+        "avg_seconds": 31.081915999995545,
+        "p50_seconds": 31.559978249948472,
+        "p95_seconds": 34.42992374999449,
+        "max_seconds": 34.42992374999449,
+        "total_seconds": 155.40957999997772
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "9687d7aab0b687c8ae46d4edd9c365555370664301b8bc13a964df9fc19a1b50",
+        "per_question.jsonl": "f6659928251cc72e547881ffb72f36c0ecca8894c74ace37c04d33a5c7e77cab",
+        "opencode-reader-calls.jsonl": "06d5b6cf01504004f5aa7ea10aa2df4ec47f9cdb6631135853fd9fc77b76bec6",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    }
+  },
+  "final_implementation_sha256": {
+    "integrations/__init__.py": "a53f711414a21985937d70fcf5274ec59739408423176b4a175fecb8ad5a066b",
+    "integrations/command_client.py": "e801571c19d9aec37a384537f449feafc18157f23b5da4df4268257396c981b2",
+    "integrations/dolphinbench.py": "cdd69b798374cfff1b9faa6414b43c94c4de8c191b791440ffac7d98f2240a0f",
+    "integrations/event_store.py": "e68a12b5158aeb610b91337bb50ae61d39b096d0f16a5065117049d814f52323",
+    "integrations/longmemeval_v2.py": "bf39310c2a26907bb194511fc939e5fc14d469b23737664e9d3ed15646105adb",
+    "integrations/mcp_bridge.py": "63ed12b8b55bb1b97bd22b15a19ee4f7958d84722972063ec85ab7b56f0acebb",
+    "integrations/opencode-recorder/index.ts": "4de36c1a74a629ba660e53dc16c4b8043836f0321ef3427583b8f88b42484407",
+    "integrations/opencode_dolphin_runtime.py": "5b604262c786d6ec151292d6a0b7dc1fe2de4774cfe0b3f499453dca7d580f42",
+    "integrations/opencode_reader.py": "ac9927d5216660efb7b8ce932c8ee8f1e1c12a68353d1b505154e23d5b5edcf5",
+    "integrations/run_upstream.py": "2e2ad704bf551a4868e6ad1fdce2bb8f3245f18d4b7439db349a26a354eebebb",
+    "integrations/v2_lobu_ontology.py": "a5e4889d1cb6d769919897afe1f9141539eb2c48ac9006d9fba3a09715f44f79",
+    "integrations/v2_opencode.py": "14b10846b868c49c74601b8e0f2eee899f7e15559b493c89789f3950d6093207",
+    "adapters/_bench_protocol.py": "9c2cf31115d4b67dc683d9f174f9cf429a8ca423ebd8f6db3e2229ead2b234b9",
+    "adapters/hindsight_adapter.py": "4242e16c45274ef0326484d6ca61266453e3611cac8fbaeb10c63fcd5978f4a8",
+    "adapters/letta_adapter.py": "194073f78cbf0b3e4455366a8803ec713448b3e3f909f799aab4b20cefbca015",
+    "adapters/lobu_adapter.py": "2bca814e928c4d45042aec9506f86e8c6e48e524365831559d577c24b1d48271",
+    "adapters/lobu_agentic_adapter.py": "ed608bf5bdb0141896846f0f8526b9bac342d0aecdea6757383c2ab28491bdb7",
+    "adapters/mem0_adapter.py": "80720066db3eab3f47fe26f723a2a1c11daa3d176df8441445cadebed42d1815",
+    "adapters/mem0_local_adapter.py": "266f84eba20e89791472c8eabf2292b5ff2655c11638074d9f5a01f35c6ab622",
+    "adapters/sqlite_fts_adapter.py": "0596d957adc145a7317d28374f61a9b009a2e947da2ea22cd5c79619468858bc",
+    "adapters/supermemory_adapter.py": "88ee4e9a75216ba2a128decd1a5250d6acbb7bd5eb7fe2de11c6b9e024c4194d",
+    "adapters/test_lobu_visibility.py": "88b9a876438b262873e5a10e424aec23f89aabf042d731bfca5701ad35ee8477",
+    "scripts/build-mixed-suite.ts": "f4cad65192992bd22bed774dba33024485eeb7fad94dda541c1284082656fd07",
+    "scripts/convert-xafs.py": "41e1ae690377801c70129ea99df28466df0f57154ef6875baf121b0da62ec016",
+    "scripts/ontology-benchmark.py": "c0dd82e7cc4ec91173dd168f1d522b3885c6397d7174889fe2bbd9e9790d1404",
+    "scripts/prepare-v2-subset.py": "633c8fff86c7ab26a40f322f31aa1fb42ac3327716d2a7c0d3f3bd97f9ce7109",
+    "scripts/reconcile-opencode-captures.py": "b0005665736f8ce97c50cff005ce22c52057291cab3d952cddf7107337a3d081",
+    "scripts/run-dolphin-smoke.py": "18f81719fd019ec178a2f2b122dc5f5247c16dcf102383a8903941671a664f88",
+    "scripts/run-local-pilot.py": "040bafe4527875352827487a9e05d825fbe947c8e7faf2df9b838ed9eda6ce1b",
+    "scripts/run-v2-local.py": "d04040dc5230f7239fcadba513ced78b0a5a675b375639c4fbe4d530d05f762a",
+    "scripts/run.ts": "814a685ce74ba8646a4e8e3354d8242cc63b7f3194449def781c75fa077d6da9",
+    "scripts/test_ontology_benchmark.py": "191914391f5a1c7f02ec51e824857fae072d6aecebb66a1f9acb2422d92de61f",
+    "scripts/verify-v2-run.py": "cea0bbc6286d39f4532da89cbcd03a3d442efa24b74b4359980109c5de2a712a"
+  }
+}

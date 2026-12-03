@@ -1,0 +1,10 @@
+{
+  "memory_type": "benchmark_command",
+  "memory_params": {
+    "trajectories_root_dir": "/absolute/path/to/data/longmemeval-v2",
+    "argv": ["python3", "/absolute/path/to/agent-memory-benchmark/adapters/lobu_adapter.py"],
+    "top_k": 8,
+    "timeout_seconds": 300,
+    "include_images": true
+  }
+}

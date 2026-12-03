@@ -1,0 +1,31 @@
+{
+  "release": "../../../dolphinbench",
+  "output": "../../../results/dolphin-pilot2-device-sqlite",
+  "adapter": "integrations.dolphin_tools:DeviceSQLiteToolsHarness",
+  "options": {
+    "runtime_argv": [
+      "./.venv/bin/python",
+      "./integrations/opencode_dolphin_tools_runtime.py"
+    ],
+    "runtime_identity": {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "opencode": "opencode v2.0.32"
+    },
+    "mode": "fts",
+    "top_k": 8,
+    "timeout_seconds": 480,
+    "max_attempts": 3,
+    "base_url": "http://localhost:8917",
+    "runtime_ref": "@lobu/cli@25.0.0",
+    "memory_from": "./../results/dolphin-pilot2-fts",
+    "device_targets": {
+      "morgan": {
+        "connection_id": 0,
+        "operations": {
+          "search": "search",
+          "read": "read"
+        }
+      }
+    }
+  }
+}

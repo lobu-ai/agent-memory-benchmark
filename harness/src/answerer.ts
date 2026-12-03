@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import type {
   AnswererConfig,
   AnswerResult,
@@ -843,6 +844,30 @@ class ClaudeCliAnswerer implements BenchmarkAnswerer {
   }
 }
 
+class OpenCodeCliAnswerer implements BenchmarkAnswerer {
+  constructor(private readonly config: Extract<AnswererConfig, { type: "opencode-cli" }>) {}
+  describe(): string { return `${this.config.model} via OpenCode CLI (tools denied)`; }
+  async answer(question: string, items: RetrievedMemory[], contextPrefix?: string): Promise<AnswerResult> {
+    const child = spawn("python3", [fileURLToPath(new URL("../../integrations/opencode_reader.py", import.meta.url))], { stdio: ["pipe", "pipe", "pipe"] });
+    const timeout = this.config.timeoutMs ?? 120_000;
+    const output = await new Promise<string>((resolve, reject) => {
+      let stdout = "";
+      const timer = setTimeout(() => { child.kill("SIGKILL"); reject(new Error("OpenCode reader timed out")); }, timeout * 2 + 15_000);
+      child.stdout.on("data", chunk => { stdout += chunk; if (stdout.length > 2_000_000) { child.kill("SIGKILL"); reject(new Error("OpenCode reader output exceeded limit")); } });
+      child.stderr.resume();
+      child.on("error", error => { clearTimeout(timer); reject(error); });
+      child.on("close", code => { clearTimeout(timer); code === 0 ? resolve(stdout) : reject(new Error(`OpenCode reader exited with code ${code}`)); });
+      child.stdin.on("error", reject);
+      child.stdin.end(JSON.stringify({ prompt: buildPrompt(question, items, contextPrefix), model: this.config.model, timeoutSeconds: timeout / 1000 }));
+    });
+    const result = JSON.parse(output);
+    const answer = JSON.parse(stripCodeFences(result.text));
+    if (typeof answer.answer !== "string" || !Array.isArray(answer.cited_ids) || !answer.cited_ids.every((id: unknown) => typeof id === "string")) throw new Error("Invalid OpenCode answer envelope");
+    const { text: _text, usage: _usage, ...provenance } = result;
+    return { answer: answer.answer, citedIds: answer.cited_ids, usage: result.usage, raw: result, provenance };
+  }
+}
+
 export function createAnswerer(
   config: AnswererConfig | undefined
 ): BenchmarkAnswerer | null {
@@ -850,5 +875,6 @@ export function createAnswerer(
   if (config.type === "none") return null;
   if (config.type === "extractive") return new ExtractiveAnswerer();
   if (config.type === "claude-cli") return new ClaudeCliAnswerer(config);
+  if (config.type === "opencode-cli") return new OpenCodeCliAnswerer(config);
   return new OpenAiCompatibleAnswerer(config);
 }

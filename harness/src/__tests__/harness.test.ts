@@ -15,7 +15,7 @@ function fixture(fail = false): BenchmarkRunConfig {
   dirs.push(dir);
   const suitePath = join(dir, 'suite.json');
   writeFileSync(suitePath, JSON.stringify({ id: 'synthetic', version: '1', entityTypes: [{ slug: 'subject', name: 'Subject' }], scenarios: [{
-    id: 'one', category: 'correction', entities: [{ ref: 'subject', entityType: 'subject', name: 'Synthetic subject' }], steps: [{ kind: 'memory', id: 'fact', content: 'The answer is blue.', entityRefs: ['subject'], semanticType: 'fact' }],
+    id: 'one', category: 'correction', entities: [{ ref: 'subject', entityType: 'subject', name: 'Synthetic subject' }], steps: [{ kind: 'memory', id: 'fact', content: 'The answer is blue.', entityRefs: ['subject'], semanticType: 'fact', metadata: { evidence_turns: 1, has_answer: true } }],
     questions: [{ id: 'q', prompt: 'What color?', expectedAnswers: ['blue'], expectedSourceStepIds: ['fact'] }],
   }] }));
   const adapter = join(dir, 'adapter.mjs');
@@ -26,7 +26,7 @@ for await (const line of readline.createInterface({input:process.stdin})) {
  if(action==='ingest' && process.env.MUTATE_SUITE) {
   const path=process.env.MUTATE_SUITE;const source=JSON.parse(readFileSync(path,'utf8'));source.description='changed while benchmark was running';writeFileSync(path,JSON.stringify(source));
  }
- const leaked=JSON.stringify(payload).includes('expectedAnswers') || JSON.stringify(payload).includes('expectedSourceStepIds');
+ const leaked=JSON.stringify(payload).includes('expectedAnswers') || JSON.stringify(payload).includes('expectedSourceStepIds') || JSON.stringify(payload).includes('evidence_turns') || JSON.stringify(payload).includes('has_answer');
  const failed=leaked || (process.env.FAIL==='1' && action==='retrieve');
  console.log(JSON.stringify({id,ok:!failed,error:leaked?'gold labels exposed':'synthetic outage',result:action==='retrieve'?{items:[{id:'fact',text:'The answer is blue.'}],latencyMs:1}:null}));
 }`);

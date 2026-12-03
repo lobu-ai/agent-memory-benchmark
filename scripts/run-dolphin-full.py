@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Run DolphinBench's native runner stages with the three personas in parallel.
+
+Each persona's history is still ingested strictly in chronological order, by
+the upstream Runner._execute, so memory at message N only reflects messages
+before N. Personas have separate memory stores and app workspaces, so running
+them side by side changes wall-clock time only. Tests are independent (fresh
+app state, read-only frozen memory) and may run concurrently.
+
+--judge-model replaces the fixed Azure gpt-5.6-sol judge with a declared,
+noncanonical OpenCode judge. Such grades are never a valid submission.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import traceback
+
+ROOT = Path(__file__).resolve().parents[1]
+PIN = '81cb6f8405b40a9e76089cef650806a80af06ea2'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('stage', choices=['prepare', 'ingest', 'evaluate', 'package'])
+    parser.add_argument('--upstream', type=Path, required=True)
+    parser.add_argument('--config', type=Path, required=True)
+    parser.add_argument('--confirm-paid-calls', action='store_true')
+    parser.add_argument('--judge-model', help='Noncanonical substitute judge model run through OpenCode')
+    parser.add_argument('--test-workers', type=int, default=3)
+    parser.add_argument('--pilot-personas', nargs='+', choices=['morgan', 'alex', 'riley'],
+        help='Pilot only: restrict the run to these personas')
+    parser.add_argument('--pilot-tests', type=int, help='Pilot only: seeded random sample of N eligible tests per persona')
+    parser.add_argument('--pilot-seed', type=int, default=0)
+    parser.add_argument('--raw-history', action='store_true',
+        help='Pilot only (deviates from the DolphinBench protocol): ingest writes each dated history message '
+             'verbatim to memory without agent processing. Isolates raw-event retrieval; $0 ingestion.')
+    parser.add_argument('--pilot-prefix', type=int,
+        help='Pilot only (never a submission): ingest the first N history messages per persona and run only '
+             'tests whose load-bearing facts are established entirely within them. Labels select tests; '
+             'they never reach the agent.')
+    args = parser.parse_args()
+    upstream = args.upstream.resolve()
+    revision = subprocess.check_output(['git', '-C', str(upstream), 'rev-parse', 'HEAD'], text=True).strip()
+    dirty = subprocess.check_output(['git', '-C', str(upstream), 'status', '--porcelain', '--untracked-files=no'], text=True).strip()
+    if revision != PIN or dirty:
+        parser.error('Upstream differs from the tested revision')
+    sys.path[:0] = [str(upstream), str(ROOT)]
+    import harness.runner as runner_module
+    from harness.durable_json import save_json as save
+    from harness.submission import load_json
+
+    def ingest(self):
+        def persona_job(persona, release):
+            checkpoint = self.directory / 'checkpoints' / f'{persona}.json'
+            if checkpoint.exists():
+                self.adapter.verify_checkpoint(persona, load_json(checkpoint.read_bytes()))
+                return
+            total = len(release['sessions'])
+            for index, spec in enumerate(release['sessions'], 1):
+                self._execute('ingestion', persona, spec)
+                if index % 50 == 0 or index == total:
+                    print(json.dumps({'persona': persona, 'ingested': index, 'of': total}), flush=True)
+            save(checkpoint, self.adapter.freeze(persona))
+            print(json.dumps({'persona': persona, 'frozen': True}), flush=True)
+        run_parallel([(persona_job, persona, release) for persona, release in self.release.items()])
+        self._collect_cost('ingestion')
+
+    def evaluate(self):
+        for persona in self.release:
+            path = self.directory / 'checkpoints' / f'{persona}.json'
+            if not path.exists():
+                raise ValueError(f'Complete ingestion first: {persona}')
+            self.adapter.verify_checkpoint(persona, load_json(path.read_bytes()))
+        self._saved_cost('ingestion')
+        lock, done = threading.Lock(), [0]
+        specs = [(persona, spec) for persona, release in self.release.items() for spec in release['tests']]
+
+        def test_job(persona, spec):
+            evidence = self._execute('tests', persona, spec)
+            grade_path = self._path('grades', persona, str(spec['id']).zfill(3))
+            if not grade_path.exists():
+                save(grade_path, self._grade(spec, align_app_calls(evidence)))
+            with lock:
+                done[0] += 1
+                if done[0] % 25 == 0 or done[0] == len(specs):
+                    print(json.dumps({'tested': done[0], 'of': len(specs)}), flush=True)
+        run_parallel([(test_job, persona, spec) for persona, spec in specs], workers=args.test_workers)
+        self._collect_cost('tests')
+
+    if args.pilot_prefix or args.pilot_personas or args.pilot_tests:
+        if (args.pilot_prefix or 1) < 1 or (args.pilot_tests or 1) < 1:
+            parser.error('pilot sizes must be positive')
+        original_release = runner_module.read_release
+
+        def pilot_release(directory):
+            release = original_release(directory)
+            if args.pilot_personas:
+                release = {p: d for p, d in release.items() if p in args.pilot_personas}
+            for data in release.values():
+                if args.pilot_prefix:
+                    data['sessions'] = data['sessions'][:args.pilot_prefix]
+                kept = {s['id'] for s in data['sessions']}
+
+                def answerable(test, facts=data['facts'], kept=kept):
+                    return all(sid in kept for fid in test['load_bearing_facts']
+                               for field in ('source_session_ids', 'related_history_session_ids')
+                               for sid in facts[fid].get(field, []))
+                data['tests'] = [test for test in data['tests'] if answerable(test)]
+                if args.pilot_tests and len(data['tests']) > args.pilot_tests:
+                    import random
+                    chosen = set(random.Random(args.pilot_seed).sample(range(len(data['tests'])), args.pilot_tests))
+                    data['tests'] = [t for i, t in enumerate(data['tests']) if i in chosen]
+            print(json.dumps({'pilot_prefix': args.pilot_prefix, 'raw_history': args.raw_history,
+                              'sessions': {p: len(d['sessions']) for p, d in release.items()},
+                              'tests': {p: [str(t['id']) for t in d['tests']] for p, d in release.items()}}), flush=True)
+            return release
+        runner_module.read_release = pilot_release
+    def raw_ingest(self):
+        from harness.adapter import Interaction
+
+        def persona_job(persona, release):
+            checkpoint = self.directory / 'checkpoints' / f'{persona}.json'
+            if checkpoint.exists():
+                self.adapter.verify_checkpoint(persona, load_json(checkpoint.read_bytes()))
+                return
+            marker = self.directory / 'raw-ingest' / f'{persona}.started'
+            if marker.exists():
+                raise ValueError('Interrupted raw ingestion; use a fresh output directory')
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_text('started')
+            for index, spec in enumerate(release['sessions'], 1):
+                request = Interaction(persona, 'ingestion', spec['id'], spec['messages'][0].strip(),
+                                      spec['narrative_date'], {}, self.directory)
+                self.adapter._append(request, json.dumps([{'role': 'user', 'content': request.dated_message}], ensure_ascii=False),
+                                     {'narrative_time': request.narrative_time, 'source_interaction_id': spec['id'],
+                                      'phase': 'ingestion', 'raw_history': True})
+                if index % 500 == 0 or index == len(release['sessions']):
+                    print(json.dumps({'persona': persona, 'raw_written': index}), flush=True)
+            save(checkpoint, self.adapter.freeze(persona))
+            print(json.dumps({'persona': persona, 'frozen': True}), flush=True)
+        run_parallel([(persona_job, persona, release) for persona, release in self.release.items()])
+        # No model or paid memory call happened during raw ingestion.
+        save(self.directory / 'costs' / 'ingestion.json', {'total_cost_usd': 0.0})
+
+    def reuse_ingest(self):
+        # Adopt another run's frozen memory: verify each source checkpoint against
+        # the actual store (copied files or the shared Lobu scope); write nothing.
+        source = Path(self.adapter.memory_from)
+        self.adapter.adopt_memory()
+        for persona in self.release:
+            checkpoint = load_json((source / 'checkpoints' / f'{persona}.json').read_bytes())
+            self.adapter.verify_checkpoint(persona, checkpoint)
+            target = self.directory / 'checkpoints' / f'{persona}.json'
+            if not target.exists():
+                save(target, checkpoint)
+            print(json.dumps({'persona': persona, 'reused_memory_from': str(source), 'verified': True}), flush=True)
+        save(self.directory / 'costs' / 'ingestion.json', load_json((source / 'costs' / 'ingestion.json').read_bytes()))
+
+    def external_ingest(self):
+        # Memory already lives in an external database: record its checkpoint, write nothing.
+        for persona in self.release:
+            target = self.directory / 'checkpoints' / f'{persona}.json'
+            if not target.exists():
+                save(target, self.adapter.freeze(persona))
+            checkpoint = load_json(target.read_bytes())
+            self.adapter.verify_checkpoint(persona, checkpoint)
+            print(json.dumps({'persona': persona, 'external_checkpoint': checkpoint}), flush=True)
+        save(self.directory / 'costs' / 'ingestion.json', {'total_cost_usd': 0.0})
+
+    def dispatch_ingest(self):
+        if getattr(self.adapter, 'external_memory', False):
+            return external_ingest(self)
+        if getattr(self.adapter, 'memory_from', None):
+            return reuse_ingest(self)
+        return raw_ingest(self) if args.raw_history else ingest(self)
+
+    runner_module.Runner.ingest = dispatch_ingest
+    runner_module.Runner.evaluate = evaluate
+    if args.judge_model:
+        from integrations.opencode_judge import install_dolphin
+        install_dolphin(runner_module, args.judge_model, Path(yaml_output(args.config)) / 'substitute-judge')
+    argv = [args.stage, '--config', str(args.config)]
+    if args.confirm_paid_calls:
+        argv.append('--confirm-paid-calls')
+    return runner_module.main(argv)
+
+
+def align_app_calls(evidence):
+    """Grade the agent's actual tool arguments with the mock app's actual results.
+
+    The mock app logs canonical arguments with defaults for optional
+    parameters the model omitted (e.g. ``author: null``), while upstream
+    grading requires each logged call to equal a conversation call. A logged
+    call is aligned to the next unused conversation call of the same tool whose
+    every model-sent argument has the identical logged value; only extra keys
+    (server-filled defaults) are dropped. Anything else stays as logged and
+    fails upstream validation visibly. Saved evidence files are not modified.
+    """
+    import copy
+    from harness.submission import check_messages
+    evidence = copy.deepcopy(evidence)
+    row = evidence['row']
+    if 'app_calls' not in row:
+        return evidence
+    transcript = check_messages(row['messages'], 'alignment')
+    used = set()
+    aligned = []
+    for call in row['app_calls']:
+        match = next((i for i, sent in enumerate(transcript) if i not in used and sent['tool'] == call['tool']
+                      and isinstance(call.get('args'), dict)
+                      and all(key in call['args'] and call['args'][key] == value for key, value in sent['args'].items())), None)
+        if match is None:
+            aligned.append(call)
+            continue
+        used.add(match)
+        aligned.append({**call, 'args': transcript[match]['args']})
+    row['app_calls'] = aligned
+    return evidence
+
+
+def yaml_output(config):
+    import yaml
+    data = yaml.safe_load(config.read_text())
+    return (config.resolve().parent / data['output']).resolve()
+
+
+def run_parallel(jobs, workers=None):
+    """Run jobs; one failure never stops unrelated jobs. Re-raise after all finish."""
+    errors = []
+
+    def wrapped(function, *values):
+        try:
+            function(*values)
+        except BaseException as exc:  # noqa: BLE001 - reported below, then re-raised
+            errors.append(exc)
+            print(json.dumps({'job_failed': [str(v)[:40] for v in values[:1]], 'error': repr(exc)[:500]}), flush=True)
+            traceback.print_exc()
+    with ThreadPoolExecutor(max_workers=workers or len(jobs)) as pool:
+        for future in [pool.submit(wrapped, *job) for job in jobs]:
+            future.result()
+    if errors:
+        raise ValueError(f'{len(errors)} job(s) failed; first: {errors[0]!r}')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

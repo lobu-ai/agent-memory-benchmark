@@ -106,6 +106,7 @@ export interface AnswerResult {
   citedIds: string[];
   usage?: AnswererUsage;
   raw?: unknown;
+  provenance?: Record<string, unknown>;
 }
 
 interface TrialRunContext {
@@ -163,6 +164,7 @@ export interface NoneAnswererConfig {
 export type AnswererConfig =
   | OpenAiCompatibleAnswererConfig
   | { type: "claude-cli"; model: string; timeoutMs?: number }
+  | { type: "opencode-cli"; model: string; timeoutMs?: number }
   | ExtractiveAnswererConfig
   | NoneAnswererConfig;
 
@@ -219,6 +221,7 @@ export interface QuestionResult {
   contextTokensApprox: number;
   answererPromptTokens: number;
   answererCompletionTokens: number;
+  answererProvenance?: Record<string, unknown>;
   score: QuestionScore;
 }
 

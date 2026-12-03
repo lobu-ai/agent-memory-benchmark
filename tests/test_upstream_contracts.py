@@ -1,0 +1,370 @@
+"""Run in separate processes against actual pinned upstream modules.
+
+Set DOLPHINBENCH_ROOT and LONGMEMEVAL_V2_ROOT. Never calls models or graders.
+"""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class UpstreamContracts(unittest.TestCase):
+    def test_text_only_ontology_sources_are_complete_scoped_and_tamper_checked(self):
+        self.run_contract('LONGMEMEVAL_V2_ROOT', r'''
+import hashlib
+from integrations.longmemeval_v2 import BenchmarkFTSMemory
+from integrations.v2_lobu_ontology import BenchmarkLobuOntology
+trajectory = {'id': 'source', 'goal': 'Find Finch', 'start_url': 'https://example.test', 'outcome': 'success',
+    'states': [{'url': 'https://example.test', 'step': 0, 'action': None, 'thought': None,
+                'accessibility_tree': 'Finch is blue.', 'screenshot': 'missing.png', 'gold_answer': 'FORBIDDEN'}]}
+memory = BenchmarkFTSMemory({'include_images': False})
+memory.insert(trajectory)
+assert memory.query('Finch') and 'FORBIDDEN' not in str(memory.query('Finch'))
+assert all(p['type'] == 'text' for p in memory.query('Finch'))
+context = memory.query('Finch')
+before = __import__('copy').deepcopy(context)
+audit = memory.post_query_hook(query='Finch', query_image=None, memory_context=context)
+assert context == before and audit['retrieval_recall'] is None
+assert audit['retrieval_inventory'][0]['source_id'] == 'source:0'
+assert 'Finch' not in str(audit) and 'FORBIDDEN' not in str(audit)
+memory.memory_params['source_head_chars'] = 10
+short = memory.query('Finch')
+assert short[0]['value'] == 'source=source:0\n' + context[0]['value'].split('\n', 1)[1][:10]
+assert memory.post_query_hook(query='Finch', query_image=None, memory_context=short)['source_head_chars'] == 10
+assert len(memory.store.search('Finch')[0]['text']) > 10
+
+backend = BenchmarkLobuOntology({'base_url': 'http://localhost:1', 'include_images': False, 'top_k': 1})
+text = 'Finch is blue.'
+backend.source_hashes['source:0'] = hashlib.sha256(text.encode()).hexdigest()
+parts = [{'scope': backend.scope, 'source_id': 'source:0', 'chunk_index': i, 'chunk_count': 2, 'text': t}
+         for i,t in enumerate(['Finch ', 'is blue.'])]
+requests = []
+class Client:
+    org = 'synthetic'
+    def post(self, path, args):
+        requests.append((path, args))
+        if path.endswith('/search_memory'):
+            return {'content': [{'id': 77, 'match_score': .9}]}
+        if path.endswith('/read_knowledge'):
+            assert args['content_ids'] == [77] and 'query' not in args
+            return {'content': [{'id': 77, 'payload_text': text, 'metadata': {
+                'agent_id': backend.scope, 'benchmark_run_id': backend.scope, 'benchmark_step_id': 'source:0'}}]}
+        return {'rows': [{'source_id': 'source:0', 'score': 1}] if 'GROUP BY' in args['sql'] else [{'id': 0}, {'id': 1}]}
+backend._client = lambda: Client()
+backend._write = lambda tool,args,key: {'metadata': parts[args['entity_id']]}
+assert backend.query('Finch')[0]['value'].endswith(text)
+backend.retrieval = 'hybrid'
+assert backend.query('Finch')[0]['value'].endswith(text)
+assert any(path.endswith('/search_memory') for path, _ in requests)
+assert any(path.endswith('/read_knowledge') for path, _ in requests)
+backend.retrieval = 'ontology'
+parts[1]['text'] = 'changed'
+try: backend.query('Finch')
+except RuntimeError as error: assert 'truncated' in str(error)
+else: raise AssertionError('Tampered remote state was accepted')
+parts[1]['text'] = 'is blue.'
+parts[1]['scope'] = 'other'
+try: backend.query('Finch')
+except RuntimeError as error: assert 'out-of-scope' in str(error)
+else: raise AssertionError('Foreign source was accepted')
+try: backend.save_memory(None)
+except NotImplementedError: pass
+else: raise AssertionError('Unverified remote snapshot was accepted')
+# Batching must cover every source and select the global highest absolute
+# rank, even when it occurs in the final batch.
+batched = BenchmarkLobuOntology({'base_url': 'http://localhost:1', 'include_images': False, 'top_k': 1})
+batched.source_hashes = {f'source:{i}': hashlib.sha256(text.encode()).hexdigest() for i in range(2)}
+batched.source_lengths = {key: 600000 for key in batched.source_hashes}
+visited = []
+class BatchedClient:
+    org = 'synthetic'
+    def post(self, path, args):
+        if 'GROUP BY' in args['sql']:
+            source = 'source:0' if "IN ('source:0')" in args['sql'] else 'source:1'
+            visited.append(source)
+            return {'rows': [{'source_id': source, 'score': 1 if source.endswith('0') else 2}]}
+        assert "= 'source:1'" in args['sql']
+        return {'rows': [{'id': 1}]}
+batched._client = lambda: BatchedClient()
+batched._write = lambda *_args: {'metadata': {'scope': batched.scope, 'source_id': 'source:1',
+    'chunk_index': 0, 'chunk_count': 1, 'text': text}}
+assert batched.query('Finch')[0]['value'].startswith('source=source:1')
+assert visited == ['source:0', 'source:1']
+''')
+
+    def run_contract(self, variable, source):
+        upstream = os.environ.get(variable)
+        if not upstream:
+            self.skipTest(f'{variable} not set (upstream contract check not run)')
+        result = subprocess.run([sys.executable, '-c', source], cwd=ROOT,
+            env={**os.environ, 'PYTHONPATH': os.pathsep.join([upstream, str(ROOT)])},
+            text=True, capture_output=True, timeout=90)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_v2_native_build_insert_query_save_reload_and_command(self):
+        self.run_contract('LONGMEMEVAL_V2_ROOT', r'''
+from pathlib import Path
+import json, tempfile, sys
+from PIL import Image
+from memory_modules.memory import build_memory, save_memory, load_memory
+import integrations.longmemeval_v2
+with tempfile.TemporaryDirectory() as temp:
+ root=Path(temp)
+ Image.new('RGB',(2,2),'blue').save(root/'screen.png')
+ params={'trajectories_root_dir':str(root),'top_k':2}
+ memory=build_memory({'memory_type':'benchmark_fts','memory_params':params})
+ trajectory={'id':'t1','goal':'Find project codename','start_url':'https://example.test',
+   'outcome':'success','states':[{'url':'https://example.test','action':None,
+   'text':'The project codename is Finch.','screenshot':'screen.png'}],
+   'answer':'SECRET_GOLD_MUST_NOT_PASS'}
+ memory.insert(trajectory)
+ context=memory.query('project codename',None)
+ assert [x['type'] for x in context]==['text','image']
+ assert 'Finch' in context[0]['value'] and 'SECRET_GOLD' not in str(context)
+ assert Path(context[1]['value']).exists()
+ save_memory(memory,root/'snapshot')
+ restored=load_memory(root/'snapshot')
+ assert restored.query('codename')[0]==context[0]
+ assert Path(restored.query('codename')[1]['value']).exists()
+ try: restored.insert(trajectory)
+ except ValueError: pass
+ else: raise AssertionError('duplicate accepted')
+ command=build_memory({'memory_type':'benchmark_command','memory_params':{
+   **params,'argv':[sys.executable,str(Path.cwd()/'adapters/sqlite_fts_adapter.py')]}})
+ command.insert(trajectory)
+ assert 'Finch' in command.query('codename')[0]['value']
+ try: save_memory(command,root/'remote')
+ except NotImplementedError: pass
+ else: raise AssertionError('unverified remote snapshot accepted')
+ command.client.close()
+ # Exercise upstream main(), not only imported contracts, without model calls.
+ import subprocess,os
+ (root/'questions.json').write_text(json.dumps([{'id':'q','question_type':'static-environment',
+  'eval_function':'norm_phrase_set_match','question':'project codename?','answer':'Finch'}]))
+ (root/'haystack.json').write_text(json.dumps({'q':['t1']}))
+ (root/'trajectories.json').write_text(json.dumps([trajectory]))
+ (root/'memory.json').write_text(json.dumps({'memory_type':'benchmark_fts','memory_params':params}))
+ subprocess.run([sys.executable,'-m','integrations.run_upstream','longmemeval-v2',
+  '--upstream',os.environ['LONGMEMEVAL_V2_ROOT'],'--','--domain','web',
+  '--questions-path',str(root/'questions.json'),'--haystack-path',str(root/'haystack.json'),
+  '--trajectories-path',str(root/'trajectories.json'),'--memory-config-path',str(root/'memory.json'),
+  '--output-dir',str(root/'native-cli'),'--save-memory','--skip-evaluation'],check=True)
+ assert (root/'native-cli/memory_state/state.json').is_file()
+ (root/'snapshot/images/0-0.png').write_bytes(b'changed')
+ try: load_memory(root/'snapshot')
+ except ValueError: pass
+ else: raise AssertionError('modified screenshot accepted')
+''')
+
+    def test_dolphin_native_adapter_frozen_lifecycle_and_missing_capture(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+from pathlib import Path
+import json,sys,tempfile,os
+from harness.adapter import Interaction, load_adapter
+with tempfile.TemporaryDirectory() as temp:
+ root=Path(temp)
+ runtime=root/'runtime.py'
+ runtime.write_text("""import json,sys
+r=json.load(sys.stdin)
+print(json.dumps({'capture_complete':True,'cost_usd':0.0,
+ 'settings':{'model':'offline-contract-fixture','tools':[]},
+ 'messages':[{'role':'system','content':json.dumps(r['memory_context'])},
+ {'role':'user','content':r['message']},
+ {'role':'assistant','content':'fixture','usage':{'input_tokens':0,'output_tokens':0}}]}))
+""")
+ options={'runtime_argv':[sys.executable,str(runtime)],'runtime_identity':{'model':'offline-contract-fixture'}}
+ harness=load_adapter('integrations.dolphinbench:BenchmarkHarness',options,root)
+ assert harness.identity()['runtime']['model']=='offline-contract-fixture'
+ from integrations.dolphinbench import BenchmarkHarness
+ from unittest.mock import patch
+ native_options={'runtime_argv':[sys.executable,str(Path.cwd()/'integrations/opencode_dolphin_runtime.py')],
+     'runtime_identity':{'model':'provider/model','opencode':'opencode v2.0.32'}}
+ with patch.dict(os.environ,{'DOLPHIN_MODEL':'wrong/model'}):
+  try: BenchmarkHarness(native_options,root)
+  except ValueError as error: assert 'advertised runtime identity' in str(error)
+  else: raise AssertionError('Mislabeled model accepted')
+ def request(phase,persona='morgan',id='one'):
+  return Interaction(persona,phase,id,'Morgan project Finch','2026-01-01',{},root)
+ harness.run_interaction(request('ingestion'))
+ checkpoint=harness.freeze('morgan')
+ restored=load_adapter('integrations.dolphinbench:BenchmarkHarness',options,root)
+ restored.verify_checkpoint('morgan',checkpoint)
+ record=restored.run_interaction(request('tests'))
+ assert 'Finch' in record.messages[0]['content']
+ # Raw ingestion memory retains the assistant's observed transcript as well
+ # as the request, without recursively storing its retrieved system context.
+ assert 'fixture' in record.messages[0]['content']
+ from integrations.event_store import EventStore
+ stored=EventStore(root/'benchmark-raw-fts/morgan/events.sqlite',readonly=True).search('Finch')[0]
+ assert [m['role'] for m in json.loads(stored['text'])]==['user','assistant']
+ assert stored['metadata']['source_interaction_id']=='one'
+ assert record.messages[1]['content']==request('tests').dated_message
+ assert restored.total_cost_usd('ingestion')==0 and restored.total_cost_usd('tests')==0
+ try: restored.run_interaction(request('ingestion',id='two'))
+ except PermissionError: pass
+ else: raise AssertionError('writes after freeze accepted')
+ try: restored.verify_checkpoint('alex',checkpoint)
+ except ValueError: pass
+ else: raise AssertionError('persona state leaked')
+ runtime.write_text("import json;print(json.dumps({'capture_complete':False,'cost_usd':0.0}))")
+ try: restored.run_interaction(request('tests',id='incomplete'))
+ except ValueError as error: assert 'complete model-input capture' in str(error)
+ else: raise AssertionError('incomplete capture accepted')
+ try: restored.total_cost_usd('tests')
+ except ValueError: pass
+ else: raise AssertionError('incomplete attempt excluded from costs')
+ try: restored.run_interaction(request('tests',id='incomplete'))
+ except FileExistsError: pass
+ else: raise AssertionError('uncertain call silently repeated')
+''')
+
+
+    def test_dolphin_retry_keeps_failed_attempt_cost_restores_apps_and_strips_settings(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+from pathlib import Path
+import json,sys,tempfile
+from harness.adapter import Interaction, load_adapter
+with tempfile.TemporaryDirectory() as temp:
+ root=Path(temp)
+ state=root/'state.json'; log=root/'calls.jsonl'
+ state.write_text('{"orders": []}'); log.write_text('')
+ counter=root/'count.txt'; counter.write_text('0')
+ runtime=root/'runtime.py'
+ runtime.write_text(f"""import json,sys
+from pathlib import Path
+r=json.load(sys.stdin)
+c=Path({str(counter)!r}); n=int(c.read_text())+1; c.write_text(str(n))
+Path(r['apps']['env']['DOLPHINBENCH_STATE_PATH']).write_text('{{"orders": ["partial"]}}')
+if n==1:
+    print(json.dumps({{'attempt_failed':True,'error':'transient','capture_dir':'x','cost_usd':0.25}})); sys.exit(3)
+assert json.loads(Path(r['apps']['env']['DOLPHINBENCH_STATE_PATH']).read_text())=={{'orders': ['partial']}}
+print(json.dumps({{'capture_complete':True,'cost_usd':0.5,
+ 'settings':{{'model':'offline-contract-fixture','tools':[]}},
+ 'messages':[{{'role':'system','content':'s'}},{{'role':'user','content':r['message']}},
+ {{'role':'assistant','content':'done','usage':{{'input_tokens':1,'output_tokens':1}},'settings':{{'model':'offline-contract-fixture','tools':[{{'name':'huge schema'}}]}}}}]}}))
+""")
+ apps={'env':{'DOLPHINBENCH_STATE_PATH':str(state),'DOLPHINBENCH_LOG_PATH':str(log)}}
+ options={'runtime_argv':[sys.executable,str(runtime)],'runtime_identity':{'model':'offline-contract-fixture'},'max_attempts':2}
+ harness=load_adapter('integrations.dolphinbench:BenchmarkHarness',options,root)
+ original=harness._snapshot_apps
+ seen=[]
+ def snapshot(a):
+  value=original(a); seen.append(json.loads(value[str(state)])); return value
+ harness._snapshot_apps=snapshot
+ record=harness.run_interaction(Interaction('morgan','ingestion','one','Order coffee','2026-01-01',apps,root))
+ assert [a['cost_usd'] for a in record.attempts]==[0.25]
+ assert seen==[{'orders': []},{'orders': []}], seen  # failed attempt's app writes were rolled back
+ assert harness.total_cost_usd('ingestion')==0.75
+ from integrations.event_store import EventStore
+ stored=json.loads(EventStore(root/'benchmark-raw-fts/morgan/events.sqlite',readonly=True).search('coffee')[0]['text'])
+ assert all('settings' not in m and 'usage' not in m for m in stored), stored
+''')
+
+    def test_isolated_opencode_env_never_writes_the_key_to_config(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+from pathlib import Path
+import json,os,tempfile
+with tempfile.TemporaryDirectory() as temp:
+ root=Path(temp)
+ auth=root/'auth.json'; auth.write_text(json.dumps({'opencode-go':{'type':'api','key':'sekret-value'}}))
+ os.environ.update(BENCH_OPENCODE_ISOLATED='1', BENCH_OPENCODE_AUTH_FILE=str(auth))
+ os.environ.pop('BENCH_OPENCODE_GO_KEY', None)
+ from integrations.opencode_env import apply
+ env, config = {}, {}
+ apply(env, config, root)
+ assert env['XDG_DATA_HOME']==str(root/'data') and env['BENCH_OPENCODE_GO_KEY']=='sekret-value'
+ assert 'sekret' not in json.dumps(config)
+ assert config['provider']['opencode-go']['options']['apiKey']=='{env:BENCH_OPENCODE_GO_KEY}'
+''')
+
+
+    def test_memory_tools_bridge_and_verified_memory_reuse(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+from pathlib import Path
+import json,subprocess,sys,tempfile,urllib.request
+from integrations.event_store import EventStore
+with tempfile.TemporaryDirectory() as temp:
+ root=Path(temp)
+ source=root/'source'
+ store=EventStore(source/'benchmark-raw-fts/morgan/events.sqlite')
+ store.append('000001', json.dumps([{'role':'user','content':'[2026-01-01] My dentist is Dr. Okafor'}]), {'narrative_time':'2026-01-01'})
+ store.append('000002', json.dumps([{'role':'user','content':'[2026-01-02] Allergic to penicillin'}]), {'narrative_time':'2026-01-02'})
+ checkpoint=store.checkpoint()
+ (source/'benchmark-raw-fts/morgan/frozen.json').write_text(json.dumps(checkpoint))
+ (source/'checkpoints').mkdir(); (source/'checkpoints/morgan.json').write_text(json.dumps(checkpoint))
+ bridge=subprocess.Popen([sys.executable,'integrations/memory_bridge.py'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+ bridge.stdin.write(json.dumps({'kind':'fts','path':str(source/'benchmark-raw-fts/morgan/events.sqlite')})+'\n'); bridge.stdin.flush()
+ info=json.loads(bridge.stdout.readline())
+ assert [t['name'] for t in info['tools']]==['search','read']
+ def call(name,arguments):
+  request=urllib.request.Request(info['url'],data=json.dumps({'name':name,'arguments':arguments}).encode(),
+   headers={'Authorization':'Bearer '+info['token'],'Content-Type':'application/json'})
+  return json.load(urllib.request.urlopen(request))
+ found=call('search',{'query':'dentist','limit':5})['memories']
+ assert [m['id'] for m in found]==['000001'] and 'Okafor' in found[0]['text']
+ assert [m['id'] for m in call('read',{'ids':['000002','missing']})['memories']]==['000002']
+ assert 'error' in call('search',{'query':''})
+ try: urllib.request.urlopen(urllib.request.Request(info['url'],data=b'{}',headers={'Authorization':'Bearer wrong'}))
+ except urllib.error.HTTPError as error: assert error.code==403
+ else: raise AssertionError('unauthenticated call accepted')
+ bridge.stdin.close(); bridge.wait(10)
+ # Reuse: copied store must verify against the source checkpoint; nothing is pre-injected.
+ from integrations.dolphin_tools import FTSToolsHarness
+ runtime=root/'runtime.py'; runtime.write_text('print(1)')
+ harness=FTSToolsHarness({'runtime_argv':[sys.executable,str(runtime)],'runtime_identity':{'model':'fixture'},
+  'memory_from':str(source)}, root/'run')
+ assert not (root/'run/benchmark-raw-fts/morgan').exists()  # nothing copied before the runner owns the directory
+ harness.adopt_memory()
+ harness.verify_checkpoint('morgan',checkpoint)
+ assert harness._search(None, True)==[] and harness.identity()['memory_access']=='tools'
+ backends=json.loads(__import__('os').environ['BENCH_MEMORY_BACKENDS'])
+ assert backends['morgan']['path'].endswith('run/benchmark-raw-fts/morgan/events.sqlite')
+''')
+
+    def test_device_sqlite_uses_the_existing_frozen_store(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+from pathlib import Path
+import json, sys, tempfile
+from unittest.mock import patch
+from integrations.dolphin_tools import DeviceSQLiteToolsHarness
+from integrations.event_store import EventStore
+from integrations.memory_bridge import LobuDeviceSQLiteBackend
+with tempfile.TemporaryDirectory() as temp:
+ root = Path(temp)
+ source = root / 'control'
+ store = EventStore(source / 'benchmark-raw-fts/morgan/events.sqlite')
+ store.append('001', 'Finch is blue', {'narrative_time': '2026-01-01'})
+ checkpoint = store.checkpoint()
+ (source / 'checkpoints').mkdir()
+ (source / 'checkpoints/morgan.json').write_text(json.dumps(checkpoint))
+ before = store.path.read_bytes()
+ options = {'runtime_argv': [sys.executable], 'runtime_identity': {'model': 'fixture'},
+            'memory_from': str(source), 'base_url': 'http://localhost:1',
+            'device_targets': {'morgan': {'connection_id': 17, 'operations': {'search': 'search', 'read': 'read'}}}}
+ harness = DeviceSQLiteToolsHarness(options, root / 'device-run')
+ memory = {'id': '001', 'text': 'Finch is blue', 'narrative_time': '2026-01-01', 'truncated': False}
+ class Client:
+  def call(self, method, args):
+   assert method == 'operations.execute' and args['connection_id'] == 17
+   assert args['operation_key'] == 'read' and args['input'] == {'ids': ['001']}
+   return {'status': 'completed', 'output': {'memories': [memory]}}
+ def use_fake_client(self, config):
+  self.client, self.connection_id, self.operations = Client(), config['connection_id'], config['operations']
+ with patch.object(LobuDeviceSQLiteBackend, '__init__', use_fake_client):
+  assert harness.freeze('morgan') == checkpoint
+ harness.verify_checkpoint('morgan', checkpoint)
+ assert harness._search(None, True) == []
+ assert harness._frozen_path('morgan').is_file() and store.path.read_bytes() == before
+ assert not list((root / 'device-run').rglob('*.sqlite'))
+ store.append('002', 'Changed source', {})
+ try: harness.verify_checkpoint('morgan', checkpoint)
+ except ValueError: pass
+ else: raise AssertionError('Changed frozen state accepted')
+''')
+
+
+if __name__ == '__main__':
+    unittest.main()

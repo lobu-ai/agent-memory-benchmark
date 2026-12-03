@@ -1,0 +1,1659 @@
+{
+  "status": "verified-bounded-custom-text-only",
+  "canonical_reader": false,
+  "upstream_revision": "2cc8c540bdb87fe6761629b585e727e1c4704520",
+  "manifest": {
+    "dataset": "https://huggingface.co/datasets/xiaowu0162/longmemeval-v2",
+    "selection": "first lexicographically sorted text-only deterministic-grader questions; complete small haystacks",
+    "domain": "web",
+    "question_ids": [
+      "00aa905a",
+      "05cce9b3",
+      "06a5a25f",
+      "06e965cf",
+      "0738c1ac"
+    ],
+    "trajectories": 100,
+    "states": 1737,
+    "files": {
+      "questions.json": "6242e3f60efbfd1630fa4b64038afd2d60685a56ca072372bfa15ff1ce085932",
+      "haystack.json": "8da51a4da8bc6b61114e94aa6ca3116b7b94803990bfa2538ad19a6f0db01549",
+      "trajectories.jsonl": "8f8abf8d67566df38bc1c385dac18132e72dec565d376b4ca25263fbb95d45d9"
+    },
+    "source_revision_metadata": "f152293e235517d504809563c833d7190b8c713b\n363cec9a8e87aa8d9101ce4e600aadbf7031d674056ebe4f969e8424abc5f3c6\n1796254333.401296\n"
+  },
+  "arms": {
+    "none": {
+      "correct": 0,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": false,
+        "05cce9b3": false,
+        "06a5a25f": false,
+        "06e965cf": false,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "UNKNOWN",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        },
+        "05cce9b3": {
+          "answer": "UNKNOWN",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        },
+        "06a5a25f": {
+          "answer": "UNKNOWN",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        },
+        "06e965cf": {
+          "answer": "UNKNOWN",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [],
+            "items_before_budget": 0,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [],
+          "memory_tokens_before_budget": 0,
+          "memory_tokens_after_budget": 0
+        }
+      },
+      "source_inventory_entries_verified": 0,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.006837749999999999,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 1537,
+        "completion_tokens": 11012,
+        "total_tokens": 12549,
+        "avg_prompt_tokens": 307.4,
+        "avg_completion_tokens": 2202.4,
+        "avg_total_tokens": 2509.8
+      },
+      "query_timing": {
+        "avg_seconds": 7.658032700419426e-06,
+        "p50_seconds": 1.5830155462026596e-06,
+        "p95_seconds": 3.2708048820495605e-05,
+        "max_seconds": 3.2708048820495605e-05,
+        "total_seconds": 3.829016350209713e-05
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "5137fdc3869b676577db3e27a9aa730c463f4da15c4d42172cbbb2769f19a839",
+        "per_question.jsonl": "d8890e1f727bae7ef4cc491df1c6230e5d25364a2298aa7febc2fb499d1cbd74",
+        "opencode-reader-calls.jsonl": "5fcc846b0dd37caf91babccd9da468cb421ad9344308fa090d34c9dacf13e7c5",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "fts": {
+      "correct": 2,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": true,
+        "05cce9b3": false,
+        "06a5a25f": false,
+        "06e965cf": true,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "False",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "51459d7c314aa8cf0838ae128325d8229af1bdc86cc4bd5ad8ea678be7c7666c",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "4ba5e9cb:4",
+                "characters": 5793,
+                "sha256": "44c84b5f3f52fae483085c9810d498f9a7261378f54c91632e9e159810c6e161"
+              },
+              {
+                "source_id": "4ba5e9cb:2",
+                "characters": 4269,
+                "sha256": "3c7855c87047e50a1e05c3ea584ede4336b29f5f922962c08b2c72e3b9a48e54"
+              },
+              {
+                "source_id": "4ba5e9cb:5",
+                "characters": 5854,
+                "sha256": "9b1416f59e6a08cac78a62d47e6beda212613020f0150b1c394a7049cf735374"
+              },
+              {
+                "source_id": "4ba5e9cb:1",
+                "characters": 8018,
+                "sha256": "6dc4666466d4334f6c6657dce101996873f58df457cca4f6e5e3352881f072c2"
+              },
+              {
+                "source_id": "868ad4c0:5",
+                "characters": 8018,
+                "sha256": "24a508c30aa73442784c8df8f07b5f51af532a2f94ca6590746d303f7cf72874"
+              },
+              {
+                "source_id": "4ae82e48:0",
+                "characters": 8018,
+                "sha256": "4e159966856db590a95069843160aaf985f6b213a88863094f44e35d3bfd0544"
+              },
+              {
+                "source_id": "4ba5e9cb:3",
+                "characters": 4533,
+                "sha256": "9fa86da9c120473d30f0da1a0f11bd0e4639b0d1b330886f71dfe1636e0cb865"
+              },
+              {
+                "source_id": "8012d4f3:3",
+                "characters": 8018,
+                "sha256": "a3e17f16cd2b57c2e2ef601736f19a841697a0632b7103ee0f8d9c260c30fb4b"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "4ba5e9cb:4",
+            "4ba5e9cb:2",
+            "4ba5e9cb:5",
+            "4ba5e9cb:1",
+            "868ad4c0:5",
+            "4ae82e48:0",
+            "4ba5e9cb:3"
+          ],
+          "memory_tokens_before_budget": 18310,
+          "memory_tokens_after_budget": 15462
+        },
+        "05cce9b3": {
+          "answer": "Reset",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "add01dc2a7f8115f945b445c43413400afee76c57c290e261db000a03d01bf02",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "4ae82e48:0",
+                "characters": 8018,
+                "sha256": "4e159966856db590a95069843160aaf985f6b213a88863094f44e35d3bfd0544"
+              },
+              {
+                "source_id": "d4949793:10",
+                "characters": 7028,
+                "sha256": "9fb9514c91e27423fa74cdd6df6552612423a993af2713232df73b8b13d9f855"
+              },
+              {
+                "source_id": "5502a021:13",
+                "characters": 8019,
+                "sha256": "cf53732209c63632f6bc343b7b1a636cfc41218bfb1d5fe31825be749e60647b"
+              },
+              {
+                "source_id": "56b3344d:0",
+                "characters": 8018,
+                "sha256": "0205f47da7283e087e078f3e71618c892c79b009f47e418152fc578e42a632fc"
+              },
+              {
+                "source_id": "5502a021:12",
+                "characters": 8019,
+                "sha256": "9cd60e25f57548bf7cd0754319383fc244ee82fad619025d11dd2ec43d3894bc"
+              },
+              {
+                "source_id": "518d6fea:0",
+                "characters": 8018,
+                "sha256": "a055035b8fcd1c7eda8f0a807fa7fb944a2a06109ddfd68ad758c4b866859c4e"
+              },
+              {
+                "source_id": "868ad4c0:6",
+                "characters": 8018,
+                "sha256": "2054d78b61bcaa4ca632560f2c00d3cce2fcf396035f37085f2c34c19e649cc5"
+              },
+              {
+                "source_id": "868ad4c0:5",
+                "characters": 8018,
+                "sha256": "24a508c30aa73442784c8df8f07b5f51af532a2f94ca6590746d303f7cf72874"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "4ae82e48:0",
+            "d4949793:10",
+            "5502a021:13",
+            "56b3344d:0",
+            "5502a021:12"
+          ],
+          "memory_tokens_before_budget": 22005,
+          "memory_tokens_after_budget": 13755
+        },
+        "06a5a25f": {
+          "answer": "\\text{A total of }N\\text{ record(s) have been updated.}",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "a4caba0b49ffc39dd42c4695e7f474a0c5d8e80644ed50802aaab554636feb0a",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "518d6fea:0",
+                "characters": 8018,
+                "sha256": "a055035b8fcd1c7eda8f0a807fa7fb944a2a06109ddfd68ad758c4b866859c4e"
+              },
+              {
+                "source_id": "e9a95d4f:19",
+                "characters": 8019,
+                "sha256": "53e8693d196c1b4c11b15a153ed23e8eac81c6c608e40e189e3c0de4883e3943"
+              },
+              {
+                "source_id": "ef39085f:10",
+                "characters": 8019,
+                "sha256": "e74c45a8d11bd80903a9ed714b39788b73cb28175ce502cf8d6b47898bee8fa5"
+              },
+              {
+                "source_id": "90d36b63:21",
+                "characters": 8019,
+                "sha256": "fe1e68b2062e05153f95d25dfd098422d84f3333cdcc726944a1b40a03ad8be4"
+              },
+              {
+                "source_id": "90d36b63:33",
+                "characters": 8019,
+                "sha256": "db961a558e261c000501ba0b7fe2d23d7a8e76b0c4d77fbd1cb897aa0c8bb48e"
+              },
+              {
+                "source_id": "e9a95d4f:21",
+                "characters": 8019,
+                "sha256": "ebebd88d7b47c9eecc199d9930122793526f6f8dce71c0a352203873d5712d0e"
+              },
+              {
+                "source_id": "e9a95d4f:20",
+                "characters": 8019,
+                "sha256": "7e42c798dfa4eae453d7e17e4d49c2c396598fa72c9f39080fcc46eb81c94d82"
+              },
+              {
+                "source_id": "2e8f6477:5",
+                "characters": 8018,
+                "sha256": "4eb4671f1b6aa8e16f5d4c37dc9d1ad32b5544fb44bb8e3d88999ddaf52feec6"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "518d6fea:0",
+            "e9a95d4f:19",
+            "ef39085f:10",
+            "90d36b63:21",
+            "90d36b63:33"
+          ],
+          "memory_tokens_before_budget": 22887,
+          "memory_tokens_after_budget": 14285
+        },
+        "06e965cf": {
+          "answer": "B",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "9129bb9962b1340f34cae443c372aa39bec5edf67464ce020519a79e11378247",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "2e66df34:2",
+                "characters": 8018,
+                "sha256": "3a64dab99a242362108198db375eedae799c4e6a96b96fe950f5e49ddb46e5d2"
+              },
+              {
+                "source_id": "2e8f6477:5",
+                "characters": 8018,
+                "sha256": "4eb4671f1b6aa8e16f5d4c37dc9d1ad32b5544fb44bb8e3d88999ddaf52feec6"
+              },
+              {
+                "source_id": "4ae82e48:3",
+                "characters": 8018,
+                "sha256": "b2118b84a491b6cf790518b31a511276cec4ccc71241cec2bd6d8e22b9feaa73"
+              },
+              {
+                "source_id": "1ad1af4b:0",
+                "characters": 8018,
+                "sha256": "c09cb1067542aa8240a341d061ff118f32016626319e61d6563b06f7d2450ef1"
+              },
+              {
+                "source_id": "8012d4f3:2",
+                "characters": 8018,
+                "sha256": "06272c515c7e2306e0ba2a705b1d9e6460f8a51283a4d6038b0b4cfa1624290c"
+              },
+              {
+                "source_id": "5502a021:4",
+                "characters": 8018,
+                "sha256": "d45901314ef55a15e3e4cfc944c4d7e84d44d3f6be10fa45216cc6f61ecd74da"
+              },
+              {
+                "source_id": "56b3344d:0",
+                "characters": 8018,
+                "sha256": "0205f47da7283e087e078f3e71618c892c79b009f47e418152fc578e42a632fc"
+              },
+              {
+                "source_id": "5502a021:2",
+                "characters": 8018,
+                "sha256": "fe420f9e771db53149bc43078cb6465547f36abcb6e4569b7d730a7e3c7ad3f6"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "2e66df34:2",
+            "2e8f6477:5",
+            "4ae82e48:3",
+            "1ad1af4b:0",
+            "8012d4f3:2"
+          ],
+          "memory_tokens_before_budget": 23279,
+          "memory_tokens_after_budget": 14309
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "07d1d6f4:6",
+                "characters": 8018,
+                "sha256": "7a93906f8766b98187c364c6b672ab9216e84adbd0b6f0f34e62ae70b9598bd3"
+              },
+              {
+                "source_id": "518d6fea:0",
+                "characters": 8018,
+                "sha256": "a055035b8fcd1c7eda8f0a807fa7fb944a2a06109ddfd68ad758c4b866859c4e"
+              },
+              {
+                "source_id": "07d1d6f4:7",
+                "characters": 8018,
+                "sha256": "37b3c7578aee751dd772d36f7af62b787dc9414086ef6c064668720d0588475e"
+              },
+              {
+                "source_id": "07d1d6f4:4",
+                "characters": 8018,
+                "sha256": "2966867c4465336ece0af6209dc8807f4e577e05fa2e11d93dc34fc426e8e92f"
+              },
+              {
+                "source_id": "07d1d6f4:9",
+                "characters": 8018,
+                "sha256": "81e71f59b9909f1f13822d0effa885003d542ed01f40394cf4bddd270187fb3d"
+              },
+              {
+                "source_id": "07d1d6f4:8",
+                "characters": 8018,
+                "sha256": "b36730093ced6138e679e43e8dff2869dcda503d7e0c76b073832d0d81c4d3d7"
+              },
+              {
+                "source_id": "01b7cff8:1",
+                "characters": 8018,
+                "sha256": "e19d2b7350f7f9b28131862b6e17c0ff00795bf315b4aed8372ec42545a8a9c1"
+              },
+              {
+                "source_id": "07d1d6f4:5",
+                "characters": 8018,
+                "sha256": "127674a477b33f352dd6ad41ed81715d0849e57c40f1ab9b314cc828933d7f4b"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "07d1d6f4:6",
+            "518d6fea:0",
+            "07d1d6f4:7",
+            "07d1d6f4:4",
+            "07d1d6f4:9"
+          ],
+          "memory_tokens_before_budget": 22917,
+          "memory_tokens_after_budget": 14392
+        }
+      },
+      "source_inventory_entries_verified": 40,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.01877205,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 89947,
+        "completion_tokens": 8800,
+        "total_tokens": 98747,
+        "avg_prompt_tokens": 17989.4,
+        "avg_completion_tokens": 1760.0,
+        "avg_total_tokens": 19749.4
+      },
+      "query_timing": {
+        "avg_seconds": 0.014200100023299456,
+        "p50_seconds": 0.015449083177372813,
+        "p95_seconds": 0.020461499923840165,
+        "max_seconds": 0.020461499923840165,
+        "total_seconds": 0.07100050011649728
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "583d4e1b6b3e85f19846adcef1f711ba727dab7f2a8879e15fe2cc5b83a445eb",
+        "per_question.jsonl": "2386d7093dfc629e0ab4fc41e56bd990f6bddee0a3ff197cf7335519aebb442a",
+        "opencode-reader-calls.jsonl": "51aab5d01ac415c95c4365c0bf58922086a55c05c4c71c6d1d3d350337a45455",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "lobu": {
+      "correct": 2,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": true,
+        "05cce9b3": false,
+        "06a5a25f": false,
+        "06e965cf": true,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "False",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "51459d7c314aa8cf0838ae128325d8229af1bdc86cc4bd5ad8ea678be7c7666c",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "2e66df34:3",
+                "characters": 8018,
+                "sha256": "b0cc2a43eb3a8b487109de3c358157bb513a0345543d561cd859fcb08b2e1e6b"
+              },
+              {
+                "source_id": "2e66df34:2",
+                "characters": 8018,
+                "sha256": "3a64dab99a242362108198db375eedae799c4e6a96b96fe950f5e49ddb46e5d2"
+              },
+              {
+                "source_id": "2e66df34:5",
+                "characters": 8018,
+                "sha256": "45e5cf20a82bd6393d519ce7e66e53ffc88d340cda20afa5981ca96fbe9341ba"
+              },
+              {
+                "source_id": "2e66df34:4",
+                "characters": 8018,
+                "sha256": "5bfdbdd038c1bf3a829b4d4003a6b2f23839f290c2839300bf372308a1d69ccb"
+              },
+              {
+                "source_id": "2e66df34:1",
+                "characters": 8018,
+                "sha256": "0082a42a9018ee76237aaa3691aa953799b59c8e0686d2ba0c5292884fe75238"
+              },
+              {
+                "source_id": "19022110:2",
+                "characters": 8018,
+                "sha256": "4ae86734d14a62fa1dcf0459bdcdce2f59a0ffcef3ac1c7f05846e89e74a0bfa"
+              },
+              {
+                "source_id": "07d1d6f4:4",
+                "characters": 8018,
+                "sha256": "2966867c4465336ece0af6209dc8807f4e577e05fa2e11d93dc34fc426e8e92f"
+              },
+              {
+                "source_id": "83fa29f7:50",
+                "characters": 8019,
+                "sha256": "5789261fb14a9f64aaa948ff2582eed28ae11a4f176e5da928e11f2f212c17dd"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "2e66df34:3",
+            "2e66df34:2",
+            "2e66df34:5",
+            "2e66df34:4",
+            "2e66df34:1"
+          ],
+          "memory_tokens_before_budget": 23397,
+          "memory_tokens_after_budget": 14463
+        },
+        "05cce9b3": {
+          "answer": "UNKNOWN",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "11c4dfb8:1",
+                "characters": 8018,
+                "sha256": "ff3265bf4e45ee062c262405164f02395fa67b78f6a9cfba822ac92e96fd3f40"
+              },
+              {
+                "source_id": "11c4dfb8:4",
+                "characters": 8018,
+                "sha256": "2dd8f0292794eb5b9d2a10b74e6b6ca51613b703168bc7fc37af05965c5654eb"
+              },
+              {
+                "source_id": "19022110:2",
+                "characters": 8018,
+                "sha256": "4ae86734d14a62fa1dcf0459bdcdce2f59a0ffcef3ac1c7f05846e89e74a0bfa"
+              },
+              {
+                "source_id": "83fa29f7:50",
+                "characters": 8019,
+                "sha256": "5789261fb14a9f64aaa948ff2582eed28ae11a4f176e5da928e11f2f212c17dd"
+              },
+              {
+                "source_id": "83fa29f7:34",
+                "characters": 8019,
+                "sha256": "fb3ffde09728cf8febc1d1c6d1b7247ecd7b5f2aa299709998fd550a75c6a0cc"
+              },
+              {
+                "source_id": "83fa29f7:33",
+                "characters": 8019,
+                "sha256": "743f53f9cf476eecf1a650d392b67f32e7b287baf7b1b7a11219694e9b18d35b"
+              },
+              {
+                "source_id": "11c4dfb8:0",
+                "characters": 8018,
+                "sha256": "8a4ba6523b533cc416e7d82a6465a83036703bd5814322ca371bf93fc41302c1"
+              },
+              {
+                "source_id": "83fa29f7:18",
+                "characters": 8019,
+                "sha256": "91d5b0bceebf52cae293418b38c6123499f57f84f9bbc2f30f758ee35ee9c967"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "11c4dfb8:1",
+            "11c4dfb8:4",
+            "19022110:2",
+            "83fa29f7:50",
+            "83fa29f7:34"
+          ],
+          "memory_tokens_before_budget": 23056,
+          "memory_tokens_after_budget": 14537
+        },
+        "06a5a25f": {
+          "answer": "UNKNOWN",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "19022110:2",
+                "characters": 8018,
+                "sha256": "4ae86734d14a62fa1dcf0459bdcdce2f59a0ffcef3ac1c7f05846e89e74a0bfa"
+              },
+              {
+                "source_id": "19022110:0",
+                "characters": 8018,
+                "sha256": "5795fd4770ac34e9765f1b06e2b8b7776631124fd04a8e687233e81cf7c22abc"
+              },
+              {
+                "source_id": "2e66df34:2",
+                "characters": 8018,
+                "sha256": "3a64dab99a242362108198db375eedae799c4e6a96b96fe950f5e49ddb46e5d2"
+              },
+              {
+                "source_id": "11c4dfb8:1",
+                "characters": 8018,
+                "sha256": "ff3265bf4e45ee062c262405164f02395fa67b78f6a9cfba822ac92e96fd3f40"
+              },
+              {
+                "source_id": "19022110:4",
+                "characters": 8018,
+                "sha256": "52648c08bea220d013131ddd20b31bcdd5f6ad7bd9c3ad841acdad7b4fc539a6"
+              },
+              {
+                "source_id": "2e66df34:1",
+                "characters": 8018,
+                "sha256": "0082a42a9018ee76237aaa3691aa953799b59c8e0686d2ba0c5292884fe75238"
+              },
+              {
+                "source_id": "19022110:3",
+                "characters": 8018,
+                "sha256": "70c04567766801bd10887328879f13b66de4a5e3dd519fed8d6f93b1459259a4"
+              },
+              {
+                "source_id": "11c4dfb8:4",
+                "characters": 8018,
+                "sha256": "2dd8f0292794eb5b9d2a10b74e6b6ca51613b703168bc7fc37af05965c5654eb"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "19022110:2",
+            "19022110:0",
+            "2e66df34:2",
+            "11c4dfb8:1",
+            "19022110:4"
+          ],
+          "memory_tokens_before_budget": 23533,
+          "memory_tokens_after_budget": 14677
+        },
+        "06e965cf": {
+          "answer": "B",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "9129bb9962b1340f34cae443c372aa39bec5edf67464ce020519a79e11378247",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "2e66df34:3",
+                "characters": 8018,
+                "sha256": "b0cc2a43eb3a8b487109de3c358157bb513a0345543d561cd859fcb08b2e1e6b"
+              },
+              {
+                "source_id": "2e66df34:5",
+                "characters": 8018,
+                "sha256": "45e5cf20a82bd6393d519ce7e66e53ffc88d340cda20afa5981ca96fbe9341ba"
+              },
+              {
+                "source_id": "2e66df34:2",
+                "characters": 8018,
+                "sha256": "3a64dab99a242362108198db375eedae799c4e6a96b96fe950f5e49ddb46e5d2"
+              },
+              {
+                "source_id": "2e66df34:1",
+                "characters": 8018,
+                "sha256": "0082a42a9018ee76237aaa3691aa953799b59c8e0686d2ba0c5292884fe75238"
+              },
+              {
+                "source_id": "83fa29f7:32",
+                "characters": 8019,
+                "sha256": "d20b39019323003a7e257e956b9626901632715663616c15603348cea86770a6"
+              },
+              {
+                "source_id": "83fa29f7:34",
+                "characters": 8019,
+                "sha256": "fb3ffde09728cf8febc1d1c6d1b7247ecd7b5f2aa299709998fd550a75c6a0cc"
+              },
+              {
+                "source_id": "2e66df34:4",
+                "characters": 8018,
+                "sha256": "5bfdbdd038c1bf3a829b4d4003a6b2f23839f290c2839300bf372308a1d69ccb"
+              },
+              {
+                "source_id": "83fa29f7:36",
+                "characters": 8019,
+                "sha256": "84aad389e8ab7de1b1578e524761fa37842a7acf5e5b040b43caf8ac279f6585"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "2e66df34:3",
+            "2e66df34:5",
+            "2e66df34:2",
+            "2e66df34:1",
+            "83fa29f7:32"
+          ],
+          "memory_tokens_before_budget": 23255,
+          "memory_tokens_after_budget": 14453
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "11c4dfb8:1",
+                "characters": 8018,
+                "sha256": "ff3265bf4e45ee062c262405164f02395fa67b78f6a9cfba822ac92e96fd3f40"
+              },
+              {
+                "source_id": "83fa29f7:13",
+                "characters": 8019,
+                "sha256": "2fc5442bff1c8dbc581714a1274e2867b16aa1c8d9dfd5dbd1f1b876bd2eb2d7"
+              },
+              {
+                "source_id": "11c4dfb8:0",
+                "characters": 8018,
+                "sha256": "8a4ba6523b533cc416e7d82a6465a83036703bd5814322ca371bf93fc41302c1"
+              },
+              {
+                "source_id": "83fa29f7:33",
+                "characters": 8019,
+                "sha256": "743f53f9cf476eecf1a650d392b67f32e7b287baf7b1b7a11219694e9b18d35b"
+              },
+              {
+                "source_id": "11c4dfb8:4",
+                "characters": 8018,
+                "sha256": "2dd8f0292794eb5b9d2a10b74e6b6ca51613b703168bc7fc37af05965c5654eb"
+              },
+              {
+                "source_id": "83fa29f7:18",
+                "characters": 8019,
+                "sha256": "91d5b0bceebf52cae293418b38c6123499f57f84f9bbc2f30f758ee35ee9c967"
+              },
+              {
+                "source_id": "83fa29f7:46",
+                "characters": 8019,
+                "sha256": "5f66514f8d2ac35b6fe2a33b9d6707a48528b30dacac165735844c37d3d8c1c9"
+              },
+              {
+                "source_id": "83fa29f7:34",
+                "characters": 8019,
+                "sha256": "fb3ffde09728cf8febc1d1c6d1b7247ecd7b5f2aa299709998fd550a75c6a0cc"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "11c4dfb8:1",
+            "83fa29f7:13",
+            "11c4dfb8:0",
+            "83fa29f7:33",
+            "11c4dfb8:4"
+          ],
+          "memory_tokens_before_budget": 22908,
+          "memory_tokens_after_budget": 14108
+        }
+      },
+      "source_inventory_entries_verified": 40,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.01958976,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 6,
+      "tokens": {
+        "prompt_tokens": 108068,
+        "completion_tokens": 10023,
+        "total_tokens": 118091,
+        "avg_prompt_tokens": 21613.6,
+        "avg_completion_tokens": 2004.6,
+        "avg_total_tokens": 23618.2
+      },
+      "query_timing": {
+        "avg_seconds": 0.7696421247441322,
+        "p50_seconds": 0.7731134579516947,
+        "p95_seconds": 0.8195800830144435,
+        "max_seconds": 0.8195800830144435,
+        "total_seconds": 3.848210623720661
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "db41c2071706e6d33acefa5ddc1b6f6f0f5d773ba2c30d233e1cf071ed8506ce",
+        "per_question.jsonl": "5ed952e530c1535acc4c85791cf5863fcc86819a25d1154a7f4f09af5efc9045",
+        "opencode-reader-calls.jsonl": "cd417780b4678db0468904764c24a204d2f14582c5206176630fd8f09e5c0c43",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "ontology": {
+      "correct": 1,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": false,
+        "05cce9b3": true,
+        "06a5a25f": false,
+        "06e965cf": false,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "UNKNOWN",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 8018,
+                "sha256": "6bbaccf614438742ce2d64c545e7b24557c331b260df7b93970f3ecd79ae3685"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 8018,
+                "sha256": "493db23dee9a032532b8b09d6825bbf63a9565d69a58e40fa362e685f329960c"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 8018,
+                "sha256": "da9c5e3e6f7adee11e6495e96c0620b0110239fffa3a831e934b73a539b14cd1"
+              },
+              {
+                "source_id": "6ea56646:10",
+                "characters": 8019,
+                "sha256": "d5636d4ba13ca6f130959e496376e2c333df62aba19a8671eec5dbd6ddfe51e4"
+              },
+              {
+                "source_id": "6ea56646:17",
+                "characters": 8019,
+                "sha256": "2a6fea594a936fae955454df5659516581efb64c54b777e58e764161ad89f5a4"
+              },
+              {
+                "source_id": "6ea56646:6",
+                "characters": 8018,
+                "sha256": "60c2362b20b99e2f6ee3aecb812f95b09104dde8134f10df3b241480803646b9"
+              },
+              {
+                "source_id": "6ea56646:8",
+                "characters": 8018,
+                "sha256": "88d0ad9b216e64b86551d824be568540edde148bdba5a1231abc58b176683a15"
+              },
+              {
+                "source_id": "8db2b8cf:4",
+                "characters": 8018,
+                "sha256": "22ef22fa8e464111c6635b0d5c902ff1ca1f8cb31c41ba83089288984370b14b"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "cdc1b110:3",
+            "cdc1b110:4",
+            "cdc1b110:5",
+            "6ea56646:10",
+            "6ea56646:17"
+          ],
+          "memory_tokens_before_budget": 23483,
+          "memory_tokens_after_budget": 14845
+        },
+        "05cce9b3": {
+          "answer": "Login as Customer",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "a2178f449c15a06c623f752a36f0656094098e5c4d190afc65584dd475c937c7",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "06c70de4:38",
+                "characters": 6837,
+                "sha256": "c23bd6391dd327af5114d5e708c9b3c91d4e3382a87eadf980bf621ea3b6e3f5"
+              },
+              {
+                "source_id": "06c70de4:30",
+                "characters": 8019,
+                "sha256": "7d392948c3b755d5c45b33847a72acf950d1f7e04802ec334d17ce209aaf9b84"
+              },
+              {
+                "source_id": "06c70de4:39",
+                "characters": 8019,
+                "sha256": "a57e1d29297050292490532b974c7aa21cbfd89ed788e072c8639b16e4181a20"
+              },
+              {
+                "source_id": "49886eee:1",
+                "characters": 8018,
+                "sha256": "7cf24eeb74e90d648fda4c167d24b975c32bda8db8fd96a68da3ae21472a53e3"
+              },
+              {
+                "source_id": "317e3887:22",
+                "characters": 7274,
+                "sha256": "2167d2c33a712a339ed85df872aeacea6296ba878315ae2dc45f2cf0a76d5b54"
+              },
+              {
+                "source_id": "90d36b63:23",
+                "characters": 8019,
+                "sha256": "8c2747f3371208bc3c30713d77594223a96d04eb8192170d4ce60fc602cc3c58"
+              },
+              {
+                "source_id": "90d36b63:35",
+                "characters": 8019,
+                "sha256": "fb0dbd057f4bfd1ed8fb3a8e7a18510bdff120b7270ccf08df9c024d9a4b0525"
+              },
+              {
+                "source_id": "90d36b63:43",
+                "characters": 8019,
+                "sha256": "df383ec8be71c35dea09938d5637244005ceddfd14b6ec9fcb6cf7dc39c4209c"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "06c70de4:38",
+            "06c70de4:30",
+            "06c70de4:39",
+            "49886eee:1",
+            "317e3887:22"
+          ],
+          "memory_tokens_before_budget": 21754,
+          "memory_tokens_after_budget": 13322
+        },
+        "06a5a25f": {
+          "answer": "UNKNOWN",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 8018,
+                "sha256": "6bbaccf614438742ce2d64c545e7b24557c331b260df7b93970f3ecd79ae3685"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 8018,
+                "sha256": "493db23dee9a032532b8b09d6825bbf63a9565d69a58e40fa362e685f329960c"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 8018,
+                "sha256": "da9c5e3e6f7adee11e6495e96c0620b0110239fffa3a831e934b73a539b14cd1"
+              },
+              {
+                "source_id": "8db2b8cf:5",
+                "characters": 8018,
+                "sha256": "ebba1fd7c0daeb37cb6f27370ea03bcca40d4e346b8816accb6679417059c138"
+              },
+              {
+                "source_id": "8db2b8cf:6",
+                "characters": 8018,
+                "sha256": "872edb33bfda1ce296691d30baac7606c7b314a62697d575648e84891e9270f0"
+              },
+              {
+                "source_id": "8db2b8cf:8",
+                "characters": 8018,
+                "sha256": "270f6e0e3f4fc35576363c250e248aca90e2393310de2b0337dbea2767a839a7"
+              },
+              {
+                "source_id": "8db2b8cf:9",
+                "characters": 8018,
+                "sha256": "d732a00cd22910b5b691cf9cfedd8ffa8dfa750fc214913fc21848c348e2c387"
+              },
+              {
+                "source_id": "8db2b8cf:4",
+                "characters": 8018,
+                "sha256": "22ef22fa8e464111c6635b0d5c902ff1ca1f8cb31c41ba83089288984370b14b"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "cdc1b110:3",
+            "cdc1b110:4",
+            "cdc1b110:5",
+            "8db2b8cf:5",
+            "8db2b8cf:6"
+          ],
+          "memory_tokens_before_budget": 22832,
+          "memory_tokens_after_budget": 14507
+        },
+        "06e965cf": {
+          "answer": "UNKNOWN",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 8018,
+                "sha256": "6bbaccf614438742ce2d64c545e7b24557c331b260df7b93970f3ecd79ae3685"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 8018,
+                "sha256": "493db23dee9a032532b8b09d6825bbf63a9565d69a58e40fa362e685f329960c"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 8018,
+                "sha256": "da9c5e3e6f7adee11e6495e96c0620b0110239fffa3a831e934b73a539b14cd1"
+              },
+              {
+                "source_id": "8db2b8cf:4",
+                "characters": 8018,
+                "sha256": "22ef22fa8e464111c6635b0d5c902ff1ca1f8cb31c41ba83089288984370b14b"
+              },
+              {
+                "source_id": "8db2b8cf:5",
+                "characters": 8018,
+                "sha256": "ebba1fd7c0daeb37cb6f27370ea03bcca40d4e346b8816accb6679417059c138"
+              },
+              {
+                "source_id": "8db2b8cf:7",
+                "characters": 8018,
+                "sha256": "f36a4030b122e95c2648ca313b260ff5275a690063325632ac0937f1b4797ce2"
+              },
+              {
+                "source_id": "8db2b8cf:9",
+                "characters": 8018,
+                "sha256": "d732a00cd22910b5b691cf9cfedd8ffa8dfa750fc214913fc21848c348e2c387"
+              },
+              {
+                "source_id": "366f17da:8",
+                "characters": 8018,
+                "sha256": "1efee7c63416c441616939f4d9308a6bf1d64081314dc9736be7115aeb92b95e"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "cdc1b110:3",
+            "cdc1b110:4",
+            "cdc1b110:5",
+            "8db2b8cf:4",
+            "8db2b8cf:5"
+          ],
+          "memory_tokens_before_budget": 23025,
+          "memory_tokens_after_budget": 14495
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "90d36b63:35",
+                "characters": 8019,
+                "sha256": "fb0dbd057f4bfd1ed8fb3a8e7a18510bdff120b7270ccf08df9c024d9a4b0525"
+              },
+              {
+                "source_id": "90d36b63:23",
+                "characters": 8019,
+                "sha256": "8c2747f3371208bc3c30713d77594223a96d04eb8192170d4ce60fc602cc3c58"
+              },
+              {
+                "source_id": "90d36b63:43",
+                "characters": 8019,
+                "sha256": "df383ec8be71c35dea09938d5637244005ceddfd14b6ec9fcb6cf7dc39c4209c"
+              },
+              {
+                "source_id": "90d36b63:22",
+                "characters": 8019,
+                "sha256": "445b1de17d2c8c6148a44799a2849516f46fc89b7c0c8d1510808867c81ade27"
+              },
+              {
+                "source_id": "90d36b63:34",
+                "characters": 8019,
+                "sha256": "5287860a113f74497b06b77fd049fb751b698ee2d5a7e177d0072be84ac38c77"
+              },
+              {
+                "source_id": "90d36b63:42",
+                "characters": 8019,
+                "sha256": "55cf2aa875117cf822ff060e6170e6d69f7b252ed872b7f2195650f9c9e17bd5"
+              },
+              {
+                "source_id": "01b7cff8:1",
+                "characters": 8018,
+                "sha256": "e19d2b7350f7f9b28131862b6e17c0ff00795bf315b4aed8372ec42545a8a9c1"
+              },
+              {
+                "source_id": "2a99f536:1",
+                "characters": 8018,
+                "sha256": "09e60dccedc0416be96b93ba9c703e0a9dce163b6d5d166f1f6dba45dea56f0b"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "90d36b63:35",
+            "90d36b63:23",
+            "90d36b63:43",
+            "90d36b63:22",
+            "90d36b63:34"
+          ],
+          "memory_tokens_before_budget": 22350,
+          "memory_tokens_after_budget": 14008
+        }
+      },
+      "source_inventory_entries_verified": 40,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.012137153999999999,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 86667,
+        "completion_tokens": 1102,
+        "total_tokens": 87769,
+        "avg_prompt_tokens": 17333.4,
+        "avg_completion_tokens": 220.4,
+        "avg_total_tokens": 17553.8
+      },
+      "query_timing": {
+        "avg_seconds": 28.409352616546677,
+        "p50_seconds": 28.582202957943082,
+        "p95_seconds": 30.938178665935993,
+        "max_seconds": 30.938178665935993,
+        "total_seconds": 142.04676308273338
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "1e07748874f030f1f362c05fffea4b4afe5dcb60a312eaf7e5bf05e15d0122e7",
+        "per_question.jsonl": "d1a52178ea2609c2454e2ca59b2eaa7371d05da14406172f5b3882e8a4a9c1f0",
+        "opencode-reader-calls.jsonl": "3754ea31006e5d09293121b41dd9f31380a95da73fcb976b8dcf08e392c5dddb",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    },
+    "hybrid": {
+      "correct": 1,
+      "questions": 5,
+      "verdicts": {
+        "00aa905a": false,
+        "05cce9b3": true,
+        "06a5a25f": false,
+        "06e965cf": false,
+        "0738c1ac": false
+      },
+      "predictions": {
+        "00aa905a": {
+          "answer": "UNKNOWN",
+          "reference": "false",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "remote_indexing": null,
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "763605f1:1",
+                "characters": 8018,
+                "sha256": "65d6cb3dc9ddc9c7b1c1214427255c7e855de593ad153131aa2abfa6a646c1f4"
+              },
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 8018,
+                "sha256": "6bbaccf614438742ce2d64c545e7b24557c331b260df7b93970f3ecd79ae3685"
+              },
+              {
+                "source_id": "763605f1:5",
+                "characters": 7758,
+                "sha256": "50e0bcb810b745d56ae299ddc01da5f4030a849ce9a094d720df34d3944eb28b"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 8018,
+                "sha256": "493db23dee9a032532b8b09d6825bbf63a9565d69a58e40fa362e685f329960c"
+              },
+              {
+                "source_id": "87d5dc7f:4",
+                "characters": 8018,
+                "sha256": "80a1d590cfad501449cf5640394b93634184c4c0679b7d3eb7fdca0cf83991df"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 8018,
+                "sha256": "da9c5e3e6f7adee11e6495e96c0620b0110239fffa3a831e934b73a539b14cd1"
+              },
+              {
+                "source_id": "6ea56646:10",
+                "characters": 8019,
+                "sha256": "d5636d4ba13ca6f130959e496376e2c333df62aba19a8671eec5dbd6ddfe51e4"
+              },
+              {
+                "source_id": "763605f1:3",
+                "characters": 8018,
+                "sha256": "4ed9fc7a285c84e21414460fd3ddda42277f76cfaf06ea2f8f4dc4213f9cc5bb"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "763605f1:1",
+            "cdc1b110:3",
+            "763605f1:5",
+            "cdc1b110:4",
+            "87d5dc7f:4"
+          ],
+          "memory_tokens_before_budget": 23074,
+          "memory_tokens_after_budget": 14271
+        },
+        "05cce9b3": {
+          "answer": "Login as Customer",
+          "reference": "Login as Customer",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": true,
+          "response_sha256": "a2178f449c15a06c623f752a36f0656094098e5c4d190afc65584dd475c937c7",
+          "retrieval_audit": {
+            "remote_indexing": null,
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "49886eee:1",
+                "characters": 8018,
+                "sha256": "7cf24eeb74e90d648fda4c167d24b975c32bda8db8fd96a68da3ae21472a53e3"
+              },
+              {
+                "source_id": "06c70de4:38",
+                "characters": 6837,
+                "sha256": "c23bd6391dd327af5114d5e708c9b3c91d4e3382a87eadf980bf621ea3b6e3f5"
+              },
+              {
+                "source_id": "06c70de4:30",
+                "characters": 8019,
+                "sha256": "7d392948c3b755d5c45b33847a72acf950d1f7e04802ec334d17ce209aaf9b84"
+              },
+              {
+                "source_id": "2cfe4dab:0",
+                "characters": 8018,
+                "sha256": "9aa7a5a3d52f826386408b8ff708d3f22233d986821a8976a41f7f02fdaf8526"
+              },
+              {
+                "source_id": "06c70de4:39",
+                "characters": 8019,
+                "sha256": "a57e1d29297050292490532b974c7aa21cbfd89ed788e072c8639b16e4181a20"
+              },
+              {
+                "source_id": "87d5dc7f:1",
+                "characters": 8018,
+                "sha256": "7171629a17c0b44ecffa85b40a98f21c7b655b2ac1445dd1a0411faf82f79a01"
+              },
+              {
+                "source_id": "06a17a60:8",
+                "characters": 8018,
+                "sha256": "ea5227b139e481a2c3cb509f13bd54aa7fd94ed1484558887fc3ed082638b1a2"
+              },
+              {
+                "source_id": "0de8561d:5",
+                "characters": 8018,
+                "sha256": "a419255a6ef3e4e7013cae794bf65fa81966f4018d800acf955d46233f060814"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "49886eee:1",
+            "06c70de4:38",
+            "06c70de4:30",
+            "2cfe4dab:0",
+            "06c70de4:39"
+          ],
+          "memory_tokens_before_budget": 22367,
+          "memory_tokens_after_budget": 13496
+        },
+        "06a5a25f": {
+          "answer": "UNKNOWN",
+          "reference": "Message is added to queue",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "remote_indexing": null,
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "af969ebc:9",
+                "characters": 8018,
+                "sha256": "6935cf5918b47109c0e8aa80ce62b5a6f5e93b6956e328634e307a7b8186d442"
+              },
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 8018,
+                "sha256": "6bbaccf614438742ce2d64c545e7b24557c331b260df7b93970f3ecd79ae3685"
+              },
+              {
+                "source_id": "af969ebc:0",
+                "characters": 8018,
+                "sha256": "7f8883086c98f8edfac962578eaa0a9f824375ff265cfc2b8572f66a5d7c636a"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 8018,
+                "sha256": "493db23dee9a032532b8b09d6825bbf63a9565d69a58e40fa362e685f329960c"
+              },
+              {
+                "source_id": "af969ebc:13",
+                "characters": 8019,
+                "sha256": "111986d5abd2273775673f6dfb4d9eaeaafb98effefd57598878e96d61360cbe"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 8018,
+                "sha256": "da9c5e3e6f7adee11e6495e96c0620b0110239fffa3a831e934b73a539b14cd1"
+              },
+              {
+                "source_id": "8db2b8cf:5",
+                "characters": 8018,
+                "sha256": "ebba1fd7c0daeb37cb6f27370ea03bcca40d4e346b8816accb6679417059c138"
+              },
+              {
+                "source_id": "af969ebc:3",
+                "characters": 8018,
+                "sha256": "5796e1300a8d026b961cde8390a33ae5037330a40c9e42ee0d8873b3c5005c01"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "af969ebc:9",
+            "cdc1b110:3",
+            "af969ebc:0",
+            "cdc1b110:4",
+            "af969ebc:13"
+          ],
+          "memory_tokens_before_budget": 23364,
+          "memory_tokens_after_budget": 14699
+        },
+        "06e965cf": {
+          "answer": "UNKNOWN",
+          "reference": "B",
+          "eval_function": "mc_choice_match|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "remote_indexing": null,
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "0de8561d:5",
+                "characters": 8018,
+                "sha256": "a419255a6ef3e4e7013cae794bf65fa81966f4018d800acf955d46233f060814"
+              },
+              {
+                "source_id": "cdc1b110:3",
+                "characters": 8018,
+                "sha256": "6bbaccf614438742ce2d64c545e7b24557c331b260df7b93970f3ecd79ae3685"
+              },
+              {
+                "source_id": "87d5dc7f:4",
+                "characters": 8018,
+                "sha256": "80a1d590cfad501449cf5640394b93634184c4c0679b7d3eb7fdca0cf83991df"
+              },
+              {
+                "source_id": "cdc1b110:4",
+                "characters": 8018,
+                "sha256": "493db23dee9a032532b8b09d6825bbf63a9565d69a58e40fa362e685f329960c"
+              },
+              {
+                "source_id": "0de8561d:2",
+                "characters": 8018,
+                "sha256": "22ae4614e36aed4f178b42471ccd80d5af7928b45e63b060a37ad137bdc39a2b"
+              },
+              {
+                "source_id": "cdc1b110:5",
+                "characters": 8018,
+                "sha256": "da9c5e3e6f7adee11e6495e96c0620b0110239fffa3a831e934b73a539b14cd1"
+              },
+              {
+                "source_id": "8db2b8cf:4",
+                "characters": 8018,
+                "sha256": "22ef22fa8e464111c6635b0d5c902ff1ca1f8cb31c41ba83089288984370b14b"
+              },
+              {
+                "source_id": "e471cc29:23",
+                "characters": 8019,
+                "sha256": "9a8df0845bb6d1187119bdc1579852199ec165933bfc41cd6b1c85b51c72e8df"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "0de8561d:5",
+            "cdc1b110:3",
+            "87d5dc7f:4",
+            "cdc1b110:4",
+            "0de8561d:2"
+          ],
+          "memory_tokens_before_budget": 23840,
+          "memory_tokens_after_budget": 15145
+        },
+        "0738c1ac": {
+          "answer": "UNKNOWN",
+          "reference": "Source Code",
+          "eval_function": "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true",
+          "correct": false,
+          "response_sha256": "703a74dd585039c8d3ac0834c4d45ec2672c9ec5a0bb86a071ed08153269ab2d",
+          "retrieval_audit": {
+            "remote_indexing": null,
+            "source_head_chars": 8000,
+            "retrieval_inventory": [
+              {
+                "source_id": "87d5dc7f:1",
+                "characters": 8018,
+                "sha256": "7171629a17c0b44ecffa85b40a98f21c7b655b2ac1445dd1a0411faf82f79a01"
+              },
+              {
+                "source_id": "90d36b63:35",
+                "characters": 8019,
+                "sha256": "fb0dbd057f4bfd1ed8fb3a8e7a18510bdff120b7270ccf08df9c024d9a4b0525"
+              },
+              {
+                "source_id": "87d5dc7f:0",
+                "characters": 8018,
+                "sha256": "466e9c330cdc05ac8c2b399555f1fec44db0ddc3151e7f8c1f3607f2952dc8f1"
+              },
+              {
+                "source_id": "90d36b63:23",
+                "characters": 8019,
+                "sha256": "8c2747f3371208bc3c30713d77594223a96d04eb8192170d4ce60fc602cc3c58"
+              },
+              {
+                "source_id": "49886eee:1",
+                "characters": 8018,
+                "sha256": "7cf24eeb74e90d648fda4c167d24b975c32bda8db8fd96a68da3ae21472a53e3"
+              },
+              {
+                "source_id": "90d36b63:43",
+                "characters": 8019,
+                "sha256": "df383ec8be71c35dea09938d5637244005ceddfd14b6ec9fcb6cf7dc39c4209c"
+              },
+              {
+                "source_id": "763605f1:1",
+                "characters": 8018,
+                "sha256": "65d6cb3dc9ddc9c7b1c1214427255c7e855de593ad153131aa2abfa6a646c1f4"
+              },
+              {
+                "source_id": "90d36b63:22",
+                "characters": 8019,
+                "sha256": "445b1de17d2c8c6148a44799a2849516f46fc89b7c0c8d1510808867c81ade27"
+              }
+            ],
+            "items_before_budget": 8,
+            "retrieval_recall": null,
+            "recall_note": "Source relevance labels were not used; answer accuracy is not retrieval recall"
+          },
+          "source_prefixes_visible_to_reader": [
+            "87d5dc7f:1",
+            "90d36b63:35",
+            "87d5dc7f:0",
+            "90d36b63:23",
+            "49886eee:1"
+          ],
+          "memory_tokens_before_budget": 21819,
+          "memory_tokens_after_budget": 13664
+        }
+      },
+      "source_inventory_entries_verified": 40,
+      "retrieval_audit_questions": 5,
+      "implementation_before_arm": null,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "reader_nominal_cost_usd": 0.013704599999999999,
+      "runtime_versions": [
+        "opencode v2.0.32"
+      ],
+      "reader_sessions": 5,
+      "model_requests": 5,
+      "tokens": {
+        "prompt_tokens": 87312,
+        "completion_tokens": 1013,
+        "total_tokens": 88325,
+        "avg_prompt_tokens": 17462.4,
+        "avg_completion_tokens": 202.6,
+        "avg_total_tokens": 17665.0
+      },
+      "query_timing": {
+        "avg_seconds": 33.65819330830127,
+        "p50_seconds": 33.49723095889203,
+        "p95_seconds": 35.339117457857355,
+        "max_seconds": 35.339117457857355,
+        "total_seconds": 168.29096654150635
+      },
+      "artifact_sha256": {
+        "aggregated_metrics.json": "a42ba59f5abcbe1e000b35eb36c1737921bc586ac238360edda50671697e460c",
+        "per_question.jsonl": "073271d6d48688cd0a5be09b1d0650ce20989d081a9d2dad6c3a3f9e0c46dce4",
+        "opencode-reader-calls.jsonl": "243f6c8ee550baef49fdd43b75140e65ce27410b94e2532b042732fb2b947860",
+        "custom_reader.json": "1905216a3e1402072ba5676f36292d17a82d3d591faa67c44fddd751ee263c7e"
+      }
+    }
+  },
+  "runtime_ref": "@lobu/cli@25.0.0",
+  "source_head_chars": 8000,
+  "require_indexed": false,
+  "final_implementation_sha256": {
+    "integrations/__init__.py": "a53f711414a21985937d70fcf5274ec59739408423176b4a175fecb8ad5a066b",
+    "integrations/command_client.py": "e801571c19d9aec37a384537f449feafc18157f23b5da4df4268257396c981b2",
+    "integrations/dolphinbench.py": "cdd69b798374cfff1b9faa6414b43c94c4de8c191b791440ffac7d98f2240a0f",
+    "integrations/event_store.py": "e68a12b5158aeb610b91337bb50ae61d39b096d0f16a5065117049d814f52323",
+    "integrations/longmemeval_v2.py": "7d1f16c7240b51eccb35af257165f96e313c9a64924d63a9503f6ca1e7fcbe48",
+    "integrations/mcp_bridge.py": "63ed12b8b55bb1b97bd22b15a19ee4f7958d84722972063ec85ab7b56f0acebb",
+    "integrations/opencode-recorder/index.ts": "4de36c1a74a629ba660e53dc16c4b8043836f0321ef3427583b8f88b42484407",
+    "integrations/opencode_dolphin_runtime.py": "5b604262c786d6ec151292d6a0b7dc1fe2de4774cfe0b3f499453dca7d580f42",
+    "integrations/opencode_reader.py": "ac9927d5216660efb7b8ce932c8ee8f1e1c12a68353d1b505154e23d5b5edcf5",
+    "integrations/run_upstream.py": "2e2ad704bf551a4868e6ad1fdce2bb8f3245f18d4b7439db349a26a354eebebb",
+    "integrations/v2_lobu_ontology.py": "4be5505f77878f27e3f93cfcb32757f520be82c0aaef9cf1e1a452a9d51b3ba6",
+    "integrations/v2_opencode.py": "e568f45af94b33ebea1d018ec24494bd987e154004ed1fd25ebb413cfb93acf8",
+    "adapters/_bench_protocol.py": "9c2cf31115d4b67dc683d9f174f9cf429a8ca423ebd8f6db3e2229ead2b234b9",
+    "adapters/hindsight_adapter.py": "4242e16c45274ef0326484d6ca61266453e3611cac8fbaeb10c63fcd5978f4a8",
+    "adapters/letta_adapter.py": "194073f78cbf0b3e4455366a8803ec713448b3e3f909f799aab4b20cefbca015",
+    "adapters/lobu_adapter.py": "d9034b98e61c39da5a063980bd0164f10d144f345e0e46194c8c8d57011a5fde",
+    "adapters/lobu_agentic_adapter.py": "ed608bf5bdb0141896846f0f8526b9bac342d0aecdea6757383c2ab28491bdb7",
+    "adapters/lobu_search.py": "365603c5721d12cb51d8eb70dec7104279f342ee49235853f3dc9ffe7bbe6821",
+    "adapters/mem0_adapter.py": "80720066db3eab3f47fe26f723a2a1c11daa3d176df8441445cadebed42d1815",
+    "adapters/mem0_local_adapter.py": "266f84eba20e89791472c8eabf2292b5ff2655c11638074d9f5a01f35c6ab622",
+    "adapters/sqlite_fts_adapter.py": "0596d957adc145a7317d28374f61a9b009a2e947da2ea22cd5c79619468858bc",
+    "adapters/supermemory_adapter.py": "88ee4e9a75216ba2a128decd1a5250d6acbb7bd5eb7fe2de11c6b9e024c4194d",
+    "adapters/test_lobu_visibility.py": "9ea7be3d850e6fc49de170ec66d18efcc9f99648be3642e7fa8cf458653453c4",
+    "scripts/build-mixed-suite.ts": "f4cad65192992bd22bed774dba33024485eeb7fad94dda541c1284082656fd07",
+    "scripts/check-lobu-search.py": "fedc96e839ab50ff12f108b0c5fe49525a20aedb32efa593c93384f8f1020257",
+    "scripts/convert-xafs.py": "41e1ae690377801c70129ea99df28466df0f57154ef6875baf121b0da62ec016",
+    "scripts/ontology-benchmark.py": "34f761920d737d4ec6c6aa9f65aee29945569ada354ec055dd5431bc80a6e36c",
+    "scripts/prepare-v2-subset.py": "633c8fff86c7ab26a40f322f31aa1fb42ac3327716d2a7c0d3f3bd97f9ce7109",
+    "scripts/reconcile-opencode-captures.py": "b0005665736f8ce97c50cff005ce22c52057291cab3d952cddf7107337a3d081",
+    "scripts/run-dolphin-smoke.py": "18f81719fd019ec178a2f2b122dc5f5247c16dcf102383a8903941671a664f88",
+    "scripts/run-local-pilot.py": "040bafe4527875352827487a9e05d825fbe947c8e7faf2df9b838ed9eda6ce1b",
+    "scripts/run-v2-local.py": "b21836687f19eaec4aa524ec7423809880241d367e42cd739c5d8ab2d33f4c7b",
+    "scripts/run.ts": "814a685ce74ba8646a4e8e3354d8242cc63b7f3194449def781c75fa077d6da9",
+    "scripts/test_ontology_benchmark.py": "191914391f5a1c7f02ec51e824857fae072d6aecebb66a1f9acb2422d92de61f",
+    "scripts/verify-v2-run.py": "b0a8b0ebde7e1b54e8d7d395206773ac432952f21f7920ec2fc36b1c0df74e30"
+  }
+}

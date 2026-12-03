@@ -101,7 +101,6 @@ function toScenario(
         session_date: sessionDate,
         question_id: record.question_id,
         question_type: record.question_type,
-        evidence_turns: sessionTurns.filter((turn) => turn.has_answer).length,
       },
     })
   );
