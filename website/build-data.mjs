@@ -28,7 +28,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FEATURED_SUITE_ID, loadPilotRuns } from "./pilot-runs.mjs";
+import { DOLPHIN_FULL_SUITE_ID, FEATURED_SUITE_ID, loadFullDolphinRun, loadPilotRuns } from "./pilot-runs.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RESULTS_DIR = resolve(__dirname, "..", "results");
@@ -482,12 +482,14 @@ function main() {
   // Preserve archived boards, whose original captures may no longer be in
   // results/. Regenerate the native pilot entries from their evidence.
   const pilots = loadPilotRuns();
+  const fullDolphin = loadFullDolphinRun();
+  if (fullDolphin) pilots.push(fullDolphin);
   const currentKeys = new Set([...runs, ...pilots].map(comboKey));
   if (existsSync(OUT_FILE)) {
     const previous = JSON.parse(readFileSync(OUT_FILE, "utf8"));
     const pilotIds = new Set(pilots.map((run) => run.suiteId));
     for (const run of previous.runs) {
-      if (!pilotIds.has(run.suiteId) && !currentKeys.has(comboKey(run))) {
+      if (run.suiteId !== DOLPHIN_FULL_SUITE_ID && !pilotIds.has(run.suiteId) && !currentKeys.has(comboKey(run))) {
         runs.push(run);
       }
     }
@@ -509,7 +511,7 @@ function main() {
     return judgeRank(a.judge) - judgeRank(b.judge);
   });
 
-  // Feature the latest product comparison, then sort the other suites by label.
+  const featuredDolphin = fullDolphin?.suiteId ?? FEATURED_SUITE_ID;
   const benchmarkMap = new Map();
   for (const r of runs) {
     if (!benchmarkMap.has(r.suiteId)) {
@@ -520,7 +522,7 @@ function main() {
     }
   }
   const benchmarks = [...benchmarkMap.values()].sort((a, b) => {
-    const featured = Number(b.suiteId === FEATURED_SUITE_ID) - Number(a.suiteId === FEATURED_SUITE_ID);
+    const featured = Number(b.suiteId === featuredDolphin) - Number(a.suiteId === featuredDolphin);
     return featured || a.suiteLabel.localeCompare(b.suiteLabel);
   });
 
@@ -541,6 +543,7 @@ function main() {
 
   const payload = {
     builtAt: new Date().toISOString(),
+    featuredDolphin,
     benchmarks,
     models,
     judges,

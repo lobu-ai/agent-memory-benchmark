@@ -10,6 +10,8 @@ from pathlib import Path
 
 
 MODEL = 'codex/gpt-6.2-sol'
+FULL_RELEASE = '6da84edd86670a2c91476ac732bcaf07e4e7f210c3fee3aed225c54b104a82df'
+FULL_HISTORY_COUNTS = {'alex': 5011, 'morgan': 3400, 'riley': 5128}
 
 
 def read_json(path):
@@ -51,6 +53,9 @@ def summarize(capture, grade_root):
     return {
         'releaseSha256': run['release'],
         'runSha256': digest(run),
+        'adapter': adapter['adapter'],
+        'runtimeVersion': adapter.get('lobu_runtime'),
+        'topK': adapter['top_k'],
         'answered': len(list((capture / 'tests').glob('*/*.json'))),
         'passed': sum(verdicts.values()),
         'gradingCoverage': dict(sorted(Counter(case.split('/')[0] for case in verdicts).items())),
@@ -75,6 +80,9 @@ def main():
         fingerprint = row['releaseSha256'], verdicts
         if row['answered'] != args.case_count or len(verdicts) != args.case_count:
             parser.error(f'Incomplete matched coverage for {identifier}')
+        if args.case_count == 600 and (row['releaseSha256'] != FULL_RELEASE
+                                     or row['historiesByPersona'] != FULL_HISTORY_COUNTS):
+            parser.error(f'Unexpected release or incomplete raw history for {identifier}')
         if shared is not None and shared != fingerprint:
             parser.error('Arms must use the same release and case IDs')
         shared = fingerprint

@@ -56,7 +56,6 @@
     sortDir: "desc",
   };
   const FEATURED = {
-    dolphinbench: "dolphinbench-pilot-2026-12-03",
     longmemeval: "longmemeval-oracle-shared-replay-15",
   };
 
@@ -577,14 +576,15 @@
     }
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("benchmark");
-    const suiteId = Object.hasOwn(FEATURED, requested) ? FEATURED[requested] : requested;
+    const featured = { ...FEATURED, dolphinbench: data.featuredDolphin };
+    const suiteId = Object.hasOwn(featured, requested) ? featured[requested] : requested;
     state.suiteId = data.benchmarks.find(b => b.suiteId === suiteId)?.suiteId ?? data.benchmarks[0].suiteId;
     state.answererModel = params.get("answerer");
     state.judge = params.get("judge");
     applySelection();
   }
 
-  fetch("./data.json?v=9")
+  fetch("./data.json?v=10")
     .then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();

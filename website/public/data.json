@@ -1,5 +1,6 @@
 {
-  "builtAt": "2026-12-04T16:42:16.378Z",
+  "builtAt": "2026-12-04T16:45:53.699Z",
+  "featuredDolphin": "dolphinbench-pilot-2026-12-03",
   "benchmarks": [
     {
       "suiteId": "dolphinbench-pilot-2026-12-03",

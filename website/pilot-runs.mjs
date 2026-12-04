@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/pilot-2026-12-03.md";
 const REPRODUCE = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/upstream-benchmarks.md#budget-bounded-pilot-run-this-before-any-full-run";
@@ -7,6 +7,7 @@ const SOL = "codex/gpt-6.2-sol";
 const SOL_REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/sol-comparison-2026-12-04.md";
 const EVIDENCE = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/";
 export const FEATURED_SUITE_ID = "dolphinbench-pilot-2026-12-03";
+export const DOLPHIN_FULL_SUITE_ID = "dolphinbench-raw-history-600";
 const PRODUCT_SUITE_ID = "longmemeval-oracle-shared-replay-15";
 const REPLAY_REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/product-comparison-2026-12-04.md";
 const PRODUCTS = { lobu: "Lobu", hindsight: "Hindsight", letta: "Letta", supermemory: "Supermemory" };
@@ -36,6 +37,58 @@ function system(id, label, correct, count, retrievalRecall = null) {
       answerAccuracy: correct / count,
       retrievalRecall,
     },
+  };
+}
+
+export function loadFullDolphinRun() {
+  const file = "dolphinbench-sol-full.json";
+  if (!existsSync(new URL(`../docs/${file}`, import.meta.url))) return null;
+  const result = evidence(file);
+  const expectedRelease = "6da84edd86670a2c91476ac732bcaf07e4e7f210c3fee3aed225c54b104a82df";
+  const history = { alex: 5011, morgan: 3400, riley: 5128 };
+  const labels = {
+    fts: ["SQLite FTS5", "benchmark-raw-fts-v1"],
+    lobu: ["Lobu", "benchmark-lobu-events-v1"],
+  };
+  if (result.judge !== SOL || result.answerer !== ANSWERER || result.expectedCases !== 600) {
+    throw new Error("Unexpected full DolphinBench run");
+  }
+  const caseIds = Object.keys(result.arms.fts.verdicts);
+  const systems = Object.entries(labels).map(([id, [label, adapter]]) => {
+    const row = result.arms[id];
+    const verdicts = caseIds.map((caseId) => row.verdicts[caseId]);
+    if (row.answered !== 600 || row.releaseSha256 !== expectedRelease ||
+        row.adapter !== adapter || row.topK !== 8 || Object.keys(row.verdicts).length !== 600 ||
+        Object.keys(row.historiesByPersona).length !== 3 ||
+        Object.entries(history).some(([persona, count]) => row.historiesByPersona[persona] !== count)) {
+      throw new Error(`Incomplete or mismatched DolphinBench evidence for ${id}`);
+    }
+    verifyVerdicts(verdicts, row.passed, 600);
+    return {
+      ...system(id, label, row.passed, 600),
+      method: "One-shot retrieval",
+      version: row.runtimeVersion?.match(/@([^@]+)$/)?.[1] ?? null,
+      verdicts,
+    };
+  });
+  return {
+    suiteId: DOLPHIN_FULL_SUITE_ID,
+    suiteLabel: "DolphinBench full test set",
+    answererModel: ANSWERER,
+    judge: SOL,
+    selfJudged: false,
+    questionCount: 600,
+    fullQuestionCount: 600,
+    generatedAt: result.created,
+    generatedAtMs: Date.parse(result.created),
+    trials: 1,
+    topK: 8,
+    scope: "All 600 tests across Morgan, Alex, and Riley. Each system searched the same 13,539 raw history events. ChatGPT Sol applies the upstream rubrics as a substitute judge.",
+    reportUrl: SOL_REPORT + "#dolphinbench",
+    reproduceUrl: SOL_REPORT + "#reproduce",
+    verdictsUrl: EVIDENCE + file,
+    caseIds,
+    systems,
   };
 }
 
