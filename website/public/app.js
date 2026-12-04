@@ -584,7 +584,7 @@
     applySelection();
   }
 
-  fetch("./data.json?v=8")
+  fetch("./data.json?v=9")
     .then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
