@@ -278,9 +278,10 @@ def align_app_calls(evidence):
     parameters the model omitted (e.g. ``author: null``), while upstream
     grading requires each logged call to equal a conversation call. A logged
     call is aligned to the next unused conversation call of the same tool whose
-    every model-sent argument has the identical logged value; only extra keys
-    (server-filled defaults) are dropped. Anything else stays as logged and
-    fails upstream validation visibly. Saved evidence files are not modified.
+    arguments match the values consumed by the app. For app tools with an empty
+    parameter schema, FastMCP ignores arbitrary model-supplied keys. Strip those
+    keys from the grading copy before linking the receipt. Other arguments must
+    match their logged values. The saved conversation and app log stay intact.
     """
     import copy
     from harness.submission import check_messages
@@ -288,6 +289,22 @@ def align_app_calls(evidence):
     row = evidence['row']
     if 'app_calls' not in row:
         return evidence
+    for message in row['messages']:
+        if not message.get('tool_calls'):
+            continue
+        settings = message.get('settings', evidence['settings'])
+        no_args = set()
+        for tool in settings.get('tools', []):
+            function = tool.get('function', tool)
+            name = function.get('name', '')
+            parameters = function.get('parameters', {})
+            if (name.startswith(('mcp_dolphinbench_apps_', 'mcp__dolphinbench_apps__'))
+                    and parameters.get('type') == 'object' and parameters.get('properties') == {}
+                    and parameters.get('additionalProperties') in (None, False)):
+                no_args.add(name)
+        for sent in message['tool_calls']:
+            if sent['name'] in no_args:
+                sent['arguments'] = {}
     transcript = check_messages(row['messages'], 'alignment')
     used = set()
     aligned = []

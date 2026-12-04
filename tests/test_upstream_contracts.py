@@ -263,6 +263,46 @@ print(json.dumps({{'capture_complete':True,'cost_usd':0.5,
  assert all('settings' not in m and 'usage' not in m for m in stored), stored
 ''')
 
+    def test_dolphin_grading_matches_empty_app_signature_to_logged_calls(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+from copy import deepcopy
+import runpy
+from harness.submission import grading_calls, SubmissionError
+
+align_app_calls = runpy.run_path('scripts/run-dolphin-full.py')['align_app_calls']
+list_name = 'mcp_dolphinbench_apps_list_docs'
+write_name = 'mcp_dolphinbench_apps_post_doc_comment'
+settings = {'model': 'fixture', 'tools': [
+    {'type': 'function', 'function': {'name': list_name, 'parameters': {'type': 'object', 'properties': {}}}},
+    {'type': 'function', 'function': {'name': write_name, 'parameters': {'type': 'object', 'properties': {'doc_id': {'type': 'string'}}}}},
+]}
+usage = {'input_tokens': 1, 'output_tokens': 1}
+messages = [
+    {'role': 'user', 'content': 'Find and comment on a document.'},
+    {'role': 'assistant', 'usage': usage, 'settings': settings,
+     'tool_calls': [{'id': 'list', 'name': list_name, 'arguments': {'limit': '5'}}]},
+    {'role': 'tool', 'tool_call_id': 'list', 'content': '[]'},
+    {'role': 'assistant', 'usage': usage, 'settings': settings,
+     'tool_calls': [{'id': 'write', 'name': write_name, 'arguments': {'doc_id': 'one'}}]},
+    {'role': 'tool', 'tool_call_id': 'write', 'content': 'true'},
+    {'role': 'assistant', 'usage': usage, 'content': 'Done.'},
+]
+logs = [{'tool': 'list_docs', 'args': {}, 'result': []},
+        {'tool': 'post_doc_comment', 'args': {'doc_id': 'one'}, 'result': True}]
+row = {'messages': messages, 'app_calls': logs}
+capture = {'settings': settings, 'row': row}
+original = deepcopy(capture)
+assert grading_calls(align_app_calls(capture)['row'], 'fixture') == logs
+assert capture == original
+capture['row']['app_calls'][1]['args']['doc_id'] = 'two'
+try:
+    grading_calls(align_app_calls(capture)['row'], 'fixture')
+except SubmissionError:
+    pass
+else:
+    raise AssertionError('A different document was credited to the original tool call')
+''')
+
     def test_isolated_opencode_env_never_writes_the_key_to_config(self):
         self.run_contract('DOLPHINBENCH_ROOT', r'''
 from pathlib import Path
