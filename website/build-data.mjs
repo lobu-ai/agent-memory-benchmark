@@ -28,7 +28,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DOLPHIN_FULL_SUITE_ID, FEATURED_SUITE_ID, loadFullDolphinRun, loadPilotRuns } from "./pilot-runs.mjs";
+import { DOLPHIN_FULL_SUITE_ID, FEATURED_SUITE_ID, LIVE_PRODUCT_SUITE_ID, loadFullDolphinRun, loadLiveProductRun, loadPilotRuns } from "./pilot-runs.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RESULTS_DIR = resolve(__dirname, "..", "results");
@@ -483,13 +483,16 @@ function main() {
   // results/. Regenerate the native pilot entries from their evidence.
   const pilots = loadPilotRuns();
   const fullDolphin = loadFullDolphinRun();
+  const liveProduct = loadLiveProductRun();
   if (fullDolphin) pilots.push(fullDolphin);
+  if (liveProduct) pilots.push(liveProduct);
   const currentKeys = new Set([...runs, ...pilots].map(comboKey));
   if (existsSync(OUT_FILE)) {
     const previous = JSON.parse(readFileSync(OUT_FILE, "utf8"));
     const pilotIds = new Set(pilots.map((run) => run.suiteId));
     for (const run of previous.runs) {
-      if (run.suiteId !== DOLPHIN_FULL_SUITE_ID && !pilotIds.has(run.suiteId) && !currentKeys.has(comboKey(run))) {
+      if (run.suiteId !== DOLPHIN_FULL_SUITE_ID && run.suiteId !== LIVE_PRODUCT_SUITE_ID &&
+          !pilotIds.has(run.suiteId) && !currentKeys.has(comboKey(run))) {
         runs.push(run);
       }
     }
@@ -544,6 +547,7 @@ function main() {
   const payload = {
     builtAt: new Date().toISOString(),
     featuredDolphin,
+    featuredLongMemEval: liveProduct?.suiteId ?? null,
     benchmarks,
     models,
     judges,

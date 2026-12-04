@@ -28,6 +28,10 @@ This is a replay of 15 temporal questions using saved top-eight retrievals. Sol 
 
 See the [per-question verdicts](longmemeval-sol-replay-2026-12-04.json) and [DeepSeek replay and exact-match scores](product-comparison-2026-12-04.md).
 
+### LongMemEval oracle (50)
+
+The live protocol rebuilds a scoped store per question in Lobu, Hindsight, Letta, and Supermemory. Each product ingests the source sessions selected by the oracle dataset and retrieves up to eight results. DeepSeek answers from the retrieved context. Sol grades the same 50 questions for all four products in batches that omit product names. This temporal subset measures retrieval and answering when the input includes the relevant history. It covers 50 of LongMemEval's original 500 questions.
+
 ## Reproduce
 
 Use a Codex CLI that can run `gpt-6.2-sol` from an authenticated ChatGPT session. Set `BENCH_CODEX_BIN` if that CLI is outside your path.
@@ -54,4 +58,12 @@ For LongMemEval, first [reproduce the replay](product-comparison-2026-12-04.md#r
 ```sh
 python3 scripts/regrade-longmemeval-sol.py /path/to/archived-replay-report.json \
   --work-dir /path/to/sol-cache --output /path/to/verdicts.json
+```
+
+For the live protocol, run each self-hosted adapter from the same clean harness revision on `suites/longmemeval-oracle.50.json` with `configs/answerers/deepseek-v4.1-flash.json` as the shared answerer configuration, one trial, and top eight retrieval. Save the four complete reports and grade them together.
+
+```sh
+python3 scripts/regrade-longmemeval-sol.py /path/to/{lobu,hindsight,letta,supermemory}.json \
+  --live-suite suites/longmemeval-oracle.50.json \
+  --work-dir /path/to/sol-cache --output /path/to/longmemeval-sol-live-50.json
 ```

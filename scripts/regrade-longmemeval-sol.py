@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Grade the four-product DeepSeek replay with a blind ChatGPT Sol rubric."""
+"""Grade matched DeepSeek LongMemEval answers with a blind ChatGPT Sol rubric."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -14,6 +15,11 @@ from integrations.opencode_judge import Judge
 
 
 MODEL = "codex/gpt-6.2-sol"
+ANSWERER = "opencode-go/deepseek-v4.1-flash"
+LIVE_DESCRIPTION = "deepseek-v4.1-flash via https://opencode.ai/inference/go/openai/v1"
+LIVE_PRODUCTS = {"hindsight", "letta", "lobu", "supermemory"}
+LIVE_SUITE_SHA256 = "94c64fd2935b7e7c46d5d2a4632ee4d217c10fc1ff6d2dba847e9ceca26dabcf"
+BATCH_SIZE = 15
 RUBRIC = """Grade each LongMemEval item independently. Mark the model answer correct
 if it is semantically equivalent to any gold answer. Require the same facts or
 values. Accept differences in wording, filler, formatting, or numbers written
@@ -40,15 +46,9 @@ def parse_verdicts(text, count):
     return verdicts
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("--manifest", type=Path, default=Path("docs/product-comparison-2026-12-04.json"))
-    parser.add_argument("--work-dir", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    archive = json.loads(args.manifest.read_text())
-    source = args.source.read_bytes()
+def replay_evidence(path, manifest):
+    archive = json.loads(manifest.read_text())
+    source = path.read_bytes()
     digest = hashlib.sha256(source).hexdigest()
     if digest != archive["reportSha256"]:
         raise ValueError("Replay report does not match the published DeepSeek run")
@@ -58,33 +58,102 @@ def main():
     keys = archive["questionKeys"]
     if system_ids != sorted(archive["systems"]) or len(systems) != 4 or len(keys) != 15:
         raise ValueError("Expected all four systems and all 15 replay questions")
-    questions_by_system = []
-    for system in systems:
-        trial, = system["trials"]
-        questions = {f'{q["scenarioId"]}::{q["questionId"]}': q for q in trial["questions"]}
-        if len(trial["questions"]) != len(keys) or set(questions) != set(keys):
-            raise ValueError(f'Incomplete replay for {system["systemId"]}')
-        questions_by_system.append(questions)
+    provenance = {"suite": archive["suite"], "answerer": archive["answerer"], "sourceSha256": digest}
+    return provenance, systems, keys
+
+
+def live_evidence(paths, suite_path):
+    suite_bytes = suite_path.read_bytes()
+    suite_digest = hashlib.sha256(suite_bytes).hexdigest()
+    if suite_digest != LIVE_SUITE_SHA256:
+        raise ValueError("Expected the pinned 50-question LongMemEval oracle suite")
+    suite = json.loads(suite_bytes)
+    specs = {f'{scenario["id"]}::{spec["id"]}': spec for scenario in suite["scenarios"] for spec in scenario["questions"]}
+    systems, sources = {}, {}
+    for path in paths:
+        raw = path.read_bytes()
+        report = json.loads(raw)
+        config, provenance = report["config"], report["provenance"]
+        if (report.get("failures") or report["suiteId"] != suite["id"] or report["suiteVersion"] != suite["version"]
+                or config["answerer"] != LIVE_DESCRIPTION or config["topK"] != 8 or config["trials"] != 1
+                or provenance["suiteSha256"] != suite_digest or provenance["harnessDirty"] is not False
+                or not provenance["harnessRevision"]):
+            raise ValueError(f"Incompatible live report: {path}")
+        for system in report["systems"]:
+            product = system["systemId"]
+            if product not in LIVE_PRODUCTS or product in systems or not system.get("version") or system.get("mode") != "self-hosted":
+                raise ValueError(f"Invalid or duplicate live system: {product}")
+            questions = matched_questions(system, specs)
+            for key, question in questions.items():
+                spec = specs[key]
+                if (question["prompt"] != spec["prompt"] or question["expectedAnswers"] != spec["expectedAnswers"]
+                        or question["expectedSourceStepIds"] != spec["expectedSourceStepIds"]
+                        or not isinstance(question["answer"], str) or not question["answer"].strip()
+                        or question["answererPromptTokens"] <= 0 or question["answererCompletionTokens"] <= 0):
+                    raise ValueError(f"Missing or mismatched DeepSeek answer: {product} / {key}")
+            systems[product] = system
+            sources[product] = {"reportSha256": hashlib.sha256(raw).hexdigest(),
+                                "harnessRevision": provenance["harnessRevision"], "version": system["version"]}
+
+    if set(systems) != LIVE_PRODUCTS or len({source["harnessRevision"] for source in sources.values()}) != 1:
+        raise ValueError("Live grading requires the same harness revision and all four products")
+    provenance = {"suite": suite["id"], "suiteSha256": suite_digest, "answerer": ANSWERER, "sources": sources}
+    return provenance, [systems[product] for product in sorted(systems)], list(specs)
+
+
+def matched_questions(system, keys):
+    trial, = system["trials"]
+    questions = {f'{q["scenarioId"]}::{q["questionId"]}': q for q in trial["questions"]}
+    if len(trial["questions"]) != len(keys) or set(questions) != set(keys):
+        raise ValueError(f'Incomplete answer evidence for {system["systemId"]}')
+    return questions
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, nargs="+")
+    source_options = parser.add_mutually_exclusive_group()
+    source_options.add_argument("--manifest", type=Path)
+    source_options.add_argument("--live-suite", type=Path, help="Validate freshly captured answers against the full oracle suite")
+    parser.add_argument("--work-dir", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.live_suite:
+        provenance, systems, keys = live_evidence(args.source, args.live_suite)
+    else:
+        if len(args.source) != 1:
+            parser.error("Pass exactly one source for a replay")
+        manifest = args.manifest or Path("docs/product-comparison-2026-12-04.json")
+        provenance, systems, keys = replay_evidence(args.source[0], manifest)
+
+    questions_by_system = [matched_questions(system, keys) for system in systems]
 
     judge = Judge(MODEL, args.work_dir)
 
-    def grade_batch(offset):
+    def grade_batch(batch):
+        start, offset = batch
         items = []
-        for index, key in enumerate(keys):
+        for index in range(start, min(start + BATCH_SIZE, len(keys))):
+            key = keys[index]
             question = questions_by_system[(index + offset) % len(systems)][key]
-            items.append({"i": index, "question": question["prompt"],
+            items.append({"i": index - start, "question": question["prompt"],
                           "model_answer": question["answer"], "gold_answers": question["expectedAnswers"]})
-        verdicts, _, _, _ = judge.ask(RUBRIC, json.dumps(items), lambda value: parse_verdicts(value, len(keys)))
-        return verdicts
+        verdicts, _, _, _ = judge.ask(RUBRIC, json.dumps(items), lambda value: parse_verdicts(value, len(items)))
+        return {(start + index, offset): correct for index, correct in verdicts.items()}
 
+    batches = [(start, offset) for start in range(0, len(keys), BATCH_SIZE) for offset in range(len(systems))]
+    verdicts = {}
     with ThreadPoolExecutor(max_workers=2) as pool:
-        batches = list(pool.map(grade_batch, range(len(systems))))
+        for batch in pool.map(grade_batch, batches):
+            verdicts.update(batch)
     graded = {}
-    for system_index, system_id in enumerate(system_ids):
-        verdicts = [batches[(system_index - index) % len(systems)][index] for index in range(len(keys))]
-        graded[system_id] = {"correct": sum(verdicts), "questions": len(keys), "verdicts": verdicts}
-    result = {"created": datetime.now(timezone.utc).isoformat(), "suite": archive["suite"],
-              "answerer": archive["answerer"], "judge": MODEL, "sourceSha256": digest,
+    for system_index, system in enumerate(systems):
+        marks = [verdicts[index, (system_index - index) % len(systems)] for index in range(len(keys))]
+        row = {"correct": sum(marks), "questions": len(keys), "verdicts": marks}
+        if args.live_suite:
+            row["sourceRecall"] = math.fsum(q["score"]["retrievalRecall"] for q in questions_by_system[system_index].values()) / len(keys)
+        graded[system["systemId"]] = row
+    result = {"created": datetime.now(timezone.utc).isoformat(), **provenance, "judge": MODEL,
               "questionKeys": keys, "systems": graded}
     args.output.write_text(json.dumps(result, indent=2) + "\n")
 

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/pilot-2026-12-03.md";
 const REPRODUCE = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/upstream-benchmarks.md#budget-bounded-pilot-run-this-before-any-full-run";
@@ -9,6 +10,7 @@ const EVIDENCE = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/do
 export const FEATURED_SUITE_ID = "dolphinbench-pilot-2026-12-03";
 export const DOLPHIN_FULL_SUITE_ID = "dolphinbench-raw-history-600";
 const PRODUCT_SUITE_ID = "longmemeval-oracle-shared-replay-15";
+export const LIVE_PRODUCT_SUITE_ID = "longmemeval-oracle-live-50";
 const REPLAY_REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/product-comparison-2026-12-04.md";
 const PRODUCTS = { lobu: "Lobu", hindsight: "Hindsight", letta: "Letta", supermemory: "Supermemory" };
 
@@ -88,6 +90,49 @@ export function loadFullDolphinRun() {
     reproduceUrl: SOL_REPORT + "#reproduce",
     verdictsUrl: EVIDENCE + file,
     caseIds,
+    systems,
+  };
+}
+
+export function loadLiveProductRun() {
+  const file = "longmemeval-sol-live-50.json";
+  if (!existsSync(new URL(`../docs/${file}`, import.meta.url))) return null;
+  const result = evidence(file);
+  const suiteBytes = readFileSync(new URL("../suites/longmemeval-oracle.50.json", import.meta.url));
+  const suite = JSON.parse(suiteBytes);
+  const questions = suite.scenarios.flatMap(({ id, questions }) => questions.map(({ id: questionId }) => `${id}::${questionId}`));
+  if (result.suite !== suite.id || result.suiteSha256 !== createHash("sha256").update(suiteBytes).digest("hex") ||
+      result.judge !== SOL || result.answerer !== ANSWERER || questions.length !== 50 ||
+      JSON.stringify(result.questionKeys) !== JSON.stringify(questions) ||
+      Object.keys(result.systems).length !== 4 || Object.keys(result.sources).length !== 4) {
+    throw new Error("Incomplete or mismatched live LongMemEval evidence");
+  }
+  const systems = Object.entries(PRODUCTS).map(([id, label]) => {
+    const row = result.systems[id];
+    const source = result.sources[id];
+    if (row?.questions !== questions.length || !Number.isFinite(row.sourceRecall) || row.sourceRecall < 0 || row.sourceRecall > 1 ||
+        !/^[0-9a-f]{64}$/.test(source?.reportSha256) || !/^[0-9a-f]{40}$/.test(source?.harnessRevision) || !source?.version) {
+      throw new Error(`Incomplete live evidence for ${id}`);
+    }
+    verifyVerdicts(row.verdicts, row.correct, row.questions);
+    return { ...system(id, label, row.correct, row.questions, row.sourceRecall), version: source.version, verdicts: row.verdicts };
+  });
+  return {
+    suiteId: LIVE_PRODUCT_SUITE_ID,
+    suiteLabel: "LongMemEval oracle (50 questions)",
+    answererModel: ANSWERER,
+    judge: SOL,
+    selfJudged: false,
+    questionCount: questions.length,
+    generatedAt: result.created,
+    generatedAtMs: Date.parse(result.created),
+    trials: 1,
+    topK: 8,
+    scope: "Four self-hosted products freshly ingested the oracle histories for the same 50 temporal questions. DeepSeek answered from up to eight retrieved items per question. ChatGPT Sol graded the answers without product names.",
+    reportUrl: SOL_REPORT + "#longmemeval-oracle-50",
+    reproduceUrl: SOL_REPORT + "#reproduce",
+    verdictsUrl: EVIDENCE + file,
+    caseIds: questions.map((key) => key.split("::")[1]),
     systems,
   };
 }
