@@ -55,9 +55,7 @@
     sortKey: "answerAccuracy",
     sortDir: "desc",
   };
-  const FEATURED = {
-    longmemeval: "longmemeval-oracle-shared-replay-15",
-  };
+  const PRODUCT_REPLAY_SUITE_ID = "longmemeval-oracle-shared-replay-15";
 
   // ---- Formatters -------------------------------------------------------
   function pct(v) {
@@ -576,7 +574,10 @@
     }
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("benchmark");
-    const featured = { ...FEATURED, dolphinbench: data.featuredDolphin };
+    const featured = {
+      dolphinbench: data.featuredDolphin,
+      longmemeval: data.featuredLongMemEval ?? PRODUCT_REPLAY_SUITE_ID,
+    };
     const suiteId = Object.hasOwn(featured, requested) ? featured[requested] : requested;
     state.suiteId = data.benchmarks.find(b => b.suiteId === suiteId)?.suiteId ?? data.benchmarks[0].suiteId;
     state.answererModel = params.get("answerer");
@@ -584,7 +585,7 @@
     applySelection();
   }
 
-  fetch("./data.json?v=10")
+  fetch("./data.json?v=11")
     .then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
