@@ -17,9 +17,15 @@ class VisibilityTests(unittest.TestCase):
         def call(tool, args):
             if tool == "save_memory":
                 return {"id": 42}
-            self.assertEqual(tool, "read_knowledge")
+            self.assertIn(tool, {"search_memory", "read_knowledge"})
             self.assertEqual(args["agent_id"], "synthetic-run")
-            return {"content": hits}
+            if tool == "search_memory":
+                self.assertIn("query", args)
+                self.assertNotIn("content_ids", args)
+                return {"content": [{"id": i} for i in range(len(hits))]}
+            self.assertEqual(args["content_ids"], list(range(len(hits))))
+            return {"content": [{"id": i, **h, "metadata": {"agent_id": "synthetic-run", **h.get("metadata", {})}}
+                for i, h in enumerate(hits)]}
         with patch.dict(os.environ, {"LOBU_CHUNK_TURNS": "0"}), \
              patch.object(adapter, "EMBED_WAIT_S", 1), \
              patch.object(adapter.time, "time", side_effect=[0, 0, 2]), \
@@ -43,7 +49,7 @@ class VisibilityTests(unittest.TestCase):
     def test_matching_scope_succeeds(self):
         result, calls = self.ingest([{"metadata": {"benchmark_scenario_id": "synthetic-scenario", "benchmark_run_id": "synthetic-run"}}])
         self.assertEqual(result, {"created": 1})
-        self.assertEqual(calls, 2)
+        self.assertEqual(calls, 3)
 
     def test_empty_ingest_needs_no_visibility_probe(self):
         result, calls = self.ingest([], [])

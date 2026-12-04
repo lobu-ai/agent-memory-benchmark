@@ -190,7 +190,14 @@ export class CommandBenchmarkAdapter implements BenchmarkAdapter {
 
   async ingestScenario(ctx: ScenarioContext): Promise<void> {
     const { questions: _questions, ...scenario } = ctx.scenario;
-    await this.runCommand("ingest", { ...this.sourceContext(ctx), scenario });
+    // Older checked-in V1 suites contain this gold-derived count. Remove it
+    // at the boundary as well as in the converter so old suites remain safe.
+    const steps = scenario.steps.map(step => {
+      if (!step.metadata) return step;
+      const { evidence_turns: _evidence, has_answer: _answer, ...metadata } = step.metadata;
+      return { ...step, metadata };
+    });
+    await this.runCommand("ingest", { ...this.sourceContext(ctx), scenario: { ...scenario, steps } });
   }
 
   private sourceContext(ctx: TrialContext): Record<string, unknown> {

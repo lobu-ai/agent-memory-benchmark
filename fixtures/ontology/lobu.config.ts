@@ -1,4 +1,4 @@
-import { defineConfig, defineEntityType, defineRelationshipType } from "@lobu/cli/config";
+import { connectorFromFile, defineConfig, defineEntityType, defineRelationshipType } from "@lobu/cli/config";
 
 // A synthetic fixture owned by this benchmark, never a production workspace.
 const company = defineEntityType({
@@ -53,4 +53,5 @@ export default defineConfig({
   agents: [],
   entities: [company, invoice, risk],
   relationships: [billedTo, controlledBy, hasRisk],
+  connectors: [connectorFromFile("./connectors/local-sqlite-memory.connector.ts")],
 });

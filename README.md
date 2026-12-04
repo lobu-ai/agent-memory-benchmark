@@ -125,7 +125,7 @@ another terminal, from the repository root:
 
 ```bash
 python3 scripts/ontology-benchmark.py \
-  --base-url http://127.0.0.1:8899 --runtime-ref 24.4.0
+  --base-url http://127.0.0.1:8899 --runtime-ref @lobu/cli@25.0.0
 ```
 
 The runner accepts only HTTP loopback origins, refuses redirects, initializes
@@ -194,3 +194,9 @@ See [METHODOLOGY.md](./METHODOLOGY.md) for the fairness rules and scoring.
 ## License
 
 MIT.
+
+## Additional published benchmarks
+
+See [native DolphinBench and LongMemEval V2 integrations](docs/upstream-benchmarks.md) for supported adapters, pinned upstream contracts, exact run commands, OpenCode/DeepSeek reader support, and remaining limitations. LongMemEval V1 remains supported by the existing harness. New control runs are local diagnostics and are not published rankings.
+
+The [Lobu 25 verification report](docs/lobu-25.0.0-benchmark-verification-2026-12-03.md) records the runtime upgrade, scoped retrieval checks and separate complete-state/prefix comparisons. Both `read_knowledge(query=...)` and `search_memory` support ranked retrieval; query reads return bounded payloads, so the new raw/hybrid paths expand exact IDs before applying an explicit reader representation. The [earlier report](docs/benchmark-verification-2026-12-03.md) retains bounded-read results and the unaffected Dolphin smoke.

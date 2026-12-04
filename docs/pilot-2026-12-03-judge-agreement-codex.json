@@ -1,0 +1,28 @@
+{
+  "primary": "opencode-go/deepseek-v4.1-flash",
+  "prompts": 30,
+  "comparisons": {
+    "codex": {
+      "agree": 29,
+      "disagree": 1,
+      "missing": 0,
+      "unparseable": 0,
+      "agreement": 0.9667
+    },
+    "opencode-go/deepseek-v4-pro": {
+      "agree": 4,
+      "disagree": 0,
+      "missing": 0,
+      "unparseable": 0,
+      "agreement": 1.0
+    }
+  },
+  "disagreements": [
+    {
+      "prompt": "758634af93a45c917740328e06f0a9366ef4649751abf6a5e447acbb3d0a92f4",
+      "check": "*",
+      "opencode-go/deepseek-v4.1-flash": false,
+      "codex": true
+    }
+  ]
+}

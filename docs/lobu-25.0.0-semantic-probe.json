@@ -1,0 +1,25 @@
+{
+  "status": "passed-synthetic-semantic-probe",
+  "runtime_ref": "@lobu/cli@25.0.0",
+  "checked_at_utc": "2026-12-03T01:19:04.651801+00:00",
+  "query": "doctor medicine",
+  "evidence": [
+    {
+      "source": "healthcare",
+      "text": "The physician treated patients at the hospital clinic.",
+      "query_word_overlap": [],
+      "similarity": 0.6241153254577811,
+      "match_score": 0.37446919527466865,
+      "text_sha256": "adc96a1581eba38710ab811876a14f721674ec93913e1ce9f0e564455204e1b5"
+    },
+    {
+      "source": "finance",
+      "text": "Quarterly revenue invoice billing payment financial accounts.",
+      "query_word_overlap": [],
+      "similarity": 0.4441149863244567,
+      "match_score": 0.266468991794674,
+      "text_sha256": "88aafabb69b5951645084a9a99ed6b7c69aa214eeca60bc137c291db208caf4f"
+    }
+  ],
+  "note": "Immediately after saving this query returned no hits. After normal async backfill the nonlexical match ranked first. This is one synthetic capability check, not a benchmark score or proof all corpus vectors are ready."
+}

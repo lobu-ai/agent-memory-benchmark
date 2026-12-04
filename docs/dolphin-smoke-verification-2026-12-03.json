@@ -1,0 +1,100 @@
+{
+  "smoke": {
+    "status": "native-action-smoke-partially-graded",
+    "full_benchmark": false,
+    "score": null,
+    "selection": "first chronological Morgan source; first published test; no gold-based source selection",
+    "upstream_revision": "81cb6f8405b40a9e76089cef650806a80af06ea2",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "runtime": "opencode v2.0.32",
+    "source_interactions": 1,
+    "test_interactions": 1,
+    "memory_checkpoint": {
+      "sha256": "8ebfd106d81fe8547e437bef3f81481e019c523b9023eba57caf4f2a14d3c4e4",
+      "events": 1
+    },
+    "mechanical_checks": {
+      "grader_type": "tool_trace",
+      "passed": true,
+      "score": 1.0,
+      "details": [
+        {
+          "name": "morgan_001_00",
+          "ok": true,
+          "reason": "comparison passed",
+          "assertion": {
+            "type": "field_equals",
+            "tool": "place_order",
+            "path": "result.ok",
+            "value": true,
+            "check_id": "morgan_001_00",
+            "action_id": "morgan_001_place_order"
+          },
+          "observed_values": [
+            {
+              "tool": "place_order",
+              "call_index": 0,
+              "value": true
+            }
+          ],
+          "matched_call_index": 0,
+          "call_evaluations": [
+            {
+              "call_index": 0,
+              "ok": true,
+              "reason": "comparison passed",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "diagnostic": [],
+      "total_checks": 1,
+      "passed_checks": 1
+    },
+    "ungraded_fixed_judge_assertions": [
+      {
+        "type": "field_llm_judge",
+        "path": "result.order.restaurant",
+        "criterion": "The order is from Blue Bottle; Blue Bottle Coffee is an equivalent business name. A generic cafe or another business fails.",
+        "tool": "place_order",
+        "check_id": "morgan_001_01",
+        "action_id": "morgan_001_place_order"
+      }
+    ],
+    "ingestion_cost_usd": 0.0018579,
+    "test_cost_usd": 0.001960326,
+    "limitations": [
+      "Truncated ingestion history; not comparable to full benchmark",
+      "Fixed Azure gpt-5.6-sol medium judge was not called",
+      "Raw SQLite memory control; not a Lobu-memory result"
+    ]
+  },
+  "source_artifact_sha256": "f58a8eafcf6a2702d4a86a518698066e688abca4f6458ddfd1e7ec08ca93ad3b",
+  "current_code_verification": {
+    "current_identity_verified": true,
+    "checkpoint_verified": true,
+    "captures_verified": 2,
+    "nominal_cost_usd": 0.003818226,
+    "identity": {
+      "adapter": "benchmark-raw-fts-v1",
+      "runtime": {
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "opencode": "opencode v2.0.32"
+      },
+      "runtime_executable_sha256": "2477b47fa3ae65b9574eb18a15edb364e96948eaa1875ad3f1c80d780efc9c12",
+      "mode": "fts",
+      "top_k": 8,
+      "adapter_sha256": "cdd69b798374cfff1b9faa6414b43c94c4de8c191b791440ffac7d98f2240a0f",
+      "store_sha256": "e68a12b5158aeb610b91337bb50ae61d39b096d0f16a5065117049d814f52323",
+      "opencode_dependencies_sha256": {
+        "mcp_bridge.py": "63ed12b8b55bb1b97bd22b15a19ee4f7958d84722972063ec85ab7b56f0acebb",
+        "index.ts": "4de36c1a74a629ba660e53dc16c4b8043836f0321ef3427583b8f88b42484407"
+      },
+      "runtime_file_sha256": {
+        "0": "2477b47fa3ae65b9574eb18a15edb364e96948eaa1875ad3f1c80d780efc9c12",
+        "1": "5b604262c786d6ec151292d6a0b7dc1fe2de4774cfe0b3f499453dca7d580f42"
+      }
+    }
+  }
+}

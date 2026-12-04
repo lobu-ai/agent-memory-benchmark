@@ -1,0 +1,130 @@
+{
+  "checked_at_utc": "2026-12-03T00:48:49.311983+00:00",
+  "registry_latest": "25.0.0",
+  "packages": {
+    "@lobu/cli": {
+      "version": "25.0.0",
+      "gitHead": "f369c4f86526913917047abd257238ce38297294",
+      "integrity": "sha512-+wI6YuAYxh5AfD5oP9UO/MfLMm62Nqm5ZMK28q1WWAKe+24bTeyBcS7A3+Z4Tp3wdK/JWzHNIPRZ7nNtHZiQsg==",
+      "source": "https://registry.npmjs.org/@lobu%2fcli/25.0.0"
+    },
+    "@lobu/runtime-server": {
+      "version": "25.0.0",
+      "gitHead": "f369c4f86526913917047abd257238ce38297294",
+      "integrity": "sha512-EVZQSK1ndJo0+gA7LNTHvcAopuNxGzrVL50efJuvUmR8dmbLlGgLvhYb6Qo1saEjtXadJwcfHgh2ZsYHgBxaUg==",
+      "source": "https://registry.npmjs.org/@lobu%2fruntime-server/25.0.0"
+    },
+    "@lobu/runtime-postgres": {
+      "version": "25.0.0",
+      "gitHead": "f369c4f86526913917047abd257238ce38297294",
+      "integrity": "sha512-47oeIFczz9N+5yeZRgzRvv5V6CY7EvwKmRUplIaZ1kXO06lKQURFpMjxJjUL071yX/+xbfoCnq7PHjmXwldlFQ==",
+      "source": "https://registry.npmjs.org/@lobu%2fruntime-postgres/25.0.0"
+    },
+    "@lobu/runtime-embeddings": {
+      "version": "25.0.0",
+      "gitHead": "f369c4f86526913917047abd257238ce38297294",
+      "integrity": "sha512-WNC01me0YKS9AKCBmmmduwvBvJ8vwJsl1PAZnLM6R8EO12EKpRJASUcnXFmCiHMv+uyVKPAdiiecvg9vaq3W8w==",
+      "source": "https://registry.npmjs.org/@lobu%2fruntime-embeddings/25.0.0"
+    }
+  },
+  "fixture_lock_sha256": "cae1091a33f3b0df3d4cf111a812cb786042df262ba42b49d80a3a59623a958c",
+  "conformance": {
+    "runtime_ref": "@lobu/cli@25.0.0",
+    "summary": {
+      "passed": 20,
+      "failed": 0,
+      "blocked": 0,
+      "total": 20,
+      "score": 1.0
+    },
+    "cases": [
+      {
+        "id": "required",
+        "status": "passed"
+      },
+      {
+        "id": "enum",
+        "status": "passed"
+      },
+      {
+        "id": "number",
+        "status": "passed"
+      },
+      {
+        "id": "roundtrip",
+        "status": "passed"
+      },
+      {
+        "id": "identity",
+        "status": "passed"
+      },
+      {
+        "id": "endpoint",
+        "status": "passed"
+      },
+      {
+        "id": "direction",
+        "status": "passed"
+      },
+      {
+        "id": "one-hop",
+        "status": "passed"
+      },
+      {
+        "id": "three-hop",
+        "status": "passed"
+      },
+      {
+        "id": "no-path",
+        "status": "passed"
+      },
+      {
+        "id": "invalid-update",
+        "status": "passed"
+      },
+      {
+        "id": "propagate",
+        "status": "passed"
+      },
+      {
+        "id": "unlink",
+        "status": "passed"
+      },
+      {
+        "id": "automation-schema",
+        "status": "passed"
+      },
+      {
+        "id": "automation-event-schema",
+        "status": "passed"
+      },
+      {
+        "id": "automation-invalid",
+        "status": "passed"
+      },
+      {
+        "id": "automation-event-invalid",
+        "status": "passed"
+      },
+      {
+        "id": "automation-save",
+        "status": "passed"
+      },
+      {
+        "id": "automation-event",
+        "status": "passed"
+      },
+      {
+        "id": "automation-upsert",
+        "status": "passed"
+      }
+    ]
+  },
+  "compatibility_change": "Removed retired execution_config.executor; prompt-only unassigned analysis uses documented external-client execution",
+  "initial_legacy_fixture_result": {
+    "passed": 13,
+    "failed": 1,
+    "blocked": 6,
+    "reason": "Retired execution_config.executor field"
+  }
+}

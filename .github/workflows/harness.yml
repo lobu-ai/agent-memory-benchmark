@@ -7,6 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.0
@@ -14,6 +17,31 @@ jobs:
       - run: bun run typecheck
       - run: bun test
       - run: python3 -m unittest scripts/test_ontology_benchmark.py
+      - run: python3 -m unittest discover -s tests -p test_integrations.py
       - run: bun install --cwd fixtures/ontology --frozen-lockfile
-      - run: bunx tsc --noEmit --skipLibCheck --moduleResolution bundler --module esnext --target es2022 fixtures/ontology/lobu.config.ts
+      - run: >-
+          bunx tsc --noEmit --skipLibCheck --moduleResolution bundler --module esnext --target es2022
+          fixtures/ontology/lobu.config.ts fixtures/ontology/connectors/local-sqlite-memory.connector.ts
       - run: cd fixtures/ontology && node_modules/.bin/lobu validate
+  upstream-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/checkout@v4
+        with:
+          repository: mem0ai/dolphinbench
+          ref: 81cb6f8405b40a9e76089cef650806a80af06ea2
+          path: .bench-upstream/dolphinbench
+      - uses: actions/checkout@v4
+        with:
+          repository: xiaowu0162/LongMemEval-V2
+          ref: 2cc8c540bdb87fe6761629b585e727e1c4704520
+          path: .bench-upstream/longmemeval-v2
+      - run: python -m pip install -r integrations/requirements-contracts.lock.txt
+      - run: python -m unittest discover -s tests -v
+        env:
+          DOLPHINBENCH_ROOT: ${{ github.workspace }}/.bench-upstream/dolphinbench
+          LONGMEMEVAL_V2_ROOT: ${{ github.workspace }}/.bench-upstream/longmemeval-v2

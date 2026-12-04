@@ -1,0 +1,22 @@
+{
+  "release": "../../../dolphinbench",
+  "output": "../../../results/dolphin-pilot2-remote-tools",
+  "adapter": "integrations.dolphin_tools:RemoteSQLToolsHarness",
+  "options": {
+    "runtime_argv": [
+      "./.venv/bin/python",
+      "./integrations/opencode_dolphin_tools_runtime.py"
+    ],
+    "runtime_identity": {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "opencode": "opencode v2.0.32"
+    },
+    "mode": "fts",
+    "top_k": 8,
+    "timeout_seconds": 480,
+    "max_attempts": 3,
+    "base_url": "http://localhost:8917",
+    "connection": "benchmark-external-memory",
+    "runtime_ref": "@lobu/cli@25.0.0"
+  }
+}

@@ -15,3 +15,11 @@ datasets/cache/
 .bin/
 .pi/
 .stale-archive/
+
+# Local integration evidence is not a published benchmark result.
+results/custom-opencode-*/
+results/upstream-contract-*/
+results/dolphin-full/
+configs/runs/*.mini.json
+# Published local runtime may create a literal ~/ embedding-cache directory.
+fixtures/ontology/~/

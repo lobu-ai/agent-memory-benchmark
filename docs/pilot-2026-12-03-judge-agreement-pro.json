@@ -1,0 +1,14 @@
+{
+  "primary": "opencode-go/deepseek-v4.1-flash",
+  "prompts": 32,
+  "comparisons": {
+    "opencode-go/deepseek-v4-pro": {
+      "agree": 13,
+      "disagree": 0,
+      "missing": 0,
+      "unparseable": 0,
+      "agreement": 1.0
+    }
+  },
+  "disagreements": []
+}

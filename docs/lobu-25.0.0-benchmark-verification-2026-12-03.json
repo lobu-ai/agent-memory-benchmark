@@ -1,0 +1,186 @@
+{
+  "status": "verified-bounded-diagnostics-not-warmed-semantic-benchmarks",
+  "checked_at_utc": "2026-12-03T01:29:59.661232+00:00",
+  "runtime_ref": "@lobu/cli@25.0.0",
+  "canonical_reader": false,
+  "semantic_index_completion_certified": false,
+  "question_ids": [
+    "00aa905a",
+    "05cce9b3",
+    "06a5a25f",
+    "06e965cf",
+    "0738c1ac"
+  ],
+  "full_shared_small_haystack": {
+    "trajectories": 100,
+    "states": 1737
+  },
+  "tests": {
+    "python_integration_contracts_passed": 16,
+    "python_ontology_helpers_passed": 4,
+    "bun_passed": 11,
+    "typescript_typecheck": "passed",
+    "native_platform_conformance": "20/20"
+  },
+  "empty_context_control_variability": {
+    "same_five_initial_http_message_arrays": true,
+    "runs": {
+      "custom-opencode-v25-matched/none": 1,
+      "custom-opencode-v25-matched/lobu": 2,
+      "custom-opencode-v25-source-heads/none": 0
+    },
+    "meaning": "Scores are correct answers out of five; the raw complete-state arm received zero memory after native budget rejection."
+  },
+  "runs": {
+    "complete_states": {
+      "verification_file": "lobu-25.0.0-complete-states-verification-2026-12-03.json",
+      "verification_sha256": "94e6ed7447c2ad87778989759362a2107c8f159bdb323397fd2a6b7e5d51abdb",
+      "source_head_chars": 0,
+      "arms": {
+        "none": {
+          "correct": 1,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.003958349999999999,
+          "mean_retrieval_seconds": 8.683186024427414e-06,
+          "reader_sessions": 5,
+          "model_requests": 5,
+          "zero_memory_questions": [
+            "00aa905a",
+            "05cce9b3",
+            "06a5a25f",
+            "06e965cf",
+            "0738c1ac"
+          ],
+          "source_inventory_entries_verified": 0
+        },
+        "fts": {
+          "correct": 2,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.0113655,
+          "mean_retrieval_seconds": 0.015508917020633816,
+          "reader_sessions": 5,
+          "model_requests": 5,
+          "zero_memory_questions": [],
+          "source_inventory_entries_verified": 40
+        },
+        "lobu": {
+          "correct": 2,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.00439755,
+          "mean_retrieval_seconds": 0.7765213082544505,
+          "reader_sessions": 5,
+          "model_requests": 5,
+          "zero_memory_questions": [
+            "00aa905a",
+            "05cce9b3",
+            "06a5a25f",
+            "06e965cf",
+            "0738c1ac"
+          ],
+          "source_inventory_entries_verified": 40
+        },
+        "ontology": {
+          "correct": 1,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.0112701,
+          "mean_retrieval_seconds": 18.068035958427934,
+          "reader_sessions": 5,
+          "model_requests": 5,
+          "zero_memory_questions": [],
+          "source_inventory_entries_verified": 40
+        },
+        "hybrid": {
+          "correct": 2,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.00737085,
+          "mean_retrieval_seconds": 23.721434416715056,
+          "reader_sessions": 5,
+          "model_requests": 5,
+          "zero_memory_questions": [
+            "06a5a25f",
+            "06e965cf"
+          ],
+          "source_inventory_entries_verified": 40
+        }
+      },
+      "reader_nominal_cost_usd": 0.03836235
+    },
+    "source_heads": {
+      "verification_file": "lobu-25.0.0-source-heads-verification-2026-12-03.json",
+      "verification_sha256": "8b779e9f4e41ce73ea8ce58a89a52594233c19f887fc19b8d16c829f0cc16a83",
+      "source_head_chars": 8000,
+      "arms": {
+        "none": {
+          "correct": 0,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.006837749999999999,
+          "mean_retrieval_seconds": 7.658032700419426e-06,
+          "reader_sessions": 5,
+          "model_requests": 5,
+          "zero_memory_questions": [
+            "00aa905a",
+            "05cce9b3",
+            "06a5a25f",
+            "06e965cf",
+            "0738c1ac"
+          ],
+          "source_inventory_entries_verified": 0
+        },
+        "fts": {
+          "correct": 2,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.01877205,
+          "mean_retrieval_seconds": 0.014200100023299456,
+          "reader_sessions": 5,
+          "model_requests": 5,
+          "zero_memory_questions": [],
+          "source_inventory_entries_verified": 40
+        },
+        "lobu": {
+          "correct": 2,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.01958976,
+          "mean_retrieval_seconds": 0.7696421247441322,
+          "reader_sessions": 5,
+          "model_requests": 6,
+          "zero_memory_questions": [],
+          "source_inventory_entries_verified": 40
+        },
+        "ontology": {
+          "correct": 1,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.012137153999999999,
+          "mean_retrieval_seconds": 28.409352616546677,
+          "reader_sessions": 5,
+          "model_requests": 5,
+          "zero_memory_questions": [],
+          "source_inventory_entries_verified": 40
+        },
+        "hybrid": {
+          "correct": 1,
+          "questions": 5,
+          "reader_nominal_cost_usd": 0.013704599999999999,
+          "mean_retrieval_seconds": 33.65819330830127,
+          "reader_sessions": 5,
+          "model_requests": 5,
+          "zero_memory_questions": [],
+          "source_inventory_entries_verified": 40
+        }
+      },
+      "reader_nominal_cost_usd": 0.071041314
+    }
+  },
+  "shutdown": {
+    "gateway_8918": "closed",
+    "worker_proxy_8138": "closed"
+  },
+  "limitations": [
+    "Five questions, one trial per representation, custom text-only reader",
+    "No full-corpus semantic indexing certification; async local backfill remained active",
+    "No relevance labels used; source fidelity is not retrieval recall",
+    "Typed workflow records and lexical SQL, without LLM domain extraction or graph traversal at retrieval",
+    "Reader accounting excludes infrastructure, embedding work and earlier development attempts",
+    "Historical runs lack per-arm pre-execution code snapshots; final implementation hashes are recorded separately",
+    "Full V2 and Lobu-backed Dolphin with fixed judge remain unrun"
+  ]
+}

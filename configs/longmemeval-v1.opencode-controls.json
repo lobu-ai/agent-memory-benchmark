@@ -1,0 +1,12 @@
+{
+  "suitePath": "suites/longmemeval-oracle.10.json",
+  "outputDir": "results/custom-opencode-v1",
+  "trials": 1,
+  "topK": 8,
+  "parallelSystems": false,
+  "answerer": {"type": "opencode-cli", "model": "opencode-go/deepseek-v4.1-flash"},
+  "systems": [
+    {"id":"raw-fts","label":"SQLite FTS raw-event control","type":"command","argv":["python3","adapters/sqlite_fts_adapter.py"],"env":{"REFERENCE_MODE":"fts"}},
+    {"id":"no-memory","label":"No-memory control","type":"command","argv":["python3","adapters/sqlite_fts_adapter.py"],"env":{"REFERENCE_MODE":"empty"}}
+  ]
+}

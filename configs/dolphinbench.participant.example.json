@@ -1,0 +1,12 @@
+{
+  "release": "/absolute/path/to/dolphinbench",
+  "output": "/absolute/path/to/disposable-run",
+  "adapter": "integrations.dolphinbench:BenchmarkHarness",
+  "options": {
+    "runtime_argv": ["/absolute/path/to/.venv/bin/python", "/absolute/path/to/agent-memory-benchmark/integrations/opencode_dolphin_runtime.py"],
+    "runtime_identity": {"model": "opencode-go/deepseek-v4.1-flash", "opencode": "opencode v2.0.32"},
+    "mode": "fts",
+    "top_k": 8,
+    "timeout_seconds": 360
+  }
+}
