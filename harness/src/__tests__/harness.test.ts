@@ -1,8 +1,9 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { createAnswerer } from '../answerer';
 import { runBenchmark } from '../runner';
 import { scoreQuestion } from '../scoring';
 import type { BenchmarkRunConfig } from '../types';
@@ -74,6 +75,42 @@ test('the shared DeepSeek answerer handles every system in a comparison', async 
   } finally {
     delete process.env.BENCH_TEST_ANSWERER_KEY;
     server.stop(true);
+  }
+});
+
+test('OpenCode Go assigns a session per answer and keeps it when retrying', async () => {
+  const sessions: (string | null)[] = [];
+  const fakeFetch = async (...[url, options]: Parameters<typeof fetch>) => {
+    expect(url).toBe('https://opencode.ai/inference/go/openai/v1/chat/completions');
+    const headers = new Headers(options?.headers);
+    expect(headers.get('user-agent')).toBe('agent-memory-benchmark/0.1');
+    sessions.push(headers.get('x-opencode-session'));
+    return Response.json({
+      choices: [{ message: {
+        content: sessions.length === 1 ? '' : JSON.stringify({ answer: 'blue' }),
+      } }],
+    });
+  };
+  const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(
+    Object.assign(fakeFetch, { preconnect: fetch.preconnect }),
+  );
+  const envName = 'BENCH_TEST_OPENCODE_KEY';
+  process.env[envName] = 'mock-only';
+  try {
+    const answerer = createAnswerer({
+      ...JSON.parse(readFileSync('configs/answerers/deepseek-v4.1-flash.json', 'utf8')),
+      apiKeyEnv: envName,
+    })!;
+    const items = [{ id: 'fact', text: 'The answer is blue.' }];
+    expect((await answerer.answer('What color?', items)).answer).toBe('blue');
+    expect((await answerer.answer('What color?', items)).answer).toBe('blue');
+    expect(sessions[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(sessions[1]).toBe(sessions[0]);
+    expect(sessions[2]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(sessions[2]).not.toBe(sessions[0]);
+  } finally {
+    delete process.env[envName];
+    fetchSpy.mockRestore();
   }
 });
 

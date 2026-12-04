@@ -1,6 +1,10 @@
 {
-  "builtAt": "2026-12-04T15:24:02.556Z",
+  "builtAt": "2026-12-04T16:05:48.577Z",
   "benchmarks": [
+    {
+      "suiteId": "longmemeval-oracle-shared-replay-15",
+      "suiteLabel": "LongMemEval comparison"
+    },
     {
       "suiteId": "dolphinbench-pilot-2026-12-03",
       "suiteLabel": "DolphinBench pilot"
@@ -14,16 +18,16 @@
       "suiteLabel": "LongMemEval (all 6 categories, 60)"
     },
     {
-      "suiteId": "longmemeval-v2-web-pilot-2026-12-03",
-      "suiteLabel": "LongMemEval V2 web pilot"
-    },
-    {
       "suiteId": "longmemeval-oracle-50",
       "suiteLabel": "Longmemeval Oracle 50"
     },
     {
       "suiteId": "longmemeval-v2",
       "suiteLabel": "Longmemeval V2"
+    },
+    {
+      "suiteId": "longmemeval-v2-web-pilot-2026-12-03",
+      "suiteLabel": "LongMemEval V2 web pilot"
     }
   ],
   "models": [
@@ -42,6 +46,11 @@
     {
       "judgeId": "deterministic",
       "judgeLabel": "Deterministic graders",
+      "note": null
+    },
+    {
+      "judgeId": "normalized-exact",
+      "judgeLabel": "Normalized exact match",
       "note": null
     },
     {
@@ -77,53 +86,58 @@
       "systems": [
         {
           "systemId": "fts",
-          "systemLabel": "SQLite FTS5 · one-shot",
+          "systemLabel": "SQLite FTS5",
           "summary": {
             "passedCount": 26,
             "questionCount": 40,
             "answerAccuracy": 0.65,
             "retrievalRecall": 0.5375
-          }
+          },
+          "method": "One-shot retrieval"
         },
         {
           "systemId": "lobu",
-          "systemLabel": "Lobu · one-shot",
+          "systemLabel": "Lobu",
           "summary": {
             "passedCount": 23,
             "questionCount": 40,
             "answerAccuracy": 0.575,
             "retrievalRecall": 0.4208
-          }
+          },
+          "method": "One-shot retrieval"
         },
         {
           "systemId": "fts-tools",
-          "systemLabel": "SQLite FTS5 · tools",
+          "systemLabel": "SQLite FTS5",
           "summary": {
             "passedCount": 35,
             "questionCount": 40,
             "answerAccuracy": 0.875,
             "retrievalRecall": 0.9333
-          }
+          },
+          "method": "Local search tools"
         },
         {
           "systemId": "lobu-tools",
-          "systemLabel": "Lobu · tools",
+          "systemLabel": "Lobu",
           "summary": {
             "passedCount": 35,
             "questionCount": 40,
             "answerAccuracy": 0.875,
             "retrievalRecall": 0.8042
-          }
+          },
+          "method": "Memory tools"
         },
         {
           "systemId": "device-sqlite",
-          "systemLabel": "Paired Mac mini SQLite FTS5 · tools",
+          "systemLabel": "SQLite FTS5",
           "summary": {
             "passedCount": 35,
             "questionCount": 40,
             "answerAccuracy": 0.875,
             "retrievalRecall": 0.9708
-          }
+          },
+          "method": "Search tools on paired Mac mini"
         }
       ]
     },
@@ -2004,6 +2018,63 @@
             "max": 0.02,
             "stdev": 0,
             "n": 1
+          }
+        }
+      ]
+    },
+    {
+      "suiteId": "longmemeval-oracle-shared-replay-15",
+      "suiteLabel": "LongMemEval comparison",
+      "generatedAt": "2026-12-04T16:04:51.855Z",
+      "generatedAtMs": 1796400291855,
+      "answererModel": "opencode-go/deepseek-v4.1-flash",
+      "judge": "normalized-exact",
+      "selfJudged": false,
+      "questionCount": 15,
+      "trials": 1,
+      "topK": 8,
+      "scope": "DeepSeek answered the same 15 questions about dates and time using saved retrievals from each product. Scores use exact match after text normalization.",
+      "reportUrl": "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/product-comparison-2026-12-04.md",
+      "reproduceUrl": "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/product-comparison-2026-12-04.md#replay",
+      "systems": [
+        {
+          "systemId": "lobu",
+          "systemLabel": "Lobu",
+          "summary": {
+            "passedCount": 11,
+            "questionCount": 15,
+            "answerAccuracy": 0.7333333333333333,
+            "retrievalRecall": 1
+          }
+        },
+        {
+          "systemId": "hindsight",
+          "systemLabel": "Hindsight",
+          "summary": {
+            "passedCount": 9,
+            "questionCount": 15,
+            "answerAccuracy": 0.6,
+            "retrievalRecall": 0.9866666666666667
+          }
+        },
+        {
+          "systemId": "letta",
+          "systemLabel": "Letta",
+          "summary": {
+            "passedCount": 11,
+            "questionCount": 15,
+            "answerAccuracy": 0.7333333333333333,
+            "retrievalRecall": 1
+          }
+        },
+        {
+          "systemId": "supermemory",
+          "systemLabel": "Supermemory",
+          "summary": {
+            "passedCount": 11,
+            "questionCount": 15,
+            "answerAccuracy": 0.7333333333333333,
+            "retrievalRecall": 1
           }
         }
       ]

@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import type {
   AnswererConfig,
@@ -604,6 +605,7 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
   private readonly temperature: number;
   private readonly maxTokens: number;
   private readonly description: string;
+  private readonly usesOpenCodeGo: boolean;
   // Both the env var name and value are read through closures so they
   // never appear as class fields, which CodeQL otherwise flags as
   // sensitive even when only the name (not the value) is stored.
@@ -619,6 +621,7 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
     this.temperature = config.temperature ?? 0;
     this.maxTokens = config.maxTokens ?? 300;
     this.description = `${this.model} via ${this.baseUrl}`;
+    this.usesOpenCodeGo = this.baseUrl.startsWith("https://opencode.ai/inference/go/");
     const envVar = config.apiKeyEnv;
     this.readApiKey = () => process.env[envVar];
     this.missingKeyError = () =>
@@ -643,6 +646,7 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
     items: RetrievedMemory[];
     contextPrefix?: string;
     maxTokens: number;
+    sessionId?: string;
   }): Promise<{
     choices?: Array<{
       finish_reason?: string;
@@ -666,6 +670,10 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${args.apiKey}`,
+              ...(args.sessionId ? {
+                "User-Agent": "agent-memory-benchmark/0.1",
+                "x-opencode-session": args.sessionId,
+              } : {}),
             },
             body: JSON.stringify({
               model: this.model,
@@ -751,12 +759,14 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
     }
 
     const initialMaxTokens = this.maxTokens;
+    const sessionId = this.usesOpenCodeGo ? randomUUID() : undefined;
     let json = await this.requestCompletion({
       apiKey,
       question,
       items,
       contextPrefix,
       maxTokens: initialMaxTokens,
+      sessionId,
     });
 
     let content = json.choices?.[0]?.message?.content?.trim();
@@ -767,6 +777,7 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
         items,
         contextPrefix,
         maxTokens: Math.max(initialMaxTokens, 800),
+        sessionId,
       });
       content = json.choices?.[0]?.message?.content?.trim();
     }
