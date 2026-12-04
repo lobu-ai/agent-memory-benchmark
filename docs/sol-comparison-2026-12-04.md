@@ -47,6 +47,8 @@ python3 scripts/summarize-dolphin-sol.py --case-count 40 \
   --output /path/to/verdicts.json
 ```
 
+For the full comparison, export with `--case-count 600` and the full arm paths. The site builder loads `docs/dolphinbench-sol-full.json` only when the artifact contains 600 matched grades per arm and all three history checkpoints.
+
 For LongMemEval, first [reproduce the replay](product-comparison-2026-12-04.md#replay). The grading script binds verdicts to the exact archived DeepSeek report. A new independent replay requires a manifest generated from that replay.
 
 ```sh

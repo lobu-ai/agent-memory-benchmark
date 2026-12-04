@@ -248,6 +248,7 @@ def grade_existing(runner_module, args, upstream, load_json, save):
             save(path, identity)
         install_dolphin(runner_module, args.judge_model, grade_root / 'substitute-judge')
         while True:
+            answer_finished = not args.answer_exit_file or args.answer_exit_file.exists()
             ready = []
             completed = 0
             for key in jobs:
@@ -264,7 +265,7 @@ def grade_existing(runner_module, args, upstream, load_json, save):
                 print(json.dumps({'graded': completed, 'of': len(jobs)}), flush=True)
             if completed == len(jobs):
                 return 0
-            if not args.answer_exit_file or args.answer_exit_file.exists():
+            if answer_finished:
                 print(json.dumps({'graded': completed, 'of': len(jobs), 'status': 'incomplete'}), flush=True)
                 return 1
             time.sleep(15)
