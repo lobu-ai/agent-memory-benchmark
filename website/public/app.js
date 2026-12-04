@@ -272,6 +272,16 @@
       `<strong>${escapeHtml(run.suiteLabel)}</strong> · ` +
       parts.map(escapeHtml).join(" · ");
     board.appendChild(caption);
+    if (run.scope) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = run.scope + " ";
+      const report = document.createElement("a");
+      report.href = run.reportUrl;
+      report.textContent = "Pilot report and evidence";
+      note.appendChild(report);
+      board.appendChild(note);
+    }
 
     // Same-family (self-grading) warning: the judge is the same model family as
     // the answerer, so these scores may be lenient. Cross-family judges are the
@@ -302,12 +312,15 @@
 
     // Sort.
     systems = sortSystems(systems);
+    const columns = run.scope
+      ? COLUMNS.filter((col) => systems.some((system) => system.summary[col.key] != null))
+      : COLUMNS;
 
     // Precompute heatmap fns over the visible set.
     const heatFns = {};
-    for (const col of COLUMNS) heatFns[col.key] = columnHeat(systems, col);
+    for (const col of columns) heatFns[col.key] = columnHeat(systems, col);
     const relFns = {};
-    for (const col of COLUMNS)
+    for (const col of columns)
       if (col.rel) relFns[col.key] = relMultiplier(systems, col.key);
 
     // Build table.
@@ -320,8 +333,11 @@
     const thead = document.createElement("thead");
     const hrow = document.createElement("tr");
     hrow.appendChild(headCell("System", "system", "col-system"));
-    for (const col of COLUMNS) {
-      hrow.appendChild(headCell(col.label, col.key, "num"));
+    for (const col of columns) {
+      const label = run.suiteId.startsWith("dolphinbench")
+        ? ({ answerAccuracy: "Tests passed", retrievalRecall: "Mean source recall" }[col.key] ?? col.label)
+        : col.label;
+      hrow.appendChild(headCell(label, col.key, "num"));
     }
     thead.appendChild(hrow);
     table.appendChild(thead);
@@ -348,7 +364,7 @@
       }
       tr.appendChild(nameTd);
 
-      for (const col of COLUMNS) {
+      for (const col of columns) {
         const td = document.createElement("td");
         td.className = "heat";
         const v = s.summary[col.key];
@@ -357,7 +373,10 @@
           td.classList.add("na");
           td.textContent = "—";
         } else {
-          td.textContent = disp;
+          const count = col.key === "answerAccuracy" && s.summary.passedCount != null
+            ? `${s.summary.passedCount}/${s.summary.questionCount} · `
+            : "";
+          td.textContent = count + disp;
           // ClickBench-style relative multiplier vs the best in the column
           // (1.00× = fastest/cheapest), shown under the absolute value.
           if (col.rel && relFns[col.key]) {
@@ -459,6 +478,14 @@
   function renderReproduce() {
     const el = document.getElementById("reproduce-cmd");
     if (!el) return;
+    const run = findRun(state.suiteId, state.answererModel, state.judge);
+    if (run?.reproduceUrl) {
+      const link = document.createElement("a");
+      link.href = run.reproduceUrl;
+      link.textContent = "Reproduce the DeepSeek pilot";
+      el.replaceChildren(link);
+      return;
+    }
     const suite = state.suiteId || "longmemeval-oracle-10";
     el.textContent = `bun run scripts/run.ts --config configs/${suite}.all.json`;
   }
@@ -508,7 +535,7 @@
     render();
   }
 
-  fetch("./data.json")
+  fetch("./data.json?v=6")
     .then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();

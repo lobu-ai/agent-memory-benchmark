@@ -41,6 +41,42 @@ test('gold labels never cross the real subprocess boundary', async () => {
   expect(report.systems[0]?.summary.retrievalRecall).toBe(1);
 });
 
+test('the shared DeepSeek answerer handles every system in a comparison', async () => {
+  const config = fixture();
+  config.systems.push({ ...config.systems[0]!, id: 'second', label: 'Second' });
+  const answerer = JSON.parse(readFileSync('configs/answerers/deepseek-v4.1-flash.json', 'utf8'));
+  const requests: { model: string; path: string }[] = [];
+  const server = Bun.serve({
+    hostname: '127.0.0.1', port: 0,
+    async fetch(request) {
+      const body = await request.json() as { model: string };
+      requests.push({ model: body.model, path: new URL(request.url).pathname });
+      return Response.json({
+        choices: [{ finish_reason: 'stop', message: {
+          content: JSON.stringify({ answer: 'blue', cited_ids: ['fact'] }),
+        } }],
+      });
+    },
+  });
+  try {
+    config.answerMatch = 'normalized-exact';
+    config.answerer = {
+      ...answerer,
+      baseUrl: server.url.href,
+      apiKeyEnv: 'BENCH_TEST_ANSWERER_KEY',
+    };
+    process.env.BENCH_TEST_ANSWERER_KEY = 'mock-only';
+    const report = await runBenchmark(config);
+    expect(report.systems.map(system => system.summary.answerAccuracy)).toEqual([1, 1]);
+    expect(requests).toEqual(Array(2).fill({
+      model: 'deepseek-v4.1-flash', path: '/chat/completions',
+    }));
+  } finally {
+    delete process.env.BENCH_TEST_ANSWERER_KEY;
+    server.stop(true);
+  }
+});
+
 test('suite provenance hashes the input snapshot rather than a file modified during execution', async () => {
   const config = fixture();
   const hash = createHash('sha256').update(readFileSync(config.suitePath)).digest('hex');
