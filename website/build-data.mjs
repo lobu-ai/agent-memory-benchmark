@@ -38,6 +38,9 @@ const OUT_FILE = join(OUT_DIR, "data.json");
 
 // Judge metadata, in display order.
 const JUDGE_META = {
+  "codex/gpt-6.2-sol": {
+    label: "ChatGPT GPT-6.2 Sol",
+  },
   "opencode-go/deepseek-v4.1-flash": {
     label: "DeepSeek V4.1 Flash (substitute)",
   },

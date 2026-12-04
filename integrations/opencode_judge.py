@@ -1,4 +1,4 @@
-"""Declared substitute LLM judge, run through OpenCode with tools denied.
+"""Declared substitute LLM judge, run through OpenCode or ChatGPT via Codex.
 
 The canonical judges (Azure gpt-5.6-sol for DolphinBench, gpt-5.2 for
 LongMemEval-V2) were not available. Grades from this module are labeled with
@@ -15,15 +15,22 @@ import threading
 import time
 
 from integrations.opencode_reader import run_reader
+from integrations.codex_judge import REASONING_EFFORT, run_codex_judge
 
 _LOCK = threading.Lock()
-SUBSTITUTE_NOTE = 'noncanonical substitute judge via OpenCode; not an official grade'
+SUBSTITUTE_NOTE = 'noncanonical substitute judge; not an official grade'
 
 
 class Judge:
     def __init__(self, model: str, output: Path, timeout: float = 300, attempts: int = 3):
         self.model, self.output, self.timeout, self.attempts = model, Path(output), timeout, attempts
         self.ledger = self.output / 'judge-calls.jsonl'
+        self.transport = 'ChatGPT via Codex' if model.startswith('codex/') else 'OpenCode'
+
+    def settings(self):
+        if self.transport == 'ChatGPT via Codex':
+            return {'model': self.model, 'reasoning_effort': REASONING_EFFORT}
+        return {'model': self.model, 'temperature': 0}
 
     def _cached(self, fingerprint):
         if not self.ledger.exists():
@@ -51,7 +58,10 @@ class Judge:
             row = {'promptSha256': fingerprint, 'model': self.model, 'attempt': attempt, 'capture': str(capture),
                    'system': system_prompt, 'user': user_prompt}  # kept for judge-agreement calibration
             try:
-                result = run_reader(prompt, self.model, self.timeout, artifact_dir=capture)
+                if self.transport == 'ChatGPT via Codex':
+                    result = run_codex_judge(prompt, self.model.removeprefix('codex/'), self.timeout, artifact_dir=capture)
+                else:
+                    result = run_reader(prompt, self.model, self.timeout, artifact_dir=capture)
                 row.update(text=result['text'], usage=result['usage'], costUsd=result['costUsd'],
                            durationMs=(time.monotonic() - started) * 1000)
                 parsed = parse(result['text'])
@@ -74,8 +84,9 @@ def install_dolphin(runner_module, model: str, output: Path):
     judge = Judge(model, output)
     # Only fields the upstream settings schema allows; the substitution itself is
     # declared in substitute-judge.json next to the judge ledger.
-    settings = {'model': model, 'temperature': 0}
-    declaration = {'model': model, 'replaces': 'Azure gpt-5.6-sol, medium reasoning', 'transport': 'OpenCode', 'note': SUBSTITUTE_NOTE}
+    settings = judge.settings()
+    declaration = {**settings, 'replaces': 'Azure gpt-5.6-sol, medium reasoning',
+                   'transport': judge.transport, 'note': SUBSTITUTE_NOTE}
 
     def call_judge(system_prompt, user_prompt, config, timeout=None):
         if config.get('backend') not in (None, 'azure'):
@@ -100,7 +111,8 @@ def install_v2(metrics_module, model: str, output: Path):
     judge = Judge(model, output)
     judge.output.mkdir(parents=True, exist_ok=True)
     (judge.output / 'substitute-judge.json').write_text(json.dumps(
-        {'model': model, 'replaces': 'gpt-5.2, medium reasoning (upstream default)', 'note': SUBSTITUTE_NOTE}, indent=2) + '\n')
+        {**judge.settings(), 'replaces': 'gpt-5.2, medium reasoning (upstream default)',
+         'transport': judge.transport, 'note': SUBSTITUTE_NOTE}, indent=2) + '\n')
 
     def call_chat_completion(*, client, model: str, messages, **_ignored):
         if client is not _SUBSTITUTE_CLIENT or model != judge.model:

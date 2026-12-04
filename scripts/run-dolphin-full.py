@@ -8,7 +8,7 @@ them side by side changes wall-clock time only. Tests are independent (fresh
 app state, read-only frozen memory) and may run concurrently.
 
 --judge-model replaces the fixed Azure gpt-5.6-sol judge with a declared,
-noncanonical OpenCode judge. Such grades are never a valid submission.
+noncanonical OpenCode or ChatGPT judge. Such grades are never a valid submission.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +17,7 @@ from pathlib import Path
 import subprocess
 import sys
 import threading
+import time
 import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,20 +30,33 @@ def main():
     parser.add_argument('--upstream', type=Path, required=True)
     parser.add_argument('--config', type=Path, required=True)
     parser.add_argument('--confirm-paid-calls', action='store_true')
-    parser.add_argument('--judge-model', help='Noncanonical substitute judge model run through OpenCode')
+    parser.add_argument('--judge-model', help='Substitute OpenCode model or codex/gpt-6.2-sol through ChatGPT')
+    parser.add_argument('--answers-only', action='store_true',
+        help='Evaluate and save agent interactions without grading. Resume evaluate to grade the saved interactions.')
+    parser.add_argument('--grade-existing', type=Path,
+        help='Grade saved interactions into this directory, leaving the answer run and older grades intact')
+    parser.add_argument('--answer-exit-file', type=Path,
+        help='Follow an active answer run until this completion file appears')
     parser.add_argument('--test-workers', type=int, default=3)
     parser.add_argument('--pilot-personas', nargs='+', choices=['morgan', 'alex', 'riley'],
         help='Pilot only: restrict the run to these personas')
     parser.add_argument('--pilot-tests', type=int, help='Pilot only: seeded random sample of N eligible tests per persona')
     parser.add_argument('--pilot-seed', type=int, default=0)
     parser.add_argument('--raw-history', action='store_true',
-        help='Pilot only (deviates from the DolphinBench protocol): ingest writes each dated history message '
-             'verbatim to memory without agent processing. Isolates raw-event retrieval; $0 ingestion.')
+        help='Ingest every selected dated history message verbatim without agent processing. '
+             'Measures raw-event retrieval outside the upstream submission protocol.')
     parser.add_argument('--pilot-prefix', type=int,
         help='Pilot only (never a submission): ingest the first N history messages per persona and run only '
              'tests whose load-bearing facts are established entirely within them. Labels select tests; '
              'they never reach the agent.')
     args = parser.parse_args()
+    if args.answers_only and args.stage != 'evaluate':
+        parser.error('--answers-only requires the evaluate stage')
+    if args.grade_existing and (args.stage != 'evaluate' or not args.judge_model
+                                or not args.confirm_paid_calls or args.answers_only):
+        parser.error('--grade-existing requires evaluate, --judge-model and --confirm-paid-calls')
+    if args.answer_exit_file and not args.grade_existing:
+        parser.error('--answer-exit-file requires --grade-existing')
     upstream = args.upstream.resolve()
     revision = subprocess.check_output(['git', '-C', str(upstream), 'rev-parse', 'HEAD'], text=True).strip()
     dirty = subprocess.check_output(['git', '-C', str(upstream), 'status', '--porcelain', '--untracked-files=no'], text=True).strip()
@@ -82,12 +96,12 @@ def main():
         def test_job(persona, spec):
             evidence = self._execute('tests', persona, spec)
             grade_path = self._path('grades', persona, str(spec['id']).zfill(3))
-            if not grade_path.exists():
+            if not args.answers_only and not grade_path.exists():
                 save(grade_path, self._grade(spec, align_app_calls(evidence)))
             with lock:
                 done[0] += 1
                 if done[0] % 25 == 0 or done[0] == len(specs):
-                    print(json.dumps({'tested': done[0], 'of': len(specs)}), flush=True)
+                    print(json.dumps({'answered' if args.answers_only else 'graded': done[0], 'of': len(specs)}), flush=True)
         run_parallel([(test_job, persona, spec) for persona, spec in specs], workers=args.test_workers)
         self._collect_cost('tests')
 
@@ -128,6 +142,13 @@ def main():
                 self.adapter.verify_checkpoint(persona, load_json(checkpoint.read_bytes()))
                 return
             marker = self.directory / 'raw-ingest' / f'{persona}.started'
+            written = self.directory / 'raw-ingest' / f'{persona}.written'
+            if written.exists():
+                if load_json(written.read_bytes()) != {'historyCount': len(release['sessions'])}:
+                    raise ValueError('Raw ingestion marker does not match the current history')
+                save(checkpoint, self.adapter.freeze(persona))
+                print(json.dumps({'persona': persona, 'frozen': True}), flush=True)
+                return
             if marker.exists():
                 raise ValueError('Interrupted raw ingestion; use a fresh output directory')
             marker.parent.mkdir(parents=True, exist_ok=True)
@@ -140,6 +161,7 @@ def main():
                                       'phase': 'ingestion', 'raw_history': True})
                 if index % 500 == 0 or index == len(release['sessions']):
                     print(json.dumps({'persona': persona, 'raw_written': index}), flush=True)
+            save(written, {'historyCount': len(release['sessions'])})
             save(checkpoint, self.adapter.freeze(persona))
             print(json.dumps({'persona': persona, 'frozen': True}), flush=True)
         run_parallel([(persona_job, persona, release) for persona, release in self.release.items()])
@@ -180,6 +202,8 @@ def main():
 
     runner_module.Runner.ingest = dispatch_ingest
     runner_module.Runner.evaluate = evaluate
+    if args.grade_existing:
+        return grade_existing(runner_module, args, upstream, load_json, save)
     if args.judge_model:
         from integrations.opencode_judge import install_dolphin
         install_dolphin(runner_module, args.judge_model, Path(yaml_output(args.config)) / 'substitute-judge')
@@ -187,6 +211,63 @@ def main():
     if args.confirm_paid_calls:
         argv.append('--confirm-paid-calls')
     return runner_module.main(argv)
+
+
+def grade_existing(runner_module, args, upstream, load_json, save):
+    """Grade public test captures as they arrive, with a separate output lock."""
+    from integrations.opencode_judge import install_dolphin
+
+    grade_root = args.grade_existing.resolve()
+    source = Path(yaml_output(args.config))
+    release = runner_module.read_release(upstream)
+    recorded = load_json((source / 'run.json').read_bytes())
+    release_digest = runner_module.digest(release)
+    if recorded['release'] != release_digest:
+        raise ValueError('The capture release does not match the selected test set')
+    if source == grade_root or (source / 'grades') == grade_root:
+        raise ValueError('Use a separate directory for the new judge evidence')
+    grading = runner_module.Runner.__new__(runner_module.Runner)
+    grading.allow_paid = True
+    jobs = {(persona, str(spec['id']).zfill(3)): spec for persona, data in release.items()
+            for spec in data['tests']}
+    identity = {'release': release_digest, 'source': str(source),
+                'runSha256': runner_module.digest(recorded), 'model': args.judge_model}
+
+    def grade_one(key, input_path, output_path):
+        evidence = load_json(input_path.read_bytes())
+        if evidence['row']['persona'] != key[0] or evidence['row']['test_id'] != key[1]:
+            raise ValueError(f'Saved test identity mismatch: {key}')
+        grade = grading._grade(jobs[key], align_app_calls(evidence))
+        save(output_path, grade)
+
+    with runner_module.run_lock(grade_root):
+        path = grade_root / 'grade-run.json'
+        if path.exists() and load_json(path.read_bytes()) != identity:
+            raise ValueError('Judge, source run or release changed for these grades')
+        if not path.exists():
+            save(path, identity)
+        install_dolphin(runner_module, args.judge_model, grade_root / 'substitute-judge')
+        while True:
+            ready = []
+            completed = 0
+            for key in jobs:
+                persona, case_id = key
+                input_path = source / 'tests' / persona / f'{case_id}.json'
+                output_path = grade_root / 'grades' / persona / f'{case_id}.json'
+                if output_path.exists():
+                    completed += 1
+                elif input_path.exists():
+                    ready.append((grade_one, key, input_path, output_path))
+            if ready:
+                run_parallel(ready, workers=args.test_workers)
+                completed += len(ready)
+                print(json.dumps({'graded': completed, 'of': len(jobs)}), flush=True)
+            if completed == len(jobs):
+                return 0
+            if not args.answer_exit_file or args.answer_exit_file.exists():
+                print(json.dumps({'graded': completed, 'of': len(jobs), 'status': 'incomplete'}), flush=True)
+                return 1
+            time.sleep(15)
 
 
 def align_app_calls(evidence):
