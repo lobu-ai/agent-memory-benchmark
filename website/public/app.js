@@ -55,6 +55,10 @@
     sortKey: "answerAccuracy",
     sortDir: "desc",
   };
+  const FEATURED = {
+    dolphinbench: "dolphinbench-pilot-2026-12-03",
+    longmemeval: "longmemeval-oracle-shared-replay-15",
+  };
 
   // ---- Formatters -------------------------------------------------------
   function pct(v) {
@@ -138,27 +142,26 @@
   }
 
   function renderControls() {
-    const benchEl = document.getElementById("benchmark-pills");
+    const benchEl = document.getElementById("benchmark-select");
     const modelEl = document.getElementById("model-pills");
     const judgeEl = document.getElementById("judge-pills");
 
-    // Benchmark pills.
-    benchEl.innerHTML = "";
-    for (const b of state.data.benchmarks) {
-      const btn = pillButton(b.suiteLabel, b.suiteId === state.suiteId, () => {
-        state.suiteId = b.suiteId;
-        // Re-pick a valid model for this suite.
-        const models = modelsForSuite(b.suiteId);
-        if (!models.includes(state.answererModel)) {
-          state.answererModel = models[0] || null;
-        }
-        resetJudgeForRun();
-        state.sortKey = "answerAccuracy";
-        state.sortDir = "desc";
-        render();
-      });
-      benchEl.appendChild(btn);
+    for (const link of document.querySelectorAll("[data-benchmark]")) {
+      const key = link.dataset.benchmark;
+      if (state.suiteId.startsWith(key)) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
     }
+
+    if (!benchEl.options.length) {
+      for (const b of state.data.benchmarks) {
+        benchEl.add(new Option(b.suiteLabel, b.suiteId));
+      }
+      benchEl.addEventListener("change", () => {
+        state.suiteId = benchEl.value;
+        applySelection();
+      });
+    }
+    benchEl.value = state.suiteId;
 
     // Model pills (scoped to current benchmark).
     modelEl.innerHTML = "";
@@ -166,8 +169,7 @@
     for (const m of models) {
       const btn = pillButton(modelLabel(m), m === state.answererModel, () => {
         state.answererModel = m;
-        resetJudgeForRun();
-        render();
+        applySelection();
       });
       modelEl.appendChild(btn);
     }
@@ -177,10 +179,26 @@
     for (const j of judgesForRun(state.suiteId, state.answererModel)) {
       const btn = pillButton(j.judgeLabel, j.judgeId === state.judge, () => {
         state.judge = j.judgeId;
-        render();
+        applySelection();
       });
       judgeEl.appendChild(btn);
     }
+  }
+
+  function applySelection() {
+    const models = modelsForSuite(state.suiteId);
+    if (!models.includes(state.answererModel)) state.answererModel = models[0] ?? null;
+    resetJudgeForRun();
+    state.sortKey = "answerAccuracy";
+    state.sortDir = "desc";
+    const url = new URL(window.location.href);
+    url.searchParams.set("benchmark", state.suiteId);
+    for (const [key, value] of [["answerer", state.answererModel], ["judge", state.judge]]) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    history.replaceState(null, "", url);
+    render();
   }
 
   function pillButton(text, pressed, onClick) {
@@ -226,6 +244,7 @@
 
   function renderBoard() {
     const board = document.getElementById("board");
+    board.setAttribute("aria-busy", "false");
     board.innerHTML = "";
 
     const run = findRun(state.suiteId, state.answererModel, state.judge);
@@ -235,17 +254,20 @@
       return;
     }
 
-    // Caption.
+    const heading = document.createElement("h2");
+    heading.className = "run-title";
+    heading.textContent = run.suiteLabel;
+    board.appendChild(heading);
+
     const caption = document.createElement("p");
     caption.className = "run-caption";
     const parts = [];
-    if (run.questionCount != null) parts.push(`${run.questionCount} questions`);
+    if (run.fullQuestionCount != null) parts.push(`${run.questionCount} of ${run.fullQuestionCount} tests`);
+    else if (run.questionCount != null) parts.push(`${run.questionCount} questions`);
     if (run.trials != null) parts.push(`${run.trials} ${run.trials === 1 ? "trial" : "trials"}`);
     if (run.topK != null) parts.push(`Top ${run.topK} results`);
-    caption.innerHTML =
-      `<strong>${escapeHtml(run.suiteLabel)}</strong> · ` +
-      parts.map(escapeHtml).join(" · ");
-    board.appendChild(caption);
+    caption.textContent = parts.join(" · ");
+    if (parts.length) board.appendChild(caption);
     if (run.scope) {
       const note = document.createElement("p");
       note.className = "run-scope";
@@ -265,9 +287,9 @@
       warn.className = "self-judge-warn";
       warn.innerHTML =
         `⚠ <strong>Same-family judge:</strong> ${escapeHtml(
-          String(run.answererModel)
+          modelLabel(run.answererModel)
         )} answered and ${escapeHtml(
-          String(run.judge)
+          modelLabel(run.judge)
         )} judged — same model family, so these scores may be self-graded high. ` +
         `Prefer a cross-family judge for the headline number.`;
       board.appendChild(warn);
@@ -491,22 +513,25 @@
         '<div class="empty-state">No benchmark results yet. Run a suite and rebuild <code>data.json</code>.</div>';
       return;
     }
-    // Default selection: first benchmark, first model + judge for it.
-    state.suiteId = data.benchmarks[0] ? data.benchmarks[0].suiteId : null;
-    const models = modelsForSuite(state.suiteId);
-    state.answererModel = models[0] || null;
-    resetJudgeForRun();
-    render();
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("benchmark");
+    const suiteId = Object.hasOwn(FEATURED, requested) ? FEATURED[requested] : requested;
+    state.suiteId = data.benchmarks.find(b => b.suiteId === suiteId)?.suiteId ?? data.benchmarks[0].suiteId;
+    state.answererModel = params.get("answerer");
+    state.judge = params.get("judge");
+    applySelection();
   }
 
-  fetch("./data.json?v=7")
+  fetch("./data.json?v=8")
     .then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
     .then(boot)
     .catch((err) => {
-      document.getElementById("board").innerHTML =
+      const board = document.getElementById("board");
+      board.setAttribute("aria-busy", "false");
+      board.innerHTML =
         '<div class="empty-state">Failed to load data.json: ' +
         escapeHtml(err.message) +
         "</div>";

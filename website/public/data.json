@@ -1,10 +1,6 @@
 {
-  "builtAt": "2026-12-04T16:05:48.577Z",
+  "builtAt": "2026-12-04T16:29:28.736Z",
   "benchmarks": [
-    {
-      "suiteId": "longmemeval-oracle-shared-replay-15",
-      "suiteLabel": "LongMemEval comparison"
-    },
     {
       "suiteId": "dolphinbench-pilot-2026-12-03",
       "suiteLabel": "DolphinBench pilot"
@@ -16,6 +12,10 @@
     {
       "suiteId": "longmemeval-mixed-60",
       "suiteLabel": "LongMemEval (all 6 categories, 60)"
+    },
+    {
+      "suiteId": "longmemeval-oracle-shared-replay-15",
+      "suiteLabel": "LongMemEval comparison"
     },
     {
       "suiteId": "longmemeval-oracle-50",
@@ -82,6 +82,7 @@
       "judge": "opencode-go/deepseek-v4.1-flash",
       "selfJudged": true,
       "questionCount": 40,
+      "fullQuestionCount": 600,
       "scope": "40 sampled Morgan tests with raw history and a substitute judge. The exploratory remote Postgres arm passed 7/10 before it was stopped to stay within budget.",
       "systems": [
         {
