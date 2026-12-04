@@ -28,7 +28,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadPilotRuns } from "./pilot-runs.mjs";
+import { FEATURED_SUITE_ID, loadPilotRuns } from "./pilot-runs.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RESULTS_DIR = resolve(__dirname, "..", "results");
@@ -506,7 +506,7 @@ function main() {
     return judgeRank(a.judge) - judgeRank(b.judge);
   });
 
-  // Distinct benchmarks (suites), sorted by label.
+  // Feature the latest product comparison, then sort the other suites by label.
   const benchmarkMap = new Map();
   for (const r of runs) {
     if (!benchmarkMap.has(r.suiteId)) {
@@ -516,9 +516,10 @@ function main() {
       });
     }
   }
-  const benchmarks = [...benchmarkMap.values()].sort((a, b) =>
-    a.suiteLabel < b.suiteLabel ? -1 : a.suiteLabel > b.suiteLabel ? 1 : 0
-  );
+  const benchmarks = [...benchmarkMap.values()].sort((a, b) => {
+    const featured = Number(b.suiteId === FEATURED_SUITE_ID) - Number(a.suiteId === FEATURED_SUITE_ID);
+    return featured || a.suiteLabel.localeCompare(b.suiteLabel);
+  });
 
   // Distinct answerer models, sorted.
   const modelSet = new Set();

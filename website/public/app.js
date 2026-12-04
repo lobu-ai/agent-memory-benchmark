@@ -1,7 +1,7 @@
 /* Agent Memory Benchmark — static leaderboard renderer.
  * Loads data.json (produced by build-data.mjs) and renders a ClickBench-style
  * sortable leaderboard. Selectors pick a (benchmark, answerer model) run;
- * system checkboxes filter rows; per-column heatmap colors best->worst.
+ * a subtle color scale highlights answer scores across systems.
  * Plain vanilla JS, no dependencies, no CDN. */
 
 (function () {
@@ -9,45 +9,38 @@
 
   // ---- Column definitions ----------------------------------------------
   // key: metric key on system.summary
-  // higherIsBetter: drives heatmap direction (green=best)
   // fmt: value -> display string
   const COLUMNS = [
     {
       key: "answerAccuracy",
-      label: "Answer %",
-      higherIsBetter: true,
+      label: "Answer accuracy",
       fmt: pct,
     },
     {
       key: "retrievalRecall",
-      label: "Retrieval %",
-      higherIsBetter: true,
+      label: "Source recall",
       fmt: pct,
     },
     {
       key: "citationRecall",
-      label: "Citation %",
-      higherIsBetter: true,
+      label: "Citation recall",
       fmt: pct,
     },
     {
       key: "ingestSeconds",
       label: "Ingest time",
-      higherIsBetter: false,
       rel: true,
       fmt: secs,
     },
     {
       key: "averageLatencyMs",
       label: "Avg latency",
-      higherIsBetter: false,
       rel: true,
       fmt: ms,
     },
     {
       key: "averageContextTokensApprox",
       label: "Avg context tok.",
-      higherIsBetter: false,
       rel: true,
       fmt: tokens,
     },
@@ -59,7 +52,6 @@
     suiteId: null,
     answererModel: null,
     judge: null,
-    enabledSystems: new Set(), // systemIds currently checked
     sortKey: "answerAccuracy",
     sortDir: "desc",
   };
@@ -83,6 +75,9 @@
     if (v >= 60) return (v / 60).toFixed(1) + " min";
     if (v >= 1) return v.toFixed(1) + " s";
     return (v * 1000).toFixed(0) + " ms";
+  }
+  function modelLabel(id) {
+    return id === "opencode-go/deepseek-v4.1-flash" ? "DeepSeek V4.1 Flash" : id;
   }
   // ClickBench-style relative multiplier vs the best (lowest) value in a column.
   function relMultiplier(systems, key) {
@@ -134,39 +129,6 @@
     return (state.data.judges || []).find((j) => j.judgeId === judgeId) || null;
   }
 
-  // ---- Heatmap ----------------------------------------------------------
-  // Linear green->yellow->red gradient. t=1 is best (green), t=0 worst (red).
-  function heatColor(t) {
-    // Clamp.
-    t = Math.max(0, Math.min(1, t));
-    // Interpolate hue from red (0) to green (120) through yellow (60).
-    const hue = 120 * t;
-    // Keep it pale so monospace text stays readable.
-    return `hsl(${hue}, 72%, 88%)`;
-  }
-
-  // Given the visible systems + a column, compute background color per cell.
-  function columnHeat(systems, col) {
-    let vals = systems.map((s) => s.summary[col.key]).filter((v) => v != null);
-    // For lower-is-better columns (latency, context tokens), a 0 means the
-    // system retrieved nothing / made no real call — a failure, not "leanest".
-    // Exclude zeros from the best-end of the scale so a failed system isn't
-    // painted green; they're colored worst below.
-    if (!col.higherIsBetter) vals = vals.filter((v) => v > 0);
-    if (vals.length < 2) return () => null; // no contrast to show
-    const min = Math.min(...vals);
-    const max = Math.max(...vals);
-    if (max === min) return () => null;
-    return (v) => {
-      if (v == null) return null;
-      if (!col.higherIsBetter && v <= 0) return heatColor(0); // failed => worst
-      let t = (v - min) / (max - min); // 0..1, higher value => 1
-      t = Math.max(0, Math.min(1, t));
-      if (!col.higherIsBetter) t = 1 - t; // invert for latency / tokens
-      return heatColor(t);
-    };
-  }
-
   // ---- Rendering --------------------------------------------------------
   function render() {
     renderControls();
@@ -191,7 +153,8 @@
           state.answererModel = models[0] || null;
         }
         resetJudgeForRun();
-        resetSystemsForRun();
+        state.sortKey = "answerAccuracy";
+        state.sortDir = "desc";
         render();
       });
       benchEl.appendChild(btn);
@@ -201,10 +164,9 @@
     modelEl.innerHTML = "";
     const models = modelsForSuite(state.suiteId);
     for (const m of models) {
-      const btn = pillButton(m, m === state.answererModel, () => {
+      const btn = pillButton(modelLabel(m), m === state.answererModel, () => {
         state.answererModel = m;
         resetJudgeForRun();
-        resetSystemsForRun();
         render();
       });
       modelEl.appendChild(btn);
@@ -215,7 +177,6 @@
     for (const j of judgesForRun(state.suiteId, state.answererModel)) {
       const btn = pillButton(j.judgeLabel, j.judgeId === state.judge, () => {
         state.judge = j.judgeId;
-        resetSystemsForRun();
         render();
       });
       judgeEl.appendChild(btn);
@@ -240,12 +201,27 @@
     }
   }
 
-  // When the selected run changes, default all its systems to enabled.
-  function resetSystemsForRun() {
-    const run = findRun(state.suiteId, state.answererModel, state.judge);
-    state.enabledSystems = new Set(
-      run ? run.systems.map((s) => s.systemId) : []
-    );
+  function systemHeader(system) {
+    const cell = document.createElement("th");
+    cell.scope = "row";
+    cell.className = "col-system";
+    const label = system.systemLabel || system.systemId;
+    const legacy = label.match(/^(.+) \((self-hosted|cloud)(?: ([^)]+))?\)$/i);
+    const mode = system.mode || legacy?.[2];
+    const version = system.version || legacy?.[3];
+    cell.textContent = legacy?.[1] ?? label;
+    const details = [
+      system.method,
+      ({ "self-hosted": "Self-hosted", cloud: "Cloud" })[mode] ?? mode,
+      version && (/^\d/.test(version) ? "v" + version : version),
+    ].filter(Boolean);
+    if (details.length) {
+      const note = document.createElement("span");
+      note.className = "system-details";
+      note.textContent = details.join(" · ");
+      cell.appendChild(note);
+    }
+    return cell;
   }
 
   function renderBoard() {
@@ -264,21 +240,19 @@
     caption.className = "run-caption";
     const parts = [];
     if (run.questionCount != null) parts.push(`${run.questionCount} questions`);
-    if (run.trials != null) parts.push(`${run.trials} trial(s)`);
-    if (run.topK != null) parts.push(`top-K ${run.topK}`);
-    if (run.answererModel) parts.push(`answerer ${run.answererModel}`);
-    if (run.judge) parts.push(`judge ${run.judge}`);
+    if (run.trials != null) parts.push(`${run.trials} ${run.trials === 1 ? "trial" : "trials"}`);
+    if (run.topK != null) parts.push(`Top ${run.topK} results`);
     caption.innerHTML =
       `<strong>${escapeHtml(run.suiteLabel)}</strong> · ` +
       parts.map(escapeHtml).join(" · ");
     board.appendChild(caption);
     if (run.scope) {
       const note = document.createElement("p");
-      note.className = "muted";
+      note.className = "run-scope";
       note.textContent = run.scope + " ";
       const report = document.createElement("a");
       report.href = run.reportUrl;
-      report.textContent = "Pilot report and evidence";
+      report.textContent = "Run details";
       note.appendChild(report);
       board.appendChild(note);
     }
@@ -299,26 +273,20 @@
       board.appendChild(warn);
     }
 
-    // All systems are rows (no checkbox filter).
-    let systems = run.systems.slice();
-
-    if (systems.length === 0) {
+    if (run.systems.length === 0) {
       const note = document.createElement("div");
       note.className = "empty-state";
-      note.textContent = "No systems selected — enable one above.";
+      note.textContent = "This run has no system results.";
       board.appendChild(note);
       return;
     }
 
     // Sort.
-    systems = sortSystems(systems);
+    const systems = sortSystems(run.systems);
     const columns = run.scope
       ? COLUMNS.filter((col) => systems.some((system) => system.summary[col.key] != null))
       : COLUMNS;
 
-    // Precompute heatmap fns over the visible set.
-    const heatFns = {};
-    for (const col of columns) heatFns[col.key] = columnHeat(systems, col);
     const relFns = {};
     for (const col of columns)
       if (col.rel) relFns[col.key] = relMultiplier(systems, col.key);
@@ -328,6 +296,7 @@
     scroll.className = "table-scroll";
     const table = document.createElement("table");
     table.className = "leaderboard";
+    table.setAttribute("aria-label", run.suiteLabel);
 
     // Head.
     const thead = document.createElement("thead");
@@ -347,36 +316,28 @@
     for (const s of systems) {
       const tr = document.createElement("tr");
 
-      const nameTd = document.createElement("td");
-      nameTd.className = "col-system";
-      // Everything on this board is self-hosted, so drop the redundant
-      // "(self-hosted)" suffix and the mode chip.
-      const cleanLabel = String(s.systemLabel || "").replace(
-        /\s*\(self-hosted\)\s*/i,
-        ""
-      );
-      nameTd.appendChild(document.createTextNode(cleanLabel));
-      if (s.version) {
-        const ver = document.createElement("span");
-        ver.className = "sys-version";
-        ver.textContent = "v" + s.version;
-        nameTd.appendChild(ver);
-      }
-      tr.appendChild(nameTd);
+      tr.appendChild(systemHeader(s));
 
       for (const col of columns) {
         const td = document.createElement("td");
-        td.className = "heat";
+        td.className = "num";
         const v = s.summary[col.key];
         const disp = col.fmt(v);
         if (disp == null) {
           td.classList.add("na");
           td.textContent = "—";
         } else {
-          const count = col.key === "answerAccuracy" && s.summary.passedCount != null
-            ? `${s.summary.passedCount}/${s.summary.questionCount} · `
-            : "";
-          td.textContent = count + disp;
+          td.textContent = disp;
+          if (col.key === "answerAccuracy") {
+            td.classList.add("answer-score");
+            td.style.setProperty("--score-tint", `${Math.round(v * 13)}%`);
+            if (s.summary.passedCount != null) {
+              const count = document.createElement("span");
+              count.className = "score-count";
+              count.textContent = `${s.summary.passedCount}/${s.summary.questionCount}`;
+              td.appendChild(count);
+            }
+          }
           // ClickBench-style relative multiplier vs the best in the column
           // (1.00× = fastest/cheapest), shown under the absolute value.
           if (col.rel && relFns[col.key]) {
@@ -406,8 +367,6 @@
             )}% · σ ${(sp.stdev * 100).toFixed(1)}pp`;
             td.appendChild(range);
           }
-          const bg = heatFns[col.key](v);
-          if (bg) td.style.backgroundColor = bg;
         }
         tr.appendChild(td);
       }
@@ -429,11 +388,18 @@
 
   function headCell(label, sortKey, cls) {
     const th = document.createElement("th");
+    th.scope = "col";
     th.className = cls;
-    th.textContent = label;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.className = "sort-button";
+    button.dataset.sortKey = sortKey;
     const arrow = document.createElement("span");
     arrow.className = "sort-arrow";
-    th.appendChild(arrow);
+    arrow.setAttribute("aria-hidden", "true");
+    button.appendChild(arrow);
+    th.appendChild(button);
 
     if (state.sortKey === sortKey) {
       th.setAttribute(
@@ -441,7 +407,7 @@
         state.sortDir === "asc" ? "ascending" : "descending"
       );
     }
-    th.addEventListener("click", () => {
+    button.addEventListener("click", () => {
       if (state.sortKey === sortKey) {
         state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
       } else {
@@ -450,6 +416,7 @@
         state.sortDir = sortKey === "system" ? "asc" : "desc";
       }
       renderBoard();
+      document.querySelector(`[data-sort-key="${sortKey}"]`)?.focus({ preventScroll: true });
     });
     return th;
   }
@@ -482,7 +449,7 @@
     if (run?.reproduceUrl) {
       const link = document.createElement("a");
       link.href = run.reproduceUrl;
-      link.textContent = "Reproduce the DeepSeek pilot";
+      link.textContent = "Reproduction instructions";
       el.replaceChildren(link);
       return;
     }
@@ -500,8 +467,6 @@
         `Run generated ${isNaN(d) ? run.generatedAt : d.toUTCString()}`
       );
     }
-    if (run && run.answererModel) bits.push(`answerer ${run.answererModel}`);
-    if (run && run.judge) bits.push(`judge ${run.judge}`);
     if (state.data && state.data.builtAt) {
       const d = new Date(state.data.builtAt);
       bits.push(
@@ -531,11 +496,10 @@
     const models = modelsForSuite(state.suiteId);
     state.answererModel = models[0] || null;
     resetJudgeForRun();
-    resetSystemsForRun();
     render();
   }
 
-  fetch("./data.json?v=6")
+  fetch("./data.json?v=7")
     .then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();

@@ -8,7 +8,7 @@
       name="description"
       content="A fair, reproducible benchmark for agent long-term memory systems."
     />
-    <link rel="stylesheet" href="./style.css?v=5" />
+    <link rel="stylesheet" href="./style.css?v=7" />
   </head>
   <body>
     <header class="site-header">
@@ -28,19 +28,18 @@
     </header>
 
     <main class="wrap">
-      <!-- Control bar: benchmark + answerer model on row 1, judge on its own row -->
       <section id="controls" class="controls" aria-label="Filters">
         <div class="control-group">
-          <span class="control-label">Benchmark</span>
-          <div id="benchmark-pills" class="pills" role="group"></div>
+          <span class="control-label" id="benchmark-label">Benchmark</span>
+          <div id="benchmark-pills" class="pills" role="group" aria-labelledby="benchmark-label"></div>
         </div>
         <div class="control-group">
-          <span class="control-label">Answerer model</span>
-          <div id="model-pills" class="pills" role="group"></div>
+          <span class="control-label" id="model-label">Answerer model</span>
+          <div id="model-pills" class="pills" role="group" aria-labelledby="model-label"></div>
         </div>
-        <div class="control-group control-group--newrow">
-          <span class="control-label">Judge</span>
-          <div id="judge-pills" class="pills" role="group"></div>
+        <div class="control-group">
+          <span class="control-label" id="judge-label">Grading</span>
+          <div id="judge-pills" class="pills" role="group" aria-labelledby="judge-label"></div>
         </div>
       </section>
 
@@ -48,17 +47,9 @@
 
       <section class="methodology">
         <p>
-          Every system is reached only through its public client; one fixed
-          answerer reads the retrieved context; raw metrics first.
+          Systems in a comparison share an answerer and grading method.
+          Source recall is shown when the benchmark supplies gold source IDs.
           <a href="https://github.com/lobu-ai/agent-memory-benchmark/blob/main/METHODOLOGY.md">Read the methodology &rarr;</a>
-        </p>
-        <p class="coverage-note">
-          Coverage note: not every system runs every suite. Hindsight is shown
-          on the oracle suite only &mdash; its LLM extract-and-consolidate ingest
-          runs minutes per scenario, too slow to scale to the others.
-          longmemeval-v2 ships no gold source-step annotations, so retrieval
-          recall is not measurable there (shown as &mdash; for every system);
-          only answer accuracy is comparable on that suite.
         </p>
         <p class="reproduce-label">Reproduce a run:</p>
         <pre class="reproduce"><code id="reproduce-cmd"></code></pre>
@@ -69,6 +60,6 @@
       <p id="footer-meta" class="muted"></p>
     </footer>
 
-    <script src="./app.js?v=6"></script>
+    <script src="./app.js?v=7"></script>
   </body>
 </html>

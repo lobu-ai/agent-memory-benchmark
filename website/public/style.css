@@ -1,6 +1,4 @@
-/* Agent Memory Benchmark — ClickBench-style leaderboard.
-   Light background, dense table, system-ui text, monospace numbers,
-   per-column relative heatmap, thin grid lines. No CDN, fully offline. */
+/* Agent Memory Benchmark — system names and comparable numbers. */
 
 :root {
   --bg: #ffffff;
@@ -100,11 +98,6 @@ body {
   gap: 7px;
 }
 
-.control-group--systems {
-  flex: 1 1 auto;
-  min-width: 240px;
-}
-
 .control-label {
   font-size: 11px;
   font-weight: 600;
@@ -128,7 +121,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   cursor: pointer;
-  white-space: nowrap;
+  text-align: left;
 }
 
 .pill:hover {
@@ -141,98 +134,102 @@ body {
   color: #fff;
 }
 
-.toggles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-}
-
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  cursor: pointer;
-  user-select: none;
-  padding: 3px 0;
-}
-
-.toggle input {
-  accent-color: var(--accent);
-  width: 14px;
-  height: 14px;
-  cursor: pointer;
-}
-
 /* ---- Board / table ---- */
 .board {
   margin: 20px 0 8px;
 }
 
 .run-caption {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--fg-muted);
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 
 .run-caption strong {
   color: var(--fg);
-  font-weight: 600;
+  font-weight: 650;
+}
+
+.run-scope {
+  max-width: 84ch;
+  margin: 0 0 14px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+.run-scope a {
+  color: var(--accent);
 }
 
 .table-scroll {
   overflow-x: auto;
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 table.leaderboard {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: 100%;
   font-size: 13px;
 }
 
 table.leaderboard th,
 table.leaderboard td {
-  padding: 6px 12px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   text-align: right;
   white-space: nowrap;
 }
 
 table.leaderboard thead th {
-  position: sticky;
-  top: 0;
+  padding: 0;
   background: var(--bg-alt);
   border-bottom: 1px solid var(--border-strong);
   font-weight: 600;
   font-size: 12px;
-  color: var(--fg);
-  cursor: pointer;
-  user-select: none;
 }
 
-table.leaderboard thead th:hover {
-  background: var(--accent-soft);
+table.leaderboard tbody tr:last-child > * {
+  border-bottom: 0;
 }
 
-table.leaderboard th.col-system,
-table.leaderboard td.col-system {
+table.leaderboard th.col-system {
+  width: clamp(9rem, 28vw, 16rem);
+  min-width: clamp(9rem, 28vw, 16rem);
   text-align: left;
-  font-family: var(--sans);
+  white-space: normal;
   font-weight: 600;
   position: sticky;
   left: 0;
   background: var(--bg);
+  border-right: 1px solid var(--border);
   z-index: 1;
 }
 
 table.leaderboard thead th.col-system {
-  z-index: 2;
+  background: var(--bg-alt);
 }
 
-table.leaderboard tbody tr:hover td:not(.heat) {
-  background: var(--bg-alt);
+.sort-button {
+  width: 100%;
+  padding: 10px 14px;
+  min-height: 44px;
+  font: inherit;
+  text-align: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  background: var(--accent-soft);
+}
+
+.sort-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
 }
 
 .sort-arrow {
@@ -251,15 +248,22 @@ th[aria-sort="descending"] .sort-arrow::after {
   color: var(--accent);
 }
 
-/* Numeric cells in monospace */
 td.num {
-  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
 
-td.heat {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
+.answer-score {
+  font-weight: 650;
+  background: color-mix(in srgb, var(--accent) var(--score-tint), var(--bg));
+}
+
+.system-details,
+.score-count {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .na {
@@ -311,6 +315,10 @@ td.heat {
   font-size: 12.5px;
 }
 
+.reproduce a {
+  color: inherit;
+}
+
 /* ---- Footer ---- */
 .site-footer {
   margin: 24px auto 40px;
@@ -331,51 +339,22 @@ td.heat {
   .controls {
     gap: 14px 20px;
   }
-}
 
-/* Version of the system under test, shown next to its name. */
-.sys-version {
-  margin-left: 0.45rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.72rem;
-  font-weight: 400;
-  color: #6b7280;
-  white-space: nowrap;
-}
+  table.leaderboard th.col-system {
+    width: clamp(7rem, 31vw, 8.5rem);
+    min-width: clamp(7rem, 31vw, 8.5rem);
+  }
 
-/* Coverage note under the methodology blurb (which systems run which suites). */
-.coverage-note {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--fg-muted);
-  max-width: 80ch;
-}
+  table.leaderboard thead th {
+    white-space: normal;
+  }
 
-/* Fairness caveat under the methodology blurb. */
-.caveat {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: #92400e;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 6px;
-  padding: 0.5rem 0.7rem;
-  max-width: 70ch;
+  table.leaderboard tbody th,
+  table.leaderboard td,
+  .sort-button {
+    padding-inline: 10px;
+  }
 }
-
-/* Deployment-mode tag (self-hosted vs cloud) next to the system name. */
-.sys-mode {
-  margin-left: 0.5rem;
-  font-size: 0.66rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  padding: 0.08rem 0.4rem;
-  border-radius: 999px;
-  vertical-align: middle;
-}
-.mode-self { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-.mode-cloud { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
 
 /* Per-judge footnote under the leaderboard table. */
 .judge-note {
@@ -406,6 +385,3 @@ td.heat {
 
 /* ClickBench-style relative multiplier shown under each cost cell. */
 .rel-mult { display: block; font-size: 0.72em; color: #8a8f98; margin-top: 1px; }
-
-/* Judge selector forced onto its own row under benchmark+answerer. */
-.control-group--newrow { flex-basis: 100%; }
