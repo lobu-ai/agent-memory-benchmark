@@ -1,0 +1,110 @@
+{
+  "created": "2026-12-04T16:36:37.961419+00:00",
+  "suite": "longmemeval-oracle-shared-replay-15",
+  "answerer": "opencode-go/deepseek-v4.1-flash",
+  "judge": "codex/gpt-6.2-sol",
+  "sourceSha256": "7ca248059a277451e964cda17bb281df59341823dc1bf614bad8f21ee94442db",
+  "questionKeys": [
+    "longmemeval-1-gpt4_2655b836::gpt4_2655b836",
+    "longmemeval-2-gpt4_2487a7cb::gpt4_2487a7cb",
+    "longmemeval-3-gpt4_76048e76::gpt4_76048e76",
+    "longmemeval-4-gpt4_2312f94c::gpt4_2312f94c",
+    "longmemeval-5-0bb5a684::0bb5a684",
+    "longmemeval-6-08f4fc43::08f4fc43",
+    "longmemeval-7-2c63a862::2c63a862",
+    "longmemeval-8-gpt4_385a5000::gpt4_385a5000",
+    "longmemeval-9-2a1811e2::2a1811e2",
+    "longmemeval-10-bbf86515::bbf86515",
+    "longmemeval-11-gpt4_5dcc0aab::gpt4_5dcc0aab",
+    "longmemeval-12-gpt4_0b2f1d21::gpt4_0b2f1d21",
+    "longmemeval-13-f0853d11::f0853d11",
+    "longmemeval-14-gpt4_6ed717ea::gpt4_6ed717ea",
+    "longmemeval-15-gpt4_70e84552::gpt4_70e84552"
+  ],
+  "systems": {
+    "hindsight": {
+      "correct": 12,
+      "questions": 15,
+      "verdicts": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "letta": {
+      "correct": 14,
+      "questions": 15,
+      "verdicts": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "lobu": {
+      "correct": 15,
+      "questions": 15,
+      "verdicts": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "supermemory": {
+      "correct": 15,
+      "questions": 15,
+      "verdicts": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  }
+}

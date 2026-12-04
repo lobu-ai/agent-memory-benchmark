@@ -27,7 +27,8 @@ import urllib.error
 import urllib.request
 
 from integrations.dolphinbench import BenchmarkHarness
-from adapters.lobu_search import require_indexed, search_events
+from adapters.lobu_ready import wait_indexed
+from adapters.lobu_search import search_events
 
 ROOT = Path(__file__).resolve().parents[1]
 _PERSONAS = {'morgan', 'alex', 'riley'}
@@ -57,7 +58,8 @@ class LobuMemoryHarness(BenchmarkHarness):
         value.update(adapter='benchmark-lobu-events-v1', base_url=self.base_url,
                      lobu_runtime=self.options.get('runtime_ref'),
                      lobu_adapter_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                                          for p in [Path(__file__), ROOT / 'adapters/lobu_search.py']})
+                                          for p in [Path(__file__), ROOT / 'adapters/lobu_search.py',
+                                                    ROOT / 'adapters/lobu_ready.py']})
         return value
 
     # --- transport -----------------------------------------------------
@@ -155,7 +157,7 @@ class LobuMemoryHarness(BenchmarkHarness):
         if any(json.loads(path.read_text()).get('status') != 'complete' for path in attempts):
             raise ValueError('Cannot freeze memory with unresolved ingestion attempts')
         writes = [json.loads(line) for line in self._ledger(persona).read_text().splitlines()]
-        indexing = require_indexed(self.call, [(row['args'], row['event_id']) for row in writes], self.index_wait)
+        indexing = wait_indexed(self.call, [(row['args'], row['event_id']) for row in writes], self.index_wait)
         checkpoint = {**self._digest(persona), 'indexing': indexing}
         if checkpoint['events'] != len(writes) or (attempts and checkpoint['events'] != len(attempts)):
             raise ValueError('Lobu scope does not match the recorded ingestion writes')

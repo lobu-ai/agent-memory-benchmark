@@ -210,6 +210,64 @@ body {
   border-radius: 8px;
 }
 
+.case-breakdown {
+  margin-top: 20px;
+}
+
+.case-breakdown summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.case-actions a {
+  color: var(--accent);
+}
+
+.verdicts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.verdicts th,
+.verdicts td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.verdicts thead th {
+  background: var(--bg-alt);
+}
+
+.verdicts tbody th {
+  white-space: nowrap;
+}
+
+.verdicts tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.verdict-pass {
+  background: #e7f7ed;
+  color: #185738;
+}
+
+.verdict-fail {
+  background: #fff0ee;
+  color: #8c3429;
+}
+
 table.leaderboard {
   border-collapse: separate;
   border-spacing: 0;

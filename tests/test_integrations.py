@@ -15,6 +15,30 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_codex_judge_requires_complete_verdict_without_tool_calls(self):
+        from integrations.codex_judge import run_codex_judge
+        from unittest.mock import patch
+
+        events = [
+            {"type": "item.completed", "item": {"type": "reasoning", "text": "Check the facts."}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": '{"correct":true}'}},
+            {"type": "turn.completed", "usage": {"input_tokens": 21, "output_tokens": 7}},
+        ]
+        with tempfile.TemporaryDirectory() as tmp, patch("subprocess.run") as run:
+            output = Path(tmp)
+            run.return_value = subprocess.CompletedProcess([], 0, "\n".join(map(json.dumps, events)), "")
+            result = run_codex_judge("public rubric", "gpt-6.2-sol", 30, artifact_dir=output)
+            self.assertEqual(json.loads(result["text"]), {"correct": True})
+            self.assertEqual(result["usage"], {"promptTokens": 21, "completionTokens": 7, "totalTokens": 28})
+            self.assertIsNone(result["costUsd"])
+            self.assertEqual(run.call_args.kwargs["input"], "public rubric")
+            self.assertIn("read-only", run.call_args.args[0])
+            self.assertTrue((output / "codex-events.jsonl").exists())
+            events.insert(1, {"type": "item.completed", "item": {"type": "command_execution"}})
+            run.return_value.stdout = "\n".join(map(json.dumps, events))
+            with self.assertRaisesRegex(RuntimeError, "unexpected tool"):
+                run_codex_judge("public rubric", "gpt-6.2-sol", 30, artifact_dir=output)
+
     def test_index_readiness_requires_completed_same_event_receipts(self):
         from adapters.lobu_search import require_indexed
         from unittest.mock import patch

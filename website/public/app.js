@@ -397,6 +397,7 @@
     table.appendChild(tbody);
     scroll.appendChild(table);
     board.appendChild(scroll);
+    if (run.caseIds) board.appendChild(caseBreakdown(run, systems));
 
     // Per-judge footnote (quota caveat / self-grading caveat).
     const meta = judgeMeta(run.judge);
@@ -406,6 +407,67 @@
       note.textContent = "⚠ " + meta.note;
       board.appendChild(note);
     }
+  }
+
+  function caseBreakdown(run, systems) {
+    const details = document.createElement("details");
+    details.className = "case-breakdown";
+    const summary = document.createElement("summary");
+    summary.textContent = `Per-test verdicts (${run.caseIds.length})`;
+    details.appendChild(summary);
+
+    const actions = document.createElement("div");
+    actions.className = "case-actions";
+    const label = document.createElement("label");
+    const filter = document.createElement("input");
+    filter.type = "checkbox";
+    label.append(filter, " Show disagreements only");
+    const evidence = document.createElement("a");
+    evidence.href = run.verdictsUrl;
+    evidence.textContent = "View verdict JSON";
+    actions.append(label, evidence);
+    details.appendChild(actions);
+
+    const scroll = document.createElement("div");
+    scroll.className = "table-scroll";
+    const table = document.createElement("table");
+    table.className = "verdicts";
+    table.setAttribute("aria-label", "Per-test verdicts");
+    const header = table.createTHead().insertRow();
+    for (const label of ["Test", ...systems.map((system) =>
+      system.method ? `${system.systemLabel} · ${system.method}` : system.systemLabel)]) {
+      const cell = document.createElement("th");
+      cell.scope = "col";
+      cell.textContent = label;
+      header.appendChild(cell);
+    }
+    const body = table.createTBody();
+    const rows = run.caseIds.map((id, index) => {
+      const row = body.insertRow();
+      const name = document.createElement("th");
+      name.scope = "row";
+      name.textContent = id;
+      row.appendChild(name);
+      const verdicts = systems.map((system) => system.verdicts[index]);
+      for (const passed of verdicts) {
+        const cell = row.insertCell();
+        cell.textContent = passed ? "Pass" : "Fail";
+        cell.className = passed ? "verdict-pass" : "verdict-fail";
+      }
+      return { row, disagrees: verdicts.includes(true) && verdicts.includes(false) };
+    });
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "The systems agreed on every test.";
+    empty.hidden = true;
+    filter.addEventListener("change", () => {
+      for (const { row, disagrees } of rows) row.hidden = filter.checked && !disagrees;
+      scroll.hidden = filter.checked && rows.every(({ disagrees }) => !disagrees);
+      empty.hidden = !scroll.hidden;
+    });
+    scroll.appendChild(table);
+    details.append(scroll, empty);
+    return details;
   }
 
   function headCell(label, sortKey, cls) {

@@ -199,6 +199,6 @@ MIT.
 
 ## Additional published benchmarks
 
-The [public benchmark dashboard](https://lobu-ai.github.io/agent-memory-benchmark/) shows the DeepSeek V4.1 Flash DolphinBench and LongMemEval V2 pilots alongside historical boards. The [pilot report](docs/pilot-2026-12-03.md) records the test coverage and grading. See the [native integrations](docs/upstream-benchmarks.md) for the pinned upstream contracts and reproduction commands.
+The [public benchmark dashboard](https://lobu-ai.github.io/agent-memory-benchmark/) opens on DolphinBench and links directly to the four-product LongMemEval comparison. Both comparisons use DeepSeek V4.1 Flash and default to ChatGPT GPT-6.2 Sol grading, with paired verdicts for each test. The [Sol report](docs/sol-comparison-2026-12-04.md) records coverage and reproduction commands. Earlier grades and the LongMemEval V2 web pilot are available through the dashboard filters.
 
 The [Lobu 25 verification report](docs/lobu-25.0.0-benchmark-verification-2026-12-03.md) records the runtime upgrade, scoped retrieval checks and separate complete-state/prefix comparisons. Both `read_knowledge(query=...)` and `search_memory` support ranked retrieval; query reads return bounded payloads, so the new raw/hybrid paths expand exact IDs before applying an explicit reader representation. The [earlier report](docs/benchmark-verification-2026-12-03.md) retains bounded-read results and the unaffected Dolphin smoke.

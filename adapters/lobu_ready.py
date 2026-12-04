@@ -21,6 +21,8 @@ def wait_indexed(call, writes, timeout=3600, recheck_seconds=30):
         if not args.get('idempotency_key'):
             raise RuntimeError('Index readiness requires an original idempotency key')
         while True:
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f'Semantic indexing is not certified: {len(writes) - confirmed} events unconfirmed')
             receipt = call('save_memory', args)
             if receipt.get('id') != event_id or receipt.get('created') is not False:
                 raise RuntimeError('Index readiness replay changed the durable event')

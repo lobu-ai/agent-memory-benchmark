@@ -3,9 +3,24 @@ import { readFileSync } from "node:fs";
 const REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/pilot-2026-12-03.md";
 const REPRODUCE = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/upstream-benchmarks.md#budget-bounded-pilot-run-this-before-any-full-run";
 const ANSWERER = "opencode-go/deepseek-v4.1-flash";
+const SOL = "codex/gpt-6.2-sol";
+const SOL_REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/sol-comparison-2026-12-04.md";
+const EVIDENCE = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/";
 export const FEATURED_SUITE_ID = "dolphinbench-pilot-2026-12-03";
 const PRODUCT_SUITE_ID = "longmemeval-oracle-shared-replay-15";
 const REPLAY_REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/product-comparison-2026-12-04.md";
+const PRODUCTS = { lobu: "Lobu", hindsight: "Hindsight", letta: "Letta", supermemory: "Supermemory" };
+
+function evidence(file) {
+  return JSON.parse(readFileSync(new URL(`../docs/${file}`, import.meta.url), "utf8"));
+}
+
+function verifyVerdicts(verdicts, correct, count) {
+  if (verdicts.length !== count || verdicts.some((value) => typeof value !== "boolean") ||
+      verdicts.filter(Boolean).length !== correct) {
+    throw new Error("Published Sol verdicts do not match their counts");
+  }
+}
 
 function system(id, label, correct, count, retrievalRecall = null) {
   if (!Number.isInteger(correct) || !Number.isInteger(count) ||
@@ -25,12 +40,18 @@ function system(id, label, correct, count, retrievalRecall = null) {
 }
 
 export function loadPilotRuns() {
-  const summary = JSON.parse(readFileSync(
-    new URL("../docs/pilot-2026-12-03-summary.json", import.meta.url), "utf8",
-  ));
-  const replay = JSON.parse(readFileSync(
-    new URL("../docs/product-comparison-2026-12-04.json", import.meta.url), "utf8",
-  ));
+  const summary = evidence("pilot-2026-12-03-summary.json");
+  const replay = evidence("product-comparison-2026-12-04.json");
+  const dolphinFile = "dolphinbench-sol-pilot-2026-12-04.json";
+  const replayFile = "longmemeval-sol-replay-2026-12-04.json";
+  const dolphinSol = evidence(dolphinFile);
+  const replaySol = evidence(replayFile);
+  if (dolphinSol.judge !== SOL || replaySol.judge !== SOL ||
+      dolphinSol.answerer !== ANSWERER || replaySol.answerer !== ANSWERER ||
+      replaySol.suite !== replay.suite || replaySol.sourceSha256 !== replay.reportSha256 ||
+      JSON.stringify(replaySol.questionKeys) !== JSON.stringify(replay.questionKeys)) {
+    throw new Error("Sol evidence does not match the published DeepSeek runs");
+  }
   const shared = {
     generatedAt: "2026-12-03",
     generatedAtMs: Date.parse("2026-12-03"),
@@ -50,8 +71,7 @@ export function loadPilotRuns() {
   };
   const webLabels = { none: "No memory", fts: "SQLite FTS5", lobu: "Lobu events" };
   const remote = dolphin["remote-tools"];
-  return [
-    {
+  const product = {
       suiteId: PRODUCT_SUITE_ID,
       suiteLabel: "LongMemEval comparison",
       generatedAt: replay.generatedAt,
@@ -66,14 +86,63 @@ export function loadPilotRuns() {
         + "Scores use exact match after text normalization.",
       reportUrl: REPLAY_REPORT,
       reproduceUrl: REPLAY_REPORT + "#replay",
-      systems: Object.entries({
-        lobu: "Lobu", hindsight: "Hindsight", letta: "Letta", supermemory: "Supermemory",
-      }).map(([id, label]) => {
+      systems: Object.entries(PRODUCTS).map(([id, label]) => {
         const row = replay.systems[id];
         if (row.questions !== 15 || row.modelResponses !== 15) {
           throw new Error(`Incomplete DeepSeek replay evidence for ${id}`);
         }
         return system(id, label, row.correct, row.questions, row.sourceRecall);
+      }),
+  };
+  const dolphinCaseIds = Object.keys(dolphinSol.arms.fts.verdicts);
+  if (dolphinSol.expectedCases !== 40 || dolphinCaseIds.length !== 40) {
+    throw new Error("DolphinBench Sol pilot needs 40 matched cases");
+  }
+  return [
+    product,
+    {
+      ...product,
+      generatedAt: replaySol.created,
+      generatedAtMs: Date.parse(replaySol.created),
+      judge: SOL,
+      scope: "DeepSeek answered 15 temporal questions using saved retrievals from each product. ChatGPT Sol graded the answers without seeing product names.",
+      reportUrl: SOL_REPORT + "#longmemeval",
+      reproduceUrl: SOL_REPORT + "#reproduce",
+      verdictsUrl: EVIDENCE + replayFile,
+      caseIds: replay.questionKeys.map((key) => key.split("::")[1]),
+      systems: product.systems.map(({ systemId: id, systemLabel: label, summary }) => {
+        const row = replaySol.systems[id];
+        if (row.questions !== product.questionCount) {
+          throw new Error(`Incomplete LongMemEval Sol grades for ${id}`);
+        }
+        verifyVerdicts(row.verdicts, row.correct, row.questions);
+        return { ...system(id, label, row.correct, row.questions, summary.retrievalRecall), verdicts: row.verdicts };
+      }),
+    },
+    {
+      ...shared,
+      suiteId: FEATURED_SUITE_ID,
+      suiteLabel: "DolphinBench pilot",
+      generatedAt: dolphinSol.created,
+      generatedAtMs: Date.parse(dolphinSol.created),
+      judge: SOL,
+      selfJudged: false,
+      questionCount: 40,
+      fullQuestionCount: 600,
+      scope: "40 matched tests from the Morgan persona with raw history. ChatGPT Sol applies the DolphinBench rubrics as a substitute judge.",
+      reportUrl: SOL_REPORT + "#dolphinbench",
+      reproduceUrl: SOL_REPORT + "#reproduce",
+      verdictsUrl: EVIDENCE + dolphinFile,
+      caseIds: dolphinCaseIds,
+      systems: Object.entries(dolphinSol.arms).map(([id, row]) => {
+        const [label, method] = dolphinSystems[id];
+        const verdicts = dolphinCaseIds.map((caseId) => row.verdicts[caseId]);
+        if (row.answered !== 40 || Object.keys(row.verdicts).length !== 40 ||
+            row.releaseSha256 !== dolphinSol.arms.fts.releaseSha256 || dolphin[id].retrieval_tests !== 40) {
+          throw new Error(`Incomplete DolphinBench Sol grades for ${id}`);
+        }
+        verifyVerdicts(verdicts, row.passed, row.answered);
+        return { ...system(id, label, row.passed, row.answered, dolphin[id].mean_source_recall_at_k), method, verdicts };
       }),
     },
     {

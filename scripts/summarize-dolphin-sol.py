@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Export benchmark coverage and matched Sol verdicts without publishing transcripts."""
+
+import argparse
+from collections import Counter
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+
+
+MODEL = 'codex/gpt-6.2-sol'
+
+
+def read_json(path):
+    return json.loads(path.read_bytes())
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def summarize(capture, grade_root):
+    run = read_json(capture / 'run.json')
+    grade_run = read_json(grade_root / 'grade-run.json')
+    if (grade_run['model'] != MODEL or run['release'] != grade_run['release']
+            or digest(run) != grade_run['runSha256']):
+        raise ValueError('Judge evidence belongs to a different model or answer run')
+    adapter = run['configuration']['adapter']
+    if adapter['runtime']['model'] != 'opencode-go/deepseek-v4.1-flash':
+        raise ValueError('The answerer was not DeepSeek V4.1 Flash')
+
+    verdicts = {}
+    for path in sorted((grade_root / 'grades').glob('*/*.json')):
+        persona, case_id = path.parent.name, path.stem
+        answer = read_json(capture / 'tests' / persona / path.name)
+        if answer['row']['persona'] != persona or answer['row']['test_id'] != case_id:
+            raise ValueError('Evidence belongs to a different case')
+        grade = read_json(path)
+        checks = grade['checks']
+        if not checks or any(type(check['passed']) is not bool for check in checks):
+            raise ValueError('An incomplete grade cannot become a published verdict')
+        if any(check.get('messages') for check in checks) and grade['settings'].get('model') != MODEL:
+            raise ValueError('A modeled verdict used a different judge')
+        verdicts[f'{persona}/{case_id}'] = all(check['passed'] for check in checks)
+
+    checkpoints = {}
+    for path in sorted((capture / 'checkpoints').glob('*.json')):
+        saved = read_json(path)
+        checkpoints[path.stem] = saved.get('events', saved.get('count'))
+    return {
+        'releaseSha256': run['release'],
+        'runSha256': digest(run),
+        'answered': len(list((capture / 'tests').glob('*/*.json'))),
+        'passed': sum(verdicts.values()),
+        'gradingCoverage': dict(sorted(Counter(case.split('/')[0] for case in verdicts).items())),
+        'historiesByPersona': checkpoints,
+        'verdicts': verdicts,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--case-count', type=int, choices=[40, 600], required=True)
+    parser.add_argument('--arm', action='append', nargs=3, required=True, metavar=('ID', 'CAPTURE', 'GRADES'))
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    arms = {}
+    shared = None
+    for identifier, capture, grades in args.arm:
+        if identifier in arms:
+            parser.error(f'Duplicate arm: {identifier}')
+        row = summarize(Path(capture), Path(grades))
+        verdicts = set(row['verdicts'])
+        fingerprint = row['releaseSha256'], verdicts
+        if row['answered'] != args.case_count or len(verdicts) != args.case_count:
+            parser.error(f'Incomplete matched coverage for {identifier}')
+        if shared is not None and shared != fingerprint:
+            parser.error('Arms must use the same release and case IDs')
+        shared = fingerprint
+        arms[identifier] = row
+    args.output.write_text(json.dumps({
+        'created': datetime.now(timezone.utc).isoformat(),
+        'answerer': 'opencode-go/deepseek-v4.1-flash',
+        'judge': MODEL,
+        'expectedCases': args.case_count,
+        'arms': arms,
+    }, indent=2) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()

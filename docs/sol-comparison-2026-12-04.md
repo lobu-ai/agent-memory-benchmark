@@ -1,0 +1,55 @@
+# DeepSeek answers graded by ChatGPT Sol
+
+DeepSeek V4.1 Flash answered through OpenCode Go. ChatGPT GPT-6.2 Sol graded the recorded answers through Codex with medium reasoning. The verdict exports contain matched case IDs, pass or fail values, and input checksums.
+
+## DolphinBench
+
+The pilot covers 40 of 600 tests, all from the Morgan persona. Each arm has the same 3,400 raw history events and the same tests. The evaluation combines upstream mechanical checks with the upstream LLM rubrics routed to ChatGPT Sol. This comparison uses raw-history ingestion and a substitute for the upstream Azure GPT-5.6 Sol judge. It falls outside the official submission protocol.
+
+| System | Retrieval | Passed |
+| --- | --- | ---: |
+| SQLite FTS5 | One-shot top eight | 25 / 40 |
+| Lobu | One-shot top eight | 21 / 40 |
+| SQLite FTS5 | Local search tools | 33 / 40 |
+| Lobu | Memory tools | 33 / 40 |
+
+See the [per-test verdicts](dolphinbench-sol-pilot-2026-12-04.json) and [original pilot methods](pilot-2026-12-03.md). The public leaderboard shows the matched pilot. The full raw-history comparison uses 13,539 events per arm across Morgan, Alex, and Riley, with all 600 tests per arm.
+
+## LongMemEval
+
+| System | Correct | Source recall |
+| --- | ---: | ---: |
+| Lobu | 15 / 15 | 100.0% |
+| Supermemory | 15 / 15 | 100.0% |
+| Letta | 14 / 15 | 100.0% |
+| Hindsight | 12 / 15 | 98.7% |
+
+This is a replay of 15 temporal questions using saved top-eight retrievals. Sol saw the public questions, gold answers, and model answers. Batches interleaved products and omitted product names. A fresh benchmark run would also rebuild the stores and measure ingestion and retrieval.
+
+See the [per-question verdicts](longmemeval-sol-replay-2026-12-04.json) and [DeepSeek replay and exact-match scores](product-comparison-2026-12-04.md).
+
+## Reproduce
+
+Use a Codex CLI that can run `gpt-6.2-sol` from an authenticated ChatGPT session. Set `BENCH_CODEX_BIN` if that CLI is outside your path.
+
+For DolphinBench, use the pinned upstream checkout and the config of the captured answer run. Reuse the same sample flags if grading the 40-case pilot. Omit the sample flags to grade a run of all 600 cases. The grader writes a separate directory and can resume from saved verdicts.
+
+```sh
+python3 scripts/run-dolphin-full.py evaluate \
+  --upstream /path/to/dolphinbench --config /path/to/capture-config.json \
+  --pilot-personas morgan --pilot-tests 40 --raw-history \
+  --confirm-paid-calls --judge-model codex/gpt-6.2-sol \
+  --grade-existing /path/to/sol-grades
+
+python3 scripts/summarize-dolphin-sol.py --case-count 40 \
+  --arm fts /path/to/fts-capture /path/to/fts-sol-grades \
+  --arm lobu /path/to/lobu-capture /path/to/lobu-sol-grades \
+  --output /path/to/verdicts.json
+```
+
+For LongMemEval, first [reproduce the replay](product-comparison-2026-12-04.md#replay). The grading script binds verdicts to the exact archived DeepSeek report. A new independent replay requires a manifest generated from that replay.
+
+```sh
+python3 scripts/regrade-longmemeval-sol.py /path/to/archived-replay-report.json \
+  --work-dir /path/to/sol-cache --output /path/to/verdicts.json
+```
