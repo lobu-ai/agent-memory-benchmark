@@ -28,6 +28,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadPilotRuns } from "./pilot-runs.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RESULTS_DIR = resolve(__dirname, "..", "results");
@@ -37,6 +38,18 @@ const OUT_FILE = join(OUT_DIR, "data.json");
 
 // Judge metadata, in display order.
 const JUDGE_META = {
+  "opencode-go/deepseek-v4.1-flash": {
+    label: "DeepSeek V4.1 Flash (substitute)",
+  },
+  deterministic: {
+    label: "Deterministic graders",
+  },
+  "normalized-exact": {
+    label: "Normalized exact match",
+  },
+  "substring-proxy": {
+    label: "Substring match",
+  },
   "claude-sonnet-4-6": {
     label: "claude-sonnet-4-6 (independent)",
     note: "cross-family judge — independent of the glm-5.1 answerer, so no self-grading. Same rubric as the other judges; runs via the Claude Code CLI (scripts/regrade-claude-judge.mjs).",
@@ -119,6 +132,7 @@ function answererModel(config) {
 function modelFamily(model) {
   const m = String(model || "").toLowerCase();
   if (!m) return null;
+  if (m.includes("deepseek")) return "deepseek";
   if (m.includes("grok")) return "grok";
   if (m.includes("glm")) return "glm";
   if (m.includes("claude")) return "claude";
@@ -211,6 +225,8 @@ function parseReport(json, filename) {
     generatedAtMs: generatedAt ? Date.parse(generatedAt) || 0 : 0,
     topK: num(config.topK),
     trials: num(config.trials),
+    answerMatch: config.answerMatch,
+    incomplete: Boolean(json.failures?.length),
     systems,
   };
 }
@@ -251,7 +267,12 @@ function main() {
   }
 
   // Each board entry is a report tagged with the judge that graded it.
-  const boardReports = [];
+  const boardReports = reports
+    .filter((r) => !r.incomplete && r.systems.length && (
+      r.answerMatch === "normalized-exact" ||
+      (r.answerMatch === "substring-proxy" && modelFamily(r.answererModel) === "deepseek")
+    ))
+    .map((r) => ({ ...r, judge: r.answerMatch }));
 
   // Judge boards: verdict files override answerAccuracy on their
   // source report; every other metric stays the source run's own number.
@@ -454,6 +475,21 @@ function main() {
       });
     }
   }
+
+  // Preserve archived boards, whose original captures may no longer be in
+  // results/. Regenerate the native pilot entries from their evidence.
+  const pilots = loadPilotRuns();
+  const currentKeys = new Set([...runs, ...pilots].map(comboKey));
+  if (existsSync(OUT_FILE)) {
+    const previous = JSON.parse(readFileSync(OUT_FILE, "utf8"));
+    const pilotIds = new Set(pilots.map((run) => run.suiteId));
+    for (const run of previous.runs) {
+      if (!pilotIds.has(run.suiteId) && !currentKeys.has(comboKey(run))) {
+        runs.push(run);
+      }
+    }
+  }
+  runs.push(...pilots);
 
   // Sort runs: suiteId asc, then answererModel asc, then judge in
   // JUDGE_META order (independent judges first).

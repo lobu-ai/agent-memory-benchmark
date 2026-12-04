@@ -173,10 +173,12 @@ Required repository secrets (Settings → Secrets and variables → Actions):
 
 | Secret | Used for |
 |---|---|
-| `Z_AI_API_KEY` | the shared answerer (glm-5.1) + Hindsight's internal LLM |
+| `OPENCODE_GO_API_KEY` | the shared DeepSeek V4.1 Flash answerer |
+| `Z_AI_API_KEY` | Hindsight's internal LLM |
 | `SUPERMEMORY_API_KEY` | Supermemory self-hosted binary (any value for local) |
 
 ```bash
+gh secret set OPENCODE_GO_API_KEY -R lobu-ai/agent-memory-benchmark
 gh secret set Z_AI_API_KEY -R lobu-ai/agent-memory-benchmark
 gh secret set SUPERMEMORY_API_KEY -R lobu-ai/agent-memory-benchmark
 ```
@@ -197,6 +199,6 @@ MIT.
 
 ## Additional published benchmarks
 
-See [native DolphinBench and LongMemEval V2 integrations](docs/upstream-benchmarks.md) for supported adapters, pinned upstream contracts, exact run commands, OpenCode/DeepSeek reader support, and remaining limitations. LongMemEval V1 remains supported by the existing harness. New control runs are local diagnostics and are not published rankings.
+The [public benchmark dashboard](https://lobu-ai.github.io/agent-memory-benchmark/) shows the DeepSeek V4.1 Flash DolphinBench and LongMemEval V2 pilots alongside historical boards. The [pilot report](docs/pilot-2026-12-03.md) records the test coverage and grading. See the [native integrations](docs/upstream-benchmarks.md) for the pinned upstream contracts and reproduction commands.
 
 The [Lobu 25 verification report](docs/lobu-25.0.0-benchmark-verification-2026-12-03.md) records the runtime upgrade, scoped retrieval checks and separate complete-state/prefix comparisons. Both `read_knowledge(query=...)` and `search_memory` support ranked retrieval; query reads return bounded payloads, so the new raw/hybrid paths expand exact IDs before applying an explicit reader representation. The [earlier report](docs/benchmark-verification-2026-12-03.md) retains bounded-read results and the unaffected Dolphin smoke.

@@ -28,15 +28,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: latest }
-      - name: Rebuild leaderboard data from committed results
-        # Only rebuild when results exist, so an empty results/ never clobbers
-        # the committed data.json that the site ships.
-        run: |
-          if ls results/*.json >/dev/null 2>&1; then
-            bun website/build-data.mjs
-          else
-            echo "no committed results; keeping existing website/public/data.json"
-          fi
+      - name: Rebuild leaderboard data from committed evidence
+        run: bun website/build-data.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5.0.0
         with:

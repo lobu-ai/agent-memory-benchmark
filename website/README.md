@@ -29,13 +29,10 @@ bun website/build-data.mjs
 node website/build-data.mjs
 ```
 
-This scans `results/*.json`, extracts the leaderboard summary for each system,
-groups runs by `suiteId` (marking the latest run per suite), and writes
-`website/public/data.json`. It is defensive: malformed or partial reports are
-skipped with a warning, and missing metric fields render as `—`.
-
-> Note: `results/*.json` is gitignored, so `public/data.json` is the committed
-> source of truth the site ships. Regenerate and commit it when results change.
+The builder reads the committed DeepSeek pilot summary from `docs/`, rebuilds
+available harness boards from `results/`, and carries forward archived boards
+from the committed `public/data.json` snapshot. Regenerate and commit the
+snapshot when results change.
 
 ## Serve / preview locally
 
@@ -69,6 +66,3 @@ served from any CDN or copied verbatim.
 - A methodology blurb, a reproduce command, and a footer with the generated-at
   timestamp and answerer model.
 - A graceful "no results yet" state when `results/` is empty.
-
-The `GitHub` link in the header is a placeholder (`https://github.com/`) — point
-`#gh-link` in `index.html` at the real repo when publishing.

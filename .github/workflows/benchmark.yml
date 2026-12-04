@@ -5,7 +5,8 @@ name: benchmark
 # comparable over time.
 #
 # Required repository secrets:
-#   Z_AI_API_KEY          answerer (glm-5.1) + Hindsight's internal LLM
+#   OPENCODE_GO_API_KEY   shared DeepSeek V4.1 Flash answerer
+#   Z_AI_API_KEY          Hindsight's internal LLM
 #   MEM0_API_KEY          Mem0 (optional; local OSS lib otherwise)
 #   SUPERMEMORY_API_KEY   Supermemory (self-hosted binary)
 #
@@ -49,10 +50,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Prepare the shared DeepSeek answerer
+        env:
+          OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+        run: |
+          if [ -z "$OPENCODE_GO_API_KEY" ]; then
+            echo "::error::Set the repository's OPENCODE_GO_API_KEY to run the shared DeepSeek answerer."
+            exit 1
+          fi
+          jq --slurpfile reader configs/answerers/deepseek-v4.1-flash.json \
+            '.answerer = $reader[0]' \
+            "configs/$CONFIG" > "$RUNNER_TEMP/benchmark-config.json"
+
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: latest }
       - uses: actions/setup-node@v4
-        with: { node-version: "22" }
+        with: { node-version: "26" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
 
@@ -80,7 +93,7 @@ jobs:
           HINDSIGHT_API_RETAIN_LLM_MODEL: glm-5.1
         run: |
           nohup hindsight-api --port 8888 > hindsight.log 2>&1 &
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8888/health)" = "200" ] && break
             sleep 5
           done
@@ -95,7 +108,7 @@ jobs:
         run: |
           mkdir -p "$LOBU_DATA_DIR"
           nohup lobu run --port 8799 > lobu.log 2>&1 &
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8799/health)" = "200" ] && break
             sleep 5
           done
@@ -103,7 +116,7 @@ jobs:
           # /health can go green before the install bootstrap (migrations + org
           # provisioning) finishes, so local-init may 4xx briefly — retry it.
           INIT=""
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             INIT=$(curl -s -X POST http://localhost:8799/api/local-init -H 'X-Lobu-Client: lobu-cli')
             echo "$INIT" | python3 -c 'import sys,json;b=json.load(sys.stdin);assert b.get("device_token") and (b.get("organization") or {}).get("slug")' 2>/dev/null && break
             INIT=""; sleep 5
@@ -122,10 +135,10 @@ jobs:
       # --- Run the benchmark ---------------------------------------------------
       - name: Run benchmark
         env:
-          Z_AI_API_KEY: ${{ secrets.Z_AI_API_KEY }}
+          OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
           MEM0_API_KEY: ${{ secrets.MEM0_API_KEY }}
           SUPERMEMORY_API_KEY: ${{ secrets.SUPERMEMORY_API_KEY }}
-        run: bun run scripts/run.ts --config "configs/$CONFIG"
+        run: bun run scripts/run.ts --config "$RUNNER_TEMP/benchmark-config.json"
 
       - name: Regenerate leaderboard data
         run: bun website/build-data.mjs

@@ -5,11 +5,11 @@
   "topK": 8,
   "answerer": {
     "type": "openai-compatible",
-    "model": "glm-5.1",
-    "baseUrl": "https://api.z.ai/api/coding/paas/v4/",
-    "apiKeyEnv": "Z_AI_API_KEY",
+    "model": "deepseek-v4.1-flash",
+    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+    "apiKeyEnv": "OPENCODE_GO_API_KEY",
     "temperature": 0,
-    "maxTokens": 1024
+    "maxTokens": 8000
   },
   "systems": [
     {

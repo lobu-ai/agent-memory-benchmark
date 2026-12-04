@@ -1,6 +1,10 @@
 {
-  "builtAt": "2026-06-18T12:10:56.955Z",
+  "builtAt": "2026-12-04T15:24:02.556Z",
   "benchmarks": [
+    {
+      "suiteId": "dolphinbench-pilot-2026-12-03",
+      "suiteLabel": "DolphinBench pilot"
+    },
     {
       "suiteId": "locomo-50",
       "suiteLabel": "Locomo 50"
@@ -8,6 +12,10 @@
     {
       "suiteId": "longmemeval-mixed-60",
       "suiteLabel": "LongMemEval (all 6 categories, 60)"
+    },
+    {
+      "suiteId": "longmemeval-v2-web-pilot-2026-12-03",
+      "suiteLabel": "LongMemEval V2 web pilot"
     },
     {
       "suiteId": "longmemeval-oracle-50",
@@ -22,9 +30,20 @@
     "all answerers (mean±range)",
     "claude-haiku-4-5",
     "glm-4.6",
-    "grok-4.3"
+    "grok-4.3",
+    "opencode-go/deepseek-v4.1-flash"
   ],
   "judges": [
+    {
+      "judgeId": "opencode-go/deepseek-v4.1-flash",
+      "judgeLabel": "DeepSeek V4.1 Flash (substitute)",
+      "note": null
+    },
+    {
+      "judgeId": "deterministic",
+      "judgeLabel": "Deterministic graders",
+      "note": null
+    },
     {
       "judgeId": "glm-4.6",
       "judgeLabel": "glm-4.6",
@@ -42,6 +61,72 @@
     }
   ],
   "runs": [
+    {
+      "generatedAt": "2026-12-03",
+      "generatedAtMs": 1796256000000,
+      "answererModel": "opencode-go/deepseek-v4.1-flash",
+      "reportUrl": "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/pilot-2026-12-03.md",
+      "reproduceUrl": "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/upstream-benchmarks.md#budget-bounded-pilot-run-this-before-any-full-run",
+      "trials": 1,
+      "suiteId": "dolphinbench-pilot-2026-12-03",
+      "suiteLabel": "DolphinBench pilot",
+      "judge": "opencode-go/deepseek-v4.1-flash",
+      "selfJudged": true,
+      "questionCount": 40,
+      "scope": "40 sampled Morgan tests with raw history and a substitute judge. The exploratory remote Postgres arm passed 7/10 before it was stopped to stay within budget.",
+      "systems": [
+        {
+          "systemId": "fts",
+          "systemLabel": "SQLite FTS5 · one-shot",
+          "summary": {
+            "passedCount": 26,
+            "questionCount": 40,
+            "answerAccuracy": 0.65,
+            "retrievalRecall": 0.5375
+          }
+        },
+        {
+          "systemId": "lobu",
+          "systemLabel": "Lobu · one-shot",
+          "summary": {
+            "passedCount": 23,
+            "questionCount": 40,
+            "answerAccuracy": 0.575,
+            "retrievalRecall": 0.4208
+          }
+        },
+        {
+          "systemId": "fts-tools",
+          "systemLabel": "SQLite FTS5 · tools",
+          "summary": {
+            "passedCount": 35,
+            "questionCount": 40,
+            "answerAccuracy": 0.875,
+            "retrievalRecall": 0.9333
+          }
+        },
+        {
+          "systemId": "lobu-tools",
+          "systemLabel": "Lobu · tools",
+          "summary": {
+            "passedCount": 35,
+            "questionCount": 40,
+            "answerAccuracy": 0.875,
+            "retrievalRecall": 0.8042
+          }
+        },
+        {
+          "systemId": "device-sqlite",
+          "systemLabel": "Paired Mac mini SQLite FTS5 · tools",
+          "summary": {
+            "passedCount": 35,
+            "questionCount": 40,
+            "answerAccuracy": 0.875,
+            "retrievalRecall": 0.9708
+          }
+        }
+      ]
+    },
     {
       "suiteId": "locomo-50",
       "suiteLabel": "Locomo 50",
@@ -2350,6 +2435,53 @@
             "max": 0.0071090047393364926,
             "stdev": 0,
             "n": 1
+          }
+        }
+      ]
+    },
+    {
+      "generatedAt": "2026-12-03",
+      "generatedAtMs": 1796256000000,
+      "answererModel": "opencode-go/deepseek-v4.1-flash",
+      "reportUrl": "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/pilot-2026-12-03.md",
+      "reproduceUrl": "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/upstream-benchmarks.md#budget-bounded-pilot-run-this-before-any-full-run",
+      "trials": 1,
+      "suiteId": "longmemeval-v2-web-pilot-2026-12-03",
+      "suiteLabel": "LongMemEval V2 web pilot",
+      "judge": "deterministic",
+      "selfJudged": false,
+      "topK": 8,
+      "questionCount": 100,
+      "scope": "100 web questions with deterministic grading. The identical SQLite repeat scored 34/100 with 13 changed verdicts.",
+      "systems": [
+        {
+          "systemId": "none",
+          "systemLabel": "No memory",
+          "summary": {
+            "passedCount": 17,
+            "questionCount": 100,
+            "answerAccuracy": 0.17,
+            "retrievalRecall": null
+          }
+        },
+        {
+          "systemId": "fts",
+          "systemLabel": "SQLite FTS5",
+          "summary": {
+            "passedCount": 33,
+            "questionCount": 100,
+            "answerAccuracy": 0.33,
+            "retrievalRecall": null
+          }
+        },
+        {
+          "systemId": "lobu",
+          "systemLabel": "Lobu events",
+          "summary": {
+            "passedCount": 34,
+            "questionCount": 100,
+            "answerAccuracy": 0.34,
+            "retrievalRecall": null
           }
         }
       ]
