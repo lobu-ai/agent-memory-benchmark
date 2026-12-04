@@ -72,6 +72,7 @@ def live_evidence(paths, suite_path):
     systems, sources = {}, {}
     for path in paths:
         raw = path.read_bytes()
+        source_digest = hashlib.sha256(raw).hexdigest()
         report = json.loads(raw)
         config, provenance = report["config"], report["provenance"]
         if (report.get("failures") or report["suiteId"] != suite["id"] or report["suiteVersion"] != suite["version"]
@@ -79,6 +80,16 @@ def live_evidence(paths, suite_path):
                 or provenance["suiteSha256"] != suite_digest or provenance["harnessDirty"] is not False
                 or not provenance["harnessRevision"]):
             raise ValueError(f"Incompatible live report: {path}")
+        sidecar_path = path.with_suffix(".empty-answers")
+        supplemental = {}
+        supplemental_digest = None
+        if sidecar_path.exists():
+            sidecar_bytes = sidecar_path.read_bytes()
+            sidecar = json.loads(sidecar_bytes)
+            if sidecar["sourceSha256"] != source_digest or sidecar["model"] != LIVE_DESCRIPTION or len(report["systems"]) != 1:
+                raise ValueError(f"Empty-context answers belong to a different live report: {path}")
+            supplemental = sidecar["answers"]
+            supplemental_digest = hashlib.sha256(sidecar_bytes).hexdigest()
         for system in report["systems"]:
             product = system["systemId"]
             if product not in LIVE_PRODUCTS or product in systems or not system.get("version") or system.get("mode") != "self-hosted":
@@ -86,14 +97,25 @@ def live_evidence(paths, suite_path):
             questions = matched_questions(system, specs)
             for key, question in questions.items():
                 spec = specs[key]
+                if key in supplemental:
+                    replacement = supplemental.pop(key)
+                    if (question["answer"] != "unknown" or question["retrievedIds"] or question["citedIds"]
+                            or question["answererPromptTokens"] != 0 or question["answererCompletionTokens"] != 0):
+                        raise ValueError(f"Empty-context answer would replace an existing model response: {product} / {key}")
+                    question.update(answer=replacement["answer"], answererPromptTokens=replacement["promptTokens"],
+                                    answererCompletionTokens=replacement["completionTokens"])
                 if (question["prompt"] != spec["prompt"] or question["expectedAnswers"] != spec["expectedAnswers"]
                         or question["expectedSourceStepIds"] != spec["expectedSourceStepIds"]
                         or not isinstance(question["answer"], str) or not question["answer"].strip()
                         or question["answererPromptTokens"] <= 0 or question["answererCompletionTokens"] <= 0):
                     raise ValueError(f"Missing or mismatched DeepSeek answer: {product} / {key}")
+            if supplemental:
+                raise ValueError(f"Empty-context answers include unexpected questions: {path}")
             systems[product] = system
-            sources[product] = {"reportSha256": hashlib.sha256(raw).hexdigest(),
+            sources[product] = {"reportSha256": source_digest,
                                 "harnessRevision": provenance["harnessRevision"], "version": system["version"]}
+            if supplemental_digest:
+                sources[product]["emptyAnswersSha256"] = supplemental_digest
 
     if set(systems) != LIVE_PRODUCTS or len({source["harnessRevision"] for source in sources.values()}) != 1:
         raise ValueError("Live grading requires the same harness revision and all four products")

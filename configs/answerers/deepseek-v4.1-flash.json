@@ -4,5 +4,6 @@
   "baseUrl": "https://opencode.ai/inference/go/openai/v1",
   "apiKeyEnv": "OPENCODE_GO_API_KEY",
   "temperature": 0,
-  "maxTokens": 8000
+  "maxTokens": 8000,
+  "answerWithoutMemory": true
 }

@@ -151,6 +151,7 @@ export interface OpenAiCompatibleAnswererConfig {
   apiKeyEnv: string;
   temperature?: number;
   maxTokens?: number;
+  answerWithoutMemory?: boolean;
 }
 
 export interface ExtractiveAnswererConfig {

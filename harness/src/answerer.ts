@@ -606,6 +606,7 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
   private readonly maxTokens: number;
   private readonly description: string;
   private readonly usesOpenCodeGo: boolean;
+  private readonly answerWithoutMemory: boolean;
   // Both the env var name and value are read through closures so they
   // never appear as class fields, which CodeQL otherwise flags as
   // sensitive even when only the name (not the value) is stored.
@@ -622,6 +623,7 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
     this.maxTokens = config.maxTokens ?? 300;
     this.description = `${this.model} via ${this.baseUrl}`;
     this.usesOpenCodeGo = this.baseUrl.startsWith("https://opencode.ai/inference/go/");
+    this.answerWithoutMemory = config.answerWithoutMemory === true;
     const envVar = config.apiKeyEnv;
     this.readApiKey = () => process.env[envVar];
     this.missingKeyError = () =>
@@ -749,7 +751,7 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
     items: RetrievedMemory[],
     contextPrefix?: string
   ): Promise<AnswerResult> {
-    if (items.length === 0) {
+    if (items.length === 0 && !this.answerWithoutMemory) {
       return { answer: "unknown", citedIds: [] };
     }
 

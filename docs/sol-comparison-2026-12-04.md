@@ -62,6 +62,8 @@ python3 scripts/regrade-longmemeval-sol.py /path/to/archived-replay-report.json 
 
 For the live protocol, run each self-hosted adapter from the same clean harness revision on `suites/longmemeval-oracle.50.json` with `configs/answerers/deepseek-v4.1-flash.json` as the shared answerer configuration, one trial, and top eight retrieval. Save the four complete reports and grade them together.
 
+The DeepSeek config requests an answer even when retrieval is empty. For an earlier report that recorded `unknown` without a model call on those cases, run `bun scripts/complete-longmemeval-empty-answers.ts report.json report.empty-answers` before grading. The grader includes the sidecar checksum and checks that each extra answer belongs to an empty retrieval in the exact source report.
+
 ```sh
 python3 scripts/regrade-longmemeval-sol.py /path/to/{lobu,hindsight,letta,supermemory}.json \
   --live-suite suites/longmemeval-oracle.50.json \

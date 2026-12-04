@@ -29,7 +29,7 @@ for await (const line of readline.createInterface({input:process.stdin})) {
  }
  const leaked=JSON.stringify(payload).includes('expectedAnswers') || JSON.stringify(payload).includes('expectedSourceStepIds') || JSON.stringify(payload).includes('evidence_turns') || JSON.stringify(payload).includes('has_answer');
  const failed=leaked || (process.env.FAIL==='1' && action==='retrieve');
- console.log(JSON.stringify({id,ok:!failed,error:leaked?'gold labels exposed':'synthetic outage',result:action==='retrieve'?{items:[{id:'fact',text:'The answer is blue.'}],latencyMs:1}:null}));
+ console.log(JSON.stringify({id,ok:!failed,error:leaked?'gold labels exposed':'synthetic outage',result:action==='retrieve'?{items:process.env.EMPTY==='1'?[]:[{id:'fact',text:'The answer is blue.'}],latencyMs:1}:null}));
 }`);
   return { suitePath, outputDir: join(dir, 'reports'), answerer: { type: 'none' }, systems: [
     { id: 'working', label: 'Working', type: 'command', argv: [process.execPath, adapter] },
@@ -44,17 +44,18 @@ test('gold labels never cross the real subprocess boundary', async () => {
 
 test('the shared DeepSeek answerer handles every system in a comparison', async () => {
   const config = fixture();
-  config.systems.push({ ...config.systems[0]!, id: 'second', label: 'Second' });
+  config.systems.push({ ...config.systems[0]!, id: 'second', label: 'Second', env: { EMPTY: '1' } });
   const answerer = JSON.parse(readFileSync('configs/answerers/deepseek-v4.1-flash.json', 'utf8'));
   const requests: { model: string; path: string }[] = [];
   const server = Bun.serve({
     hostname: '127.0.0.1', port: 0,
     async fetch(request) {
-      const body = await request.json() as { model: string };
+      const body = await request.json() as { model: string; messages: { content: string }[] };
       requests.push({ model: body.model, path: new URL(request.url).pathname });
+      const grounded = body.messages.some(message => message.content.includes('benchmark_id=fact'));
       return Response.json({
         choices: [{ finish_reason: 'stop', message: {
-          content: JSON.stringify({ answer: 'blue', cited_ids: ['fact'] }),
+          content: JSON.stringify(grounded ? { answer: 'blue', cited_ids: ['fact'] } : { answer: 'unknown', cited_ids: [] }),
         } }],
       });
     },
@@ -68,7 +69,7 @@ test('the shared DeepSeek answerer handles every system in a comparison', async 
     };
     process.env.BENCH_TEST_ANSWERER_KEY = 'mock-only';
     const report = await runBenchmark(config);
-    expect(report.systems.map(system => system.summary.answerAccuracy)).toEqual([1, 1]);
+    expect(report.systems.map(system => system.summary.answerAccuracy)).toEqual([1, 0]);
     expect(requests).toEqual(Array(2).fill({
       model: 'deepseek-v4.1-flash', path: '/chat/completions',
     }));
