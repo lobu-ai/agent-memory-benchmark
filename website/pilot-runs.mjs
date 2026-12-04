@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 const REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/pilot-2026-12-03.md";
 const REPRODUCE = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/upstream-benchmarks.md#budget-bounded-pilot-run-this-before-any-full-run";
 const ANSWERER = "opencode-go/deepseek-v4.1-flash";
-export const FEATURED_SUITE_ID = "longmemeval-oracle-shared-replay-15";
+export const FEATURED_SUITE_ID = "dolphinbench-pilot-2026-12-03";
+const PRODUCT_SUITE_ID = "longmemeval-oracle-shared-replay-15";
 const REPLAY_REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/product-comparison-2026-12-04.md";
 
 function system(id, label, correct, count, retrievalRecall = null) {
@@ -51,7 +52,7 @@ export function loadPilotRuns() {
   const remote = dolphin["remote-tools"];
   return [
     {
-      suiteId: FEATURED_SUITE_ID,
+      suiteId: PRODUCT_SUITE_ID,
       suiteLabel: "LongMemEval comparison",
       generatedAt: replay.generatedAt,
       generatedAtMs: Date.parse(replay.generatedAt),
@@ -77,11 +78,12 @@ export function loadPilotRuns() {
     },
     {
       ...shared,
-      suiteId: "dolphinbench-pilot-2026-12-03",
+      suiteId: FEATURED_SUITE_ID,
       suiteLabel: "DolphinBench pilot",
       judge: ANSWERER,
       selfJudged: true,
       questionCount: 40,
+      fullQuestionCount: 600,
       scope: "40 sampled Morgan tests with raw history and a substitute judge. "
         + `The exploratory remote Postgres arm passed ${remote.passed}/${remote.tests_graded} before it was stopped to stay within budget.`,
       systems: Object.entries(dolphinSystems).map(([id, [label, method]]) => {
