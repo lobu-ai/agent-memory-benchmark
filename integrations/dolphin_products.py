@@ -65,6 +65,7 @@ class ProductMemoryHarness(BenchmarkHarness):
         value = super().identity()
         adapter = ROOT / 'adapters' / f'{self.product}_adapter.py'
         value.update(adapter=f'benchmark-{self.product}-v1', product=self.product, ingest_batch=self.batch_size,
+                     product_version=self.options.get('product_version'),
                      product_adapter_sha256={path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                                              for path in (adapter, ROOT / 'adapters/_bench_protocol.py', Path(__file__))})
         return value
