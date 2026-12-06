@@ -319,5 +319,29 @@ class IntegrationTests(unittest.TestCase):
             parse_export(sample)
 
 
+    def test_dolphin_summary_counts_only_repeated_agent_failures_as_failed(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('summarize', ROOT / 'scripts/summarize-dolphin-sol.py')
+        summary = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(summary)
+        with tempfile.TemporaryDirectory() as raw:
+            capture, grades = Path(raw) / 'capture', Path(raw) / 'grades'
+            run = {'release': 'r', 'configuration': {'adapter': {
+                'adapter': 'fts', 'top_k': 8, 'runtime': {'model': 'opencode-go/deepseek-v4.1-flash'}}}}
+            for path, value in {
+                capture / 'run.json': run,
+                grades / 'grade-run.json': {'model': summary.MODEL, 'release': 'r', 'runSha256': summary.digest(run)},
+                capture / 'tests/alex/001.json': {'row': {'persona': 'alex', 'test_id': '001'}},
+                grades / 'grades/alex/001.json': {'checks': [{'passed': True}], 'settings': {}},
+                capture / 'store/usage/tests/alex/002.json': {'status': 'failed', 'failed_attempts': [{}, {}, {}]},
+                capture / 'store/usage/tests/alex/003.json': {'status': 'failed', 'failed_attempts': [{}, {}]},
+                capture / 'store/usage/tests/alex/001.json': {'status': 'completed'},
+            }.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(value))
+            row = summary.summarize(capture, grades)
+            self.assertEqual(row['verdicts'], {'alex/001': True, 'alex/002': False})
+            self.assertEqual((row['answered'], row['agentFailures'], row['passed']), (1, ['alex/002'], 1))
+
 if __name__ == '__main__':
     unittest.main()
