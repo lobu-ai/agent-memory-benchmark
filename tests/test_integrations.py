@@ -318,6 +318,21 @@ class IntegrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_export(sample)
 
+    def test_dolphin_retrieval_replay_scores_rankings_by_complete_retrieval(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('replay', ROOT / 'scripts/replay-dolphin-retrieval.py')
+        replay = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(replay)
+        self.assertEqual(replay.rrf([['a', 'b', 'c'], ['c', 'd']], limit=3), ['c', 'a', 'b'])  # b and d tie; first seen wins
+        self.assertEqual(replay.interleave(['a', 'b', 'c'], ['b', 'x', 'y'], 2, 4), ['a', 'b', 'x', 'y'])
+        rows = {'alex/001': {'need': ['000001', '000002'], 'fts': ['000001', '000002'], 'lobu': ['000002', '000009']},
+                'alex/002': {'need': ['000003'], 'fts': ['000004'], 'lobu': ['000003']},
+                'alex/003': {'need': [], 'fts': [], 'lobu': []}}
+        result = replay.score(rows)
+        self.assertEqual(result['fts top 8'], {'all_needed_retrieved': 1, 'tests': 2, 'mean_recall': 0.5})
+        self.assertEqual(result['lobu top 8'], {'all_needed_retrieved': 1, 'tests': 2, 'mean_recall': 0.75})
+        self.assertEqual(result['fts 8 + lobu 8']['all_needed_retrieved'], 2)
+
     def test_dolphin_comparison_pools_runs_and_matches_tests(self):
         script = ROOT / 'scripts/compare-dolphin-published.py'
         with tempfile.TemporaryDirectory() as raw:
