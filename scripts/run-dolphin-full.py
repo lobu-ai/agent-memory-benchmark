@@ -311,11 +311,13 @@ def align_app_calls(evidence):
     The mock app logs canonical arguments with defaults for optional
     parameters the model omitted (e.g. ``author: null``), while upstream
     grading requires each logged call to equal a conversation call. A logged
-    call is aligned to the next unused conversation call of the same tool whose
-    arguments match the values consumed by the app. For app tools with an empty
-    parameter schema, FastMCP ignores arbitrary model-supplied keys. Strip those
-    keys from the grading copy before linking the receipt. Other arguments must
-    match their logged values. The saved conversation and app log stay intact.
+    call is aligned to an unused conversation call of the same tool whose
+    arguments match the values consumed by the app. FastMCP ignores keys an
+    app tool's closed schema does not declare, so those keys are stripped from
+    the grading copy. It also parses a JSON-text string for a non-string
+    parameter (``"null"`` becomes null, ``"5"`` becomes 5), so such a string
+    matches its parsed value. Other arguments must match their logged values.
+    The saved conversation and app log stay intact.
     """
     import copy
     from harness.submission import check_messages
@@ -327,23 +329,36 @@ def align_app_calls(evidence):
         if not message.get('tool_calls'):
             continue
         settings = message.get('settings', evidence['settings'])
-        no_args = set()
+        declared = {}
         for tool in settings.get('tools', []):
             function = tool.get('function', tool)
             name = function.get('name', '')
             parameters = function.get('parameters', {})
             if (name.startswith(('mcp_dolphinbench_apps_', 'mcp__dolphinbench_apps__'))
-                    and parameters.get('type') == 'object' and parameters.get('properties') == {}
+                    and parameters.get('type') == 'object'
                     and parameters.get('additionalProperties') in (None, False)):
-                no_args.add(name)
+                declared[name] = set(parameters.get('properties') or {})
         for sent in message['tool_calls']:
-            if sent['name'] in no_args:
-                sent['arguments'] = {}
+            if sent['name'] in declared and isinstance(sent['arguments'], dict):
+                sent['arguments'] = {key: value for key, value in sent['arguments'].items()
+                                     if key in declared[sent['name']]}
     transcript = check_messages(row['messages'], 'alignment')
     calls = row['app_calls']
+
+    def consumed(logged, value):
+        if logged == value:
+            return True
+        if isinstance(value, str) and not isinstance(logged, str):
+            try:
+                return json.loads(value) == logged
+            except ValueError:
+                return False
+        return False
+
     candidates = [[i for i, sent in enumerate(transcript) if sent['tool'] == call['tool']
                    and isinstance(call.get('args'), dict)
-                   and all(key in call['args'] and call['args'][key] == value for key, value in sent['args'].items())]
+                   and all(key in call['args'] and consumed(call['args'][key], value)
+                           for key, value in sent['args'].items())]
                   for call in calls]
     # Parallel tool calls can be logged in a different order than they were
     # sent, so pair them one-to-one (augmenting paths), not first come first

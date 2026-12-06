@@ -331,6 +331,43 @@ assert [call['args'] for call in aligned['app_calls']] == [{'repo': 'docs', 'sta
 grading_calls(aligned, 'fixture')
 ''')
 
+    def test_dolphin_grading_matches_parsed_strings_and_ignores_undeclared_keys(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+import runpy
+from harness.submission import grading_calls, SubmissionError
+
+align_app_calls = runpy.run_path('scripts/run-dolphin-full.py')['align_app_calls']
+name = 'mcp_dolphinbench_apps_list_inbox'
+settings = {'model': 'fixture', 'tools': [{'type': 'function', 'function': {'name': name, 'parameters': {
+    'type': 'object', 'properties': {'folder': {}, 'limit': {}, 'author': {'default': None}}}}}]}
+usage = {'input_tokens': 1, 'output_tokens': 1}
+
+def capture(arguments, logged):
+    messages = [
+        {'role': 'user', 'content': 'Check mail.'},
+        {'role': 'assistant', 'usage': usage, 'settings': settings,
+         'tool_calls': [{'id': 'a', 'name': name, 'arguments': arguments}]},
+        {'role': 'tool', 'tool_call_id': 'a', 'content': '[]'},
+        {'role': 'assistant', 'usage': usage, 'content': 'Nothing new.'},
+    ]
+    return {'settings': settings, 'row': {'messages': messages, 'app_calls': [
+        {'tool': 'list_inbox', 'args': logged, 'result': []}]}}
+
+# FastMCP parses "null" and "20" and drops include_body, which list_inbox does not declare.
+sent = {'folder': 'inbox', 'limit': '20', 'author': 'null', 'include_body': 'true'}
+aligned = align_app_calls(capture(sent, {'folder': 'inbox', 'limit': 20, 'author': None}))['row']
+assert aligned['app_calls'][0]['args'] == {'folder': 'inbox', 'limit': '20', 'author': 'null'}
+grading_calls(aligned, 'fixture')
+# A string the app did not parse into the logged value still does not match.
+try:
+    grading_calls(align_app_calls(capture({'folder': 'inbox', 'limit': '20'},
+                                           {'folder': 'archive', 'limit': 20}))['row'], 'fixture')
+except SubmissionError:
+    pass
+else:
+    raise AssertionError('A different folder was credited to the sent call')
+''')
+
     def test_isolated_opencode_env_never_writes_the_key_to_config(self):
         self.run_contract('DOLPHINBENCH_ROOT', r'''
 from pathlib import Path
