@@ -446,6 +446,33 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(row['verdicts'], {'alex/001': True, 'alex/002': False})
             self.assertEqual((row['answered'], row['agentFailures'], row['passed']), (1, ['alex/002'], 1))
 
+    def test_dolphin_summary_reads_grades_written_by_a_product_answer_run(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('summarize', ROOT / 'scripts/summarize-dolphin-sol.py')
+        summary = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(summary)
+        with tempfile.TemporaryDirectory() as raw:
+            capture = Path(raw)
+            run = {'release': 'r', 'configuration': {'adapter': {
+                'adapter': 'benchmark-letta-v1', 'product': 'letta', 'product_version': '0.16.8', 'top_k': 8,
+                'runtime': {'model': 'opencode-go/deepseek-v4.1-flash'}}}}
+            judged = {'passed': True, 'messages': [{'role': 'user', 'content': 'grade'}]}
+            for path, value in {
+                capture / 'run.json': run,
+                capture / 'checkpoints/alex.json': {'run_id': 'x', 'product': 'letta', 'messages': 5011},
+                capture / 'tests/alex/001.json': {'row': {'persona': 'alex', 'test_id': '001'}},
+                capture / 'grades/alex/001.json': {'checks': [judged], 'settings': {'model': summary.MODEL}},
+            }.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(value))
+            row = summary.summarize(capture, capture)
+            self.assertEqual((row['product'], row['historiesByPersona'], row['verdicts']),
+                             ('letta', {'alex': 5011}, {'alex/001': True}))
+            (capture / 'grades/alex/001.json').write_text(json.dumps(
+                {'checks': [judged], 'settings': {'model': 'another-judge'}}))
+            with self.assertRaises(ValueError):
+                summary.summarize(capture, capture)
+
     def test_dolphin_launcher_process_workers_isolate_global_state_and_report_failures(self):
         import importlib.util
         import time

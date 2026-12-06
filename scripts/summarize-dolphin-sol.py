@@ -24,10 +24,14 @@ def digest(value):
 
 def summarize(capture, grade_root):
     run = read_json(capture / 'run.json')
-    grade_run = read_json(grade_root / 'grade-run.json')
-    if (grade_run['model'] != MODEL or run['release'] != grade_run['release']
-            or digest(run) != grade_run['runSha256']):
-        raise ValueError('Judge evidence belongs to a different model or answer run')
+    # Grades are either a separate judge run over saved answers (grade-run.json
+    # names the judge and answer run) or written by the answer run itself, in
+    # which case every modeled verdict below must name the judge.
+    if grade_root.resolve() != capture.resolve():
+        grade_run = read_json(grade_root / 'grade-run.json')
+        if (grade_run['model'] != MODEL or run['release'] != grade_run['release']
+                or digest(run) != grade_run['runSha256']):
+            raise ValueError('Judge evidence belongs to a different model or answer run')
     adapter = run['configuration']['adapter']
     if adapter['runtime']['model'] != 'opencode-go/deepseek-v4.1-flash':
         raise ValueError('The answerer was not DeepSeek V4.1 Flash')
@@ -63,11 +67,14 @@ def summarize(capture, grade_root):
     checkpoints = {}
     for path in sorted((capture / 'checkpoints').glob('*.json')):
         saved = read_json(path)
-        checkpoints[path.stem] = saved.get('events', saved.get('count'))
+        # SQLite FTS: events; Lobu: count; products: delivered messages.
+        checkpoints[path.stem] = saved.get('events', saved.get('count', saved.get('messages')))
     return {
         'releaseSha256': run['release'],
         'runSha256': digest(run),
         'adapter': adapter['adapter'],
+        'product': adapter.get('product'),
+        'productVersion': adapter.get('product_version'),
         'runtimeVersion': adapter.get('lobu_runtime'),
         'topK': adapter['top_k'],
         'answered': len(list((capture / 'tests').glob('*/*.json'))),
