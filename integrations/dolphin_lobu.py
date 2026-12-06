@@ -146,7 +146,18 @@ class LobuMemoryHarness(BenchmarkHarness):
         sql = ("SELECT count(*) AS events, max(id) AS max_id, md5(coalesce(string_agg(id::text || ':' || "
                "md5(coalesce(payload_text, '')) || ':' || coalesce(supersedes_event_id::text, ''), ',' ORDER BY id), '')) "
                "AS digest FROM events WHERE metadata->>'agent_id' = '" + scope + "'")
-        result = client.post('/api/' + client.org + '/query_sql', {'sql': sql, 'limit': 1})
+        # Read-only, so a timed-out digest (the query scans every event under
+        # load) is safe to repeat.
+        for attempt in range(1, 5):
+            try:
+                result = client.post('/api/' + client.org + '/query_sql', {'sql': sql, 'limit': 1})
+            except (urllib.error.URLError, TimeoutError) as exc:
+                if attempt == 4:
+                    raise RuntimeError(f'Checkpoint query failed: {exc}') from exc
+            else:
+                if 'timeout' not in str(result.get('error') or '').lower() or attempt == 4:
+                    break
+            time.sleep(5 * attempt)
         if result.get('error') or result.get('has_more') or len(result.get('rows', [])) != 1:
             raise RuntimeError(f'Checkpoint query failed: {result.get("error")}')
         row = result['rows'][0]

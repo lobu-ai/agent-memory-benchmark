@@ -331,6 +331,35 @@ assert [call['args'] for call in aligned['app_calls']] == [{'repo': 'docs', 'sta
 grading_calls(aligned, 'fixture')
 ''')
 
+    def test_lobu_checkpoint_digest_retries_a_timed_out_query(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+from unittest.mock import patch
+from integrations.dolphin_lobu import LobuMemoryHarness
+harness = LobuMemoryHarness.__new__(LobuMemoryHarness)
+harness.tag = 'tag'
+replies = [TimeoutError('timed out'), {'error': 'Query exceeded the 5 second timeout.'},
+           {'rows': [{'events': 3, 'max_id': 9, 'digest': 'abc'}]}]
+
+class Client:
+    org = 'org'
+    def post(self, path, body):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+harness.client = lambda: Client()
+with patch('integrations.dolphin_lobu.time.sleep'):
+    assert harness._digest('alex') == {'scope': 'dolphin-tag-alex', 'events': 3, 'max_id': 9, 'provider_digest': 'abc'}
+replies[:] = [{'error': 'permission denied'}]
+try:
+    harness._digest('alex')
+except RuntimeError:
+    pass
+else:
+    raise AssertionError('A non-timeout query error was accepted')
+''')
+
     def test_dolphin_grading_matches_parsed_strings_and_ignores_undeclared_keys(self):
         self.run_contract('DOLPHINBENCH_ROOT', r'''
 import runpy
