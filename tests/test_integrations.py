@@ -445,6 +445,13 @@ class IntegrationTests(unittest.TestCase):
             row = summary.summarize(capture, grades)
             self.assertEqual(row['verdicts'], {'alex/001': True, 'alex/002': False})
             self.assertEqual((row['answered'], row['agentFailures'], row['passed']), (1, ['alex/002'], 1))
+            # Attempts archived by a reconciliation count toward the three.
+            (capture / 'store/usage/tests/alex/003.json').write_text(json.dumps(
+                {'status': 'inflight', 'failed_attempts': [{}]}))
+            (capture / 'store/reconciled/tests/alex').mkdir(parents=True)
+            (capture / 'store/reconciled/tests/alex/003-1.json').write_text(json.dumps(
+                {'record': {'status': 'inflight', 'failed_attempts': [{}, {}]}}))
+            self.assertEqual(summary.summarize(capture, grades)['agentFailures'], ['alex/002', 'alex/003'])
 
     def test_dolphin_reconcile_retries_only_uncertain_attempts(self):
         import importlib.util

@@ -51,15 +51,19 @@ def summarize(capture, grade_root):
         verdicts[f'{persona}/{case_id}'] = all(check['passed'] for check in checks)
 
     # A test the agent never completed fails, as in upstream's official runs.
-    # Only an adapter usage record of repeated failed attempts qualifies; any
-    # other missing answer still leaves coverage incomplete.
+    # Only adapter records of at least three failed attempts qualify, counting
+    # attempts archived by scripts/reconcile-dolphin-attempts.py; any other
+    # missing answer still leaves coverage incomplete.
     agent_failures = []
     for path in sorted(capture.glob('*/usage/tests/*/*.json')):
         persona, case_id = path.parent.name, path.stem
         key = f'{persona}/{case_id}'
         usage = read_json(path)
+        archived = path.parents[3] / 'reconciled/tests' / persona
+        failed = len(usage.get('failed_attempts') or []) + sum(
+            len(read_json(item)['record'].get('failed_attempts') or []) for item in archived.glob(f'{case_id}-*.json'))
         if (key in verdicts or (capture / 'tests' / persona / path.name).exists()
-                or usage.get('status') != 'failed' or len(usage.get('failed_attempts') or []) < 3):
+                or usage.get('status') not in ('failed', 'inflight') or failed < 3):
             continue
         verdicts[key] = False
         agent_failures.append(key)
