@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 from integrations.event_store import EventStore
 from integrations.command_client import CommandClient
@@ -317,6 +318,60 @@ class IntegrationTests(unittest.TestCase):
         sample['info']['outcome'] = 'error'
         with self.assertRaises(ValueError):
             parse_export(sample)
+
+    def test_letta_adapter_keeps_its_archive_and_uploads_in_saved_chunks(self):
+        import http.server
+        import importlib.util
+        import threading
+        calls = []
+
+        class Letta(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                calls.append((self.path, body))
+                if self.path == '/v1/archives/':
+                    reply = {'id': f'archive-{sum(1 for p, _ in calls if p == "/v1/archives/")}'}
+                elif self.path.endswith('/passages/batch'):
+                    reply = {}
+                else:
+                    reply = [{'passage': {'text': '[[benchmark_id:000001]]\nlaunch moved'}, 'score': 1}]
+                data = json.dumps(reply).encode()
+                self.send_response(200)
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_DELETE(self):
+                calls.append((self.path, None))
+                self.send_response(200)
+                self.send_header('Content-Length', '2')
+                self.end_headers()
+                self.wfile.write(b'{}')
+
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Letta)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        with tempfile.TemporaryDirectory() as raw, unittest.mock.patch.dict(os.environ, {
+                'LETTA_BASE_URL': f'http://127.0.0.1:{server.server_port}', 'LETTA_BENCHMARK_STATE_DIR': raw,
+                'LETTA_UPLOAD_CHUNK': '2'}):
+            spec = importlib.util.spec_from_file_location('letta_adapter', ROOT / 'adapters/letta_adapter.py')
+            letta = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(letta)
+            run = {'runId': 'dolphin-x-morgan'}
+            first = letta.action_setup(run)
+            self.assertEqual(letta.action_setup(run), first)
+            steps = [{'id': f'00000{i}', 'content': f'message {i}'} for i in range(1, 6)]
+            letta.action_ingest({**run, 'scenario': {'steps': steps}})
+            result = letta.action_retrieve({**run, 'prompt': 'launch', 'topK': 8})
+            uploads = [len(body['passages']) for path, body in calls if path.endswith('/passages/batch')]
+            self.assertEqual(uploads, [2, 2, 1])
+            self.assertEqual([item['id'] for item in result['items']], ['000001'])
+            self.assertEqual(letta.read_state('dolphin-x-morgan')['passages'], [])
+            letta.action_reset(run)
+            self.assertNotEqual(letta.action_setup(run), first)
+        server.shutdown()
 
     def test_dolphin_retrieval_replay_scores_rankings_by_complete_retrieval(self):
         import importlib.util
