@@ -182,8 +182,9 @@ def main():
                 save(checkpoint, self.adapter.freeze(persona))
                 print(json.dumps({'persona': persona, 'frozen': True}), flush=True)
                 return
-            if marker.exists():
+            if marker.exists() and not getattr(self.adapter, 'resumable_append', False):
                 raise ValueError('Interrupted raw ingestion; use a fresh output directory')
+            # A resumable adapter keeps its own delivery ledger and skips what it already stored.
             marker.parent.mkdir(parents=True, exist_ok=True)
             marker.write_text('started')
             for index, spec in enumerate(release['sessions'], 1):

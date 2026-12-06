@@ -405,6 +405,80 @@ with tempfile.TemporaryDirectory() as temp:
  else: raise AssertionError('Changed frozen state accepted')
 ''')
 
+    def test_dolphin_product_arm_batches_resumes_freezes_and_retrieves(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+import json, sys, tempfile
+from pathlib import Path
+from harness.adapter import Interaction
+from integrations.dolphin_products import ProductMemoryHarness
+
+FAKE = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, %r)
+from adapters._bench_protocol import serve
+state = Path(%r)
+def load(): return json.loads(state.read_text()) if state.exists() else {}
+def save(value): state.write_text(json.dumps(value))
+def setup(payload): data = load(); data.setdefault(payload['runId'], []); save(data)
+def ingest(payload):
+    data = load(); data[payload['runId']] += [[s['id'], s['content']] for s in payload['scenario']['steps']]; save(data)
+    return {'created': len(payload['scenario']['steps'])}
+def retrieve(payload):
+    rows = load().get(payload['runId'], [])
+    hits = [r for r in rows if set(payload['prompt'].lower().split()) & set(r[1].lower().split())]
+    return {'items': [{'id': i, 'text': t} for i, t in hits][:payload['topK']]}
+raise SystemExit(serve({'setup': setup, 'ingest': ingest, 'retrieve': retrieve, 'reset': lambda p: None}))
+"""
+
+with tempfile.TemporaryDirectory() as raw:
+    root = Path(raw)
+    adapter = root / 'fake_adapter.py'
+    adapter.write_text(FAKE % (str(Path.cwd()), str(root / 'product.json')))
+    options = {'product': 'letta', 'runtime_argv': [sys.executable], 'runtime_identity': {'model': 'none'},
+               'top_k': 2, 'ingest_batch': 2, 'adapter_argv': [sys.executable, str(adapter)]}
+    def request(item, message):
+        return Interaction('morgan', 'ingestion', item, message, '2023-01-0' + item[-1], {}, root)
+    history = [('000001', 'launch moved to March'), ('000002', 'offsite in Porto'), ('000003', 'launch party in Lisbon')]
+
+    first = ProductMemoryHarness(options, root / 'run')
+    for item, text in history:
+        first._append(request(item, text), text, {})
+    assert first.delivered('morgan') == {'000001', '000002'}
+
+    # A restart loses the unsent batch but never re-sends a delivered one.
+    second = ProductMemoryHarness(options, root / 'run')
+    assert second.tag == first.tag
+    for item, text in history:
+        second._append(request(item, text), text, {})
+    checkpoint = second.freeze('morgan')
+    stored = json.loads((root / 'product.json').read_text())[second.run_id('morgan')]
+    assert [row[0] for row in stored] == ['000001', '000002', '000003'], stored
+    assert checkpoint['messages'] == 3 and checkpoint['product'] == 'letta'
+    second.verify_checkpoint('morgan', checkpoint)
+    try:
+        second._append(request('000004', 'late'), 'late', {})
+        raise AssertionError('append after freeze was accepted')
+    except PermissionError:
+        pass
+
+    test = Interaction('morgan', 'tests', '001', 'launch plans', '2026-09-14', {}, root)
+    context = second._search(test, readonly=True)
+    assert [c['id'] for c in context] == ['000001', '000003'], context
+    assert context[0]['metadata'] == {'source_interaction_id': '000001'}
+
+    with (root / 'run/benchmark-letta/morgan/ledger.jsonl').open('a') as stream:
+        stream.write(json.dumps({'status': 'delivered', 'ids': ['000009'], 'sha256': 'x'}) + '\n')
+    third = ProductMemoryHarness(options, root / 'run')
+    try:
+        third.verify_checkpoint('morgan', checkpoint)
+        raise AssertionError('a changed ledger passed verification')
+    except ValueError:
+        pass
+    for client in (*first._clients.values(), *second._clients.values(), *third._clients.values()):
+        client.close()
+''')
+
     def test_hermes_chatgpt_profile_login_staging_and_refresh(self):
         # Needs the Lobu Hermes patch (integrations/upstream-patches) applied to DOLPHINBENCH_ROOT.
         upstream = os.environ.get('DOLPHINBENCH_ROOT', '')
