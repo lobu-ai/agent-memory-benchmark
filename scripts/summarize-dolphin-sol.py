@@ -46,6 +46,20 @@ def summarize(capture, grade_root):
             raise ValueError('A modeled verdict used a different judge')
         verdicts[f'{persona}/{case_id}'] = all(check['passed'] for check in checks)
 
+    # A test the agent never completed fails, as in upstream's official runs.
+    # Only an adapter usage record of repeated failed attempts qualifies; any
+    # other missing answer still leaves coverage incomplete.
+    agent_failures = []
+    for path in sorted(capture.glob('*/usage/tests/*/*.json')):
+        persona, case_id = path.parent.name, path.stem
+        key = f'{persona}/{case_id}'
+        usage = read_json(path)
+        if (key in verdicts or (capture / 'tests' / persona / path.name).exists()
+                or usage.get('status') != 'failed' or len(usage.get('failed_attempts') or []) < 3):
+            continue
+        verdicts[key] = False
+        agent_failures.append(key)
+
     checkpoints = {}
     for path in sorted((capture / 'checkpoints').glob('*.json')):
         saved = read_json(path)
@@ -57,6 +71,7 @@ def summarize(capture, grade_root):
         'runtimeVersion': adapter.get('lobu_runtime'),
         'topK': adapter['top_k'],
         'answered': len(list((capture / 'tests').glob('*/*.json'))),
+        'agentFailures': agent_failures,
         'passed': sum(verdicts.values()),
         'gradingCoverage': dict(sorted(Counter(case.split('/')[0] for case in verdicts).items())),
         'historiesByPersona': checkpoints,
@@ -78,7 +93,7 @@ def main():
         row = summarize(Path(capture), Path(grades))
         verdicts = set(row['verdicts'])
         fingerprint = row['releaseSha256'], verdicts
-        if row['answered'] != args.case_count or len(verdicts) != args.case_count:
+        if row['answered'] + len(row['agentFailures']) != args.case_count or len(verdicts) != args.case_count:
             parser.error(f'Incomplete matched coverage for {identifier}')
         if args.case_count == 600 and (row['releaseSha256'] != FULL_RELEASE
                                      or row['historiesByPersona'] != FULL_HISTORY_COUNTS):
