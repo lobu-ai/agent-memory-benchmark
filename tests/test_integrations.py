@@ -446,6 +446,32 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(row['verdicts'], {'alex/001': True, 'alex/002': False})
             self.assertEqual((row['answered'], row['agentFailures'], row['passed']), (1, ['alex/002'], 1))
 
+    def test_dolphin_reconcile_retries_only_uncertain_attempts(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('reconcile', ROOT / 'scripts/reconcile-dolphin-attempts.py')
+        reconcile = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reconcile)
+        with tempfile.TemporaryDirectory() as raw:
+            run = Path(raw)
+            files = {
+                'run.json': {},
+                'tests/alex/001.inflight': {}, 'tests/alex/002.inflight': {}, 'tests/alex/003.inflight': {},
+                'store/usage/tests/alex/002.json': {'status': 'failed', 'failed_attempts': [{}, {}, {}]},
+                'store/usage/tests/alex/003.json': {'status': 'inflight', 'failed_attempts': [
+                    {'cost_usd': 0.002, 'capture_dir': 'a'}, {'cost_usd': None, 'capture_dir': 'b'}]},
+            }
+            for name, value in files.items():
+                (run / name).parent.mkdir(parents=True, exist_ok=True)
+                (run / name).write_text(json.dumps(value))
+            actions = reconcile.plan(run)
+            self.assertEqual([(a['test'], a['action']) for a in actions],
+                             [('alex/001', 'retry'), ('alex/002', 'keep-failed'), ('alex/003', 'retry')])
+            reconcile.apply(actions, 'now')
+            self.assertEqual(sorted(p.name for p in (run / 'tests/alex').iterdir()), ['002.inflight'])
+            self.assertFalse((run / 'store/usage/tests/alex/003.json').exists())
+            archived = json.loads((run / 'store/reconciled/tests/alex/003-1.json').read_text())
+            self.assertEqual((archived['known_cost_usd'], archived['unknown_cost_attempts']), (0.002, ['b']))
+
     def test_dolphin_summary_reads_grades_written_by_a_product_answer_run(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location('summarize', ROOT / 'scripts/summarize-dolphin-sol.py')
