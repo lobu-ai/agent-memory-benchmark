@@ -1039,10 +1039,62 @@ index cce8fef..04ad6d4 100644
                  grading = row["grading"]
                  assertions = source["grade"]["config"]["assertions"]
 diff --git a/harness/submission_capture.py b/harness/submission_capture.py
-index bb02c38..7f07dd3 100644
+index bb02c38..9ae7bb7 100644
 --- a/harness/submission_capture.py
 +++ b/harness/submission_capture.py
-@@ -127,8 +127,15 @@ class Recorder:
+@@ -21,6 +21,33 @@ def _text(content):
+     return content
+ 
+ 
++def _executed_arguments(arguments):
++    """Return tool arguments as Hermes parsed, ran and replayed them.
++
++    Hermes reads arguments with json.loads, so when a model repeats a key the
++    last value is the one that ran and the one the next request replays.
++    """
++    if not isinstance(arguments, str):
++        return arguments
++    try:
++        return load_json(arguments)
++    except SubmissionError as exc:
++        if not str(exc).startswith("Duplicate JSON key"):
++            raise
++        return json.loads(arguments)
++
++
++def _executed_calls(calls):
++    result = []
++    for call in calls:
++        call = copy.deepcopy(call)
++        function = call.get("function", call)
++        if "arguments" in function:
++            function["arguments"] = _executed_arguments(function["arguments"])
++        result.append(call)
++    return result
++
++
+ def chat_messages(raw: list[dict], system_prompt: str | None = None) -> list[dict]:
+     messages = []
+     for item in raw:
+@@ -28,7 +55,7 @@ def chat_messages(raw: list[dict], system_prompt: str | None = None) -> list[dic
+         if kind == "reasoning":
+             continue
+         if kind == "function_call":
+-            call = {"id": item["call_id"], "name": item["name"], "arguments": item["arguments"]}
++            call = {"id": item["call_id"], "name": item["name"], "arguments": _executed_arguments(item["arguments"])}
+             if messages and messages[-1]["role"] == "assistant":
+                 messages[-1].setdefault("tool_calls", []).append(call)
+                 messages[-1] = clean_message(messages[-1])
+@@ -37,6 +64,8 @@ def chat_messages(raw: list[dict], system_prompt: str | None = None) -> list[dic
+         elif kind == "function_call_output":
+             messages.append({"role": "tool", "tool_call_id": item["call_id"], "content": item["output"]})
+         elif "role" in item:
++            if isinstance(item.get("tool_calls"), list):
++                item = {**item, "tool_calls": _executed_calls(item["tool_calls"])}
+             message = clean_message(item)
+             if "content" in message:
+                 message["content"] = _text(message["content"])
+@@ -127,8 +156,17 @@ class Recorder:
                      else:
                          calls.append({"id": call.id, "function": {
                              "name": call.function.name, "arguments": call.function.arguments}})
@@ -1057,6 +1109,8 @@ index bb02c38..7f07dd3 100644
 +                if not content and len(items) == 1 and items[0].get("role") == "assistant":
 +                    content = _text(items[0].get("content"))
 +                assistant = {"role": "assistant", "content": content, "tool_calls": calls}
++            if isinstance(assistant.get("tool_calls"), list):
++                assistant = {**assistant, "tool_calls": _executed_calls(assistant["tool_calls"])}
              answer = clean_message({**assistant, "role": "assistant"})
              answer["duration_ms"] = kwargs["api_duration"] * 1000
              if kwargs.get("usage") is not None:
@@ -1418,7 +1472,7 @@ index 0000000..6b2c9e5
 +if __name__ == "__main__":
 +    unittest.main()
 diff --git a/tests/unit/submissions/test_submission.py b/tests/unit/submissions/test_submission.py
-index c9388e7..d900b3b 100644
+index c9388e7..9c87e08 100644
 --- a/tests/unit/submissions/test_submission.py
 +++ b/tests/unit/submissions/test_submission.py
 @@ -422,6 +422,29 @@ class SubmissionTests(unittest.TestCase):
@@ -1451,7 +1505,7 @@ index c9388e7..d900b3b 100644
  class RecorderTests(unittest.TestCase):
      def test_lazy_tool_expansion_retains_each_response_settings(self):
          first = {"settings": {"model": "fixture", "tools": []},
-@@ -532,6 +555,29 @@ class RecorderTests(unittest.TestCase):
+@@ -532,6 +555,52 @@ class RecorderTests(unittest.TestCase):
              self.assertEqual(result["messages"][-1]["duration_ms"], 1500)
              self.assertEqual(result["messages"][-1]["usage"], USAGE)
  
@@ -1477,6 +1531,29 @@ index c9388e7..d900b3b 100644
 +            result = build_rollout([json.loads(line) for line in lines])
 +            self.assertEqual([m.get("content") for m in result["messages"] if m["role"] == "assistant"],
 +                             ["Creating the deck.", "Done."])
++
++    def test_repeated_tool_argument_keys_are_recorded_as_hermes_ran_them(self):
++        raw = '{"action":"add","content":"first","content":""}'
++        call = {"type": "function_call", "call_id": "call_1", "name": "memory", "arguments": raw}
++        with tempfile.TemporaryDirectory() as directory:
++            recorder = Recorder(Path(directory))
++            first = [{"role": "user", "content": "Remember this."}]
++            second = [*first, call, {"type": "function_call_output", "call_id": "call_1", "output": "error"}]
++            for request_id, request, message in (
++                    ("one", first, SimpleNamespace(content="", tool_calls=[
++                        {"id": "call_1", "function": {"name": "memory", "arguments": raw}}])),
++                    ("two", second, SimpleNamespace(content="Done.", tool_calls=[]))):
++                recorder.observe("pre_api_request", session_id="session", api_request_id=request_id,
++                    model="fixture-model", request={"body": {"model": "fixture-model"}}, request_messages=request)
++                recorder.observe("post_api_request", session_id="session", api_request_id=request_id,
++                    assistant_message=message, usage=dict(USAGE), api_duration=1.0)
++            lines = (Path(directory) / "session.jsonl").read_text().splitlines()
++            result = build_rollout([json.loads(line) for line in lines])
++        self.assertEqual(result["messages"][1]["tool_calls"][0]["arguments"], {"action": "add", "content": ""})
++
++    def test_invalid_tool_arguments_still_fail_recording(self):
++        with self.assertRaises(submission.SubmissionError):
++            chat_messages([{"type": "function_call", "call_id": "one", "name": "memory", "arguments": '{"q": NaN}'}])
 +
  
  class ExporterTests(unittest.TestCase):
