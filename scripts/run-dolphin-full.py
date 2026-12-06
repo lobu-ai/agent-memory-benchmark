@@ -24,6 +24,28 @@ ROOT = Path(__file__).resolve().parents[1]
 PIN = '81cb6f8405b40a9e76089cef650806a80af06ea2'
 
 
+def check_upstream(upstream, patch=None):
+    """Upstream must be the pinned revision, or the pinned revision plus exactly `patch` in one commit."""
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(upstream), *args])
+    if git('status', '--porcelain', '--untracked-files=no').strip():
+        raise ValueError('Upstream has uncommitted changes')
+    head = git('rev-parse', 'HEAD').decode().strip()
+    if patch is None:
+        if head != PIN:
+            raise ValueError('Upstream differs from the tested revision')
+        return
+    if git('rev-parse', 'HEAD^').decode().strip() != PIN:
+        raise ValueError('Commit the upstream patch directly on top of the pinned revision')
+    expected = subprocess.check_output(['git', 'apply', '--numstat', str(patch.resolve())], cwd=upstream)
+    if git('diff', '--numstat', PIN, 'HEAD') != expected:
+        raise ValueError('Upstream commit does not match the recorded patch')
+    check = subprocess.run(['git', 'apply', '--check', '--reverse', str(patch.resolve())], cwd=upstream,
+                           capture_output=True)
+    if check.returncode:
+        raise ValueError('Upstream commit does not match the recorded patch')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stage', choices=['prepare', 'ingest', 'evaluate', 'package'])
@@ -45,6 +67,9 @@ def main():
     parser.add_argument('--raw-history', action='store_true',
         help='Ingest every selected dated history message verbatim without agent processing. '
              'Measures raw-event retrieval outside the upstream submission protocol.')
+    parser.add_argument('--upstream-patch', type=Path,
+        help='Accept upstream as the pinned revision plus exactly this patch, committed on top of it '
+             '(integrations/upstream-patches/). Without it, upstream must be the clean pinned revision.')
     parser.add_argument('--pilot-prefix', type=int,
         help='Pilot only (never a submission): ingest the first N history messages per persona and run only '
              'tests whose load-bearing facts are established entirely within them. Labels select tests; '
@@ -58,14 +83,21 @@ def main():
     if args.answer_exit_file and not args.grade_existing:
         parser.error('--answer-exit-file requires --grade-existing')
     upstream = args.upstream.resolve()
-    revision = subprocess.check_output(['git', '-C', str(upstream), 'rev-parse', 'HEAD'], text=True).strip()
-    dirty = subprocess.check_output(['git', '-C', str(upstream), 'status', '--porcelain', '--untracked-files=no'], text=True).strip()
-    if revision != PIN or dirty:
-        parser.error('Upstream differs from the tested revision')
+    try:
+        check_upstream(upstream, args.upstream_patch)
+    except ValueError as exc:
+        parser.error(str(exc))
     sys.path[:0] = [str(upstream), str(ROOT)]
     import harness.runner as runner_module
     from harness.durable_json import save_json as save
     from harness.submission import load_json
+
+    def workers(self, requested=None):
+        # Upstream's Hermes adapter sets HERMES_HOME and the Hermes binary in
+        # process-wide state for each turn, as upstream's sequential runner
+        # expects. Concurrent turns would read another turn's settings.
+        from harness.adapters.hermes import HermesAdapter
+        return 1 if isinstance(self.adapter, HermesAdapter) else requested
 
     def ingest(self):
         def persona_job(persona, release):
@@ -80,7 +112,8 @@ def main():
                     print(json.dumps({'persona': persona, 'ingested': index, 'of': total}), flush=True)
             save(checkpoint, self.adapter.freeze(persona))
             print(json.dumps({'persona': persona, 'frozen': True}), flush=True)
-        run_parallel([(persona_job, persona, release) for persona, release in self.release.items()])
+        run_parallel([(persona_job, persona, release) for persona, release in self.release.items()],
+                     workers=workers(self))
         self._collect_cost('ingestion')
 
     def evaluate(self):
@@ -102,7 +135,7 @@ def main():
                 done[0] += 1
                 if done[0] % 25 == 0 or done[0] == len(specs):
                     print(json.dumps({'answered' if args.answers_only else 'graded': done[0], 'of': len(specs)}), flush=True)
-        run_parallel([(test_job, persona, spec) for persona, spec in specs], workers=args.test_workers)
+        run_parallel([(test_job, persona, spec) for persona, spec in specs], workers=workers(self, args.test_workers))
         self._collect_cost('tests')
 
     if args.pilot_prefix or args.pilot_personas or args.pilot_tests:

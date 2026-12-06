@@ -405,6 +405,106 @@ with tempfile.TemporaryDirectory() as temp:
  else: raise AssertionError('Changed frozen state accepted')
 ''')
 
+    def test_hermes_chatgpt_profile_login_staging_and_refresh(self):
+        # Needs the Lobu Hermes patch (integrations/upstream-patches) applied to DOLPHINBENCH_ROOT.
+        upstream = os.environ.get('DOLPHINBENCH_ROOT', '')
+        if upstream and not (Path(upstream) / 'harness/adapters/hermes_lobu.py').is_file():
+            self.skipTest('DOLPHINBENCH_ROOT lacks the Lobu Hermes patch')
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+import base64, json, os, stat, sys, tempfile, time
+from pathlib import Path
+from unittest.mock import patch
+import yaml
+
+def token(expires_in):
+    claims = base64.urlsafe_b64encode(json.dumps({'exp': int(time.time() + expires_in)}).encode()).decode().rstrip('=')
+    return f'h.{claims}.s'
+
+def store(home, expires_in):
+    (home / 'auth.json').write_text(json.dumps({'providers': {'openai-codex': {
+        'tokens': {'access_token': token(expires_in), 'refresh_token': 'r'}}}}))
+
+with tempfile.TemporaryDirectory() as raw:
+    root = Path(raw)
+    auth = root / 'auth'
+    auth.mkdir()
+    store(auth, 10 * 3600)
+    python = root / 'python'
+    python.touch()
+    (root / 'hermes').write_text(f'#!{python}\n')
+    os.environ.update({'DOLPHIN_HERMES_AUTH_HOME': str(auth), 'TEST_SOURCE': raw, 'TEST_PYTHON': str(python),
+                       'TEST_APPS': str(python), 'TEST_BASE': 'https://chatgpt.com/backend-api/codex'})
+    import integrations.hermes_chatgpt as chatgpt
+    from reference.execution import hermes_agent
+    options = {'reference': 'hermes-builtin-luna', 'source_env': 'TEST_SOURCE', 'python_env': 'TEST_PYTHON',
+               'app_python_env': 'TEST_APPS', 'base_url_env': 'TEST_BASE'}
+    with patch('harness.adapters.hermes_reference.verify_source', return_value={}), \
+            patch('harness.adapters.hermes_reference.interpreter_identity', return_value={}), \
+            patch('harness.adapters.hermes_reference.verify_dependencies'):
+        adapter = chatgpt.HermesChatGPTAdapter(options, root / 'run')
+    model = yaml.safe_load(adapter.generated_templates['morgan']['config.yaml'])['model']
+    assert (model['provider'], model['base_url'], model['context_length'], model['default']) == (
+        'openai-codex', chatgpt.CODEX_BASE_URL, 272000, 'gpt-5.6-luna'), model
+    identity = adapter.identity()
+    assert identity['chatgpt_subscription']['official'] is False
+    assert 'access_token' not in json.dumps(identity)
+
+    # The login goes only into a turn's container profile, private to the owner.
+    assert hermes_agent.copy_regular_tree is chatgpt.copy_with_login
+    profile = root / 'profile'
+    profile.mkdir()
+    (profile / 'config.yaml').write_text('model: {}\n')
+    staged = root / 'tmp/payload/output/home/profiles/morgan'
+    hermes_agent.copy_regular_tree(profile, staged)
+    assert json.loads((staged / 'auth.json').read_text()) == json.loads((auth / 'auth.json').read_text())
+    assert stat.S_IMODE((staged / 'auth.json').stat().st_mode) == 0o600
+    workspace = root / 'tmp/payload/work'
+    hermes_agent.copy_regular_tree(profile, workspace)
+    assert not (workspace / 'auth.json').exists() and not (profile / 'auth.json').exists()
+
+    # A token valid for two more hours is used as is; Hermes is not started.
+    with patch('subprocess.run') as run:
+        assert chatgpt.refresh_login('unused') == {'token': True, 'refreshed': False}
+        run.assert_not_called()
+
+    # A token close to expiry is refreshed through Hermes, which must leave a fresh one.
+    fake = root / 'fake_hermes.py'
+    fake.write_text('import base64, json, os, sys, time\n'
+        'from pathlib import Path\n'
+        'home = Path(os.environ["HERMES_HOME"])\n'
+        'assert os.environ["CODEX_HOME"].startswith(str(home))\n'
+        'mode = Path(__file__).with_name("mode").read_text()\n'
+        'if mode == "fail": sys.exit("refresh token revoked")\n'
+        'hours = float(mode)\n'
+        'claims = base64.urlsafe_b64encode(json.dumps({"exp": int(time.time() + hours * 3600)}).encode()).decode().rstrip("=")\n'
+        'data = json.loads((home / "auth.json").read_text())\n'
+        'data["providers"]["openai-codex"]["tokens"]["access_token"] = "h." + claims + ".s"\n'
+        '(home / "auth.json").write_text(json.dumps(data))\n'
+        'print(json.dumps({"token": True, "source": "fixture"}))\n')
+    real_run = chatgpt.subprocess.run
+    def fake_run(argv, **kwargs):
+        return real_run([sys.executable, str(fake)], **kwargs)
+    mode = root / 'mode'
+    with patch.object(chatgpt.subprocess, 'run', side_effect=fake_run):
+        store(auth, 600)
+        mode.write_text('10')
+        assert chatgpt.refresh_login('unused')['refreshed'] is True
+        assert chatgpt.access_token_expiry(auth) > time.time() + 9 * 3600
+        store(auth, 600)
+        mode.write_text('1')
+        try:
+            chatgpt.refresh_login('unused')
+            raise AssertionError('a token expiring within two hours was accepted')
+        except RuntimeError as exc:
+            assert 'two hours' in str(exc)
+        mode.write_text('fail')
+        try:
+            chatgpt.refresh_login('unused')
+            raise AssertionError('a failed refresh was accepted')
+        except RuntimeError as exc:
+            assert 'revoked' in str(exc)
+''')
+
 
 if __name__ == '__main__':
     unittest.main()

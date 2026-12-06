@@ -1,0 +1,1483 @@
+diff --git a/examples/configs/hermes-lobu.yaml b/examples/configs/hermes-lobu.yaml
+new file mode 100644
+index 0000000..50f46d7
+--- /dev/null
++++ b/examples/configs/hermes-lobu.yaml
+@@ -0,0 +1,11 @@
++release: ../..
++output: ../../tmp/hermes-lobu-reference
++adapter: harness.adapters.hermes_lobu:HermesLobuAdapter
++options:
++  reference: hermes-lobu-luna
++  source_env: DOLPHINBENCH_HERMES_SOURCE
++  python_env: DOLPHINBENCH_HERMES_PYTHON
++  app_python_env: DOLPHINBENCH_APP_PYTHON
++  base_url_env: AZURE_OPENAI_BASE_URL
++  lobu_url_env: LOBU_BASE_URL
++  lobu_workspace_env: LOBU_WORKSPACE
+diff --git a/examples/lobu_memory_provider/README.md b/examples/lobu_memory_provider/README.md
+new file mode 100644
+index 0000000..af90166
+--- /dev/null
++++ b/examples/lobu_memory_provider/README.md
+@@ -0,0 +1,74 @@
++# Hermes with Lobu memory
++
++This example connects Hermes to [Lobu](https://github.com/lobu-ai/lobu) as its
++external memory provider and runs it through the public participant runner. It
++uses the same pinned Hermes source, patch, model settings, and prompt as the
++[Hermes built-in example](../reference/README.md); only the memory differs.
++
++## What the provider does
++
++`__init__.py` and `plugin.yaml` are a Hermes user memory provider. The adapter
++copies them into each profile's `plugins/lobu/` directory, so the Hermes
++checkout stays identical to the pinned reference.
++
++- **Capture.** Each completed turn is saved as one append-only Lobu event in a
++  scope private to the run and persona. Built-in memory additions are mirrored.
++- **Recall.** Before each model call the provider searches that scope and adds
++  up to eight matches to the message.
++- **Tools.** `lobu_search` and `lobu_read` are always available. `lobu_save` is
++  available during ingestion only.
++- **Ledger.** Every write is recorded in the profile's `lobu/writes.jsonl` with
++  its event ID and exact arguments.
++
++## What the adapter adds
++
++`harness/adapters/hermes_lobu.py` extends the built-in Hermes adapter:
++
++- **Ingestion.** A history message counts as delivered only when the provider
++  wrote a receipt for it. A turn without a receipt stops the run for inspection.
++- **Freeze.** Every recorded write is repeated with its idempotency key until
++  Lobu reports it indexed and searchable. Lobu then reports the scope's event
++  count, highest ID, and content hash. The checkpoint holds that digest and the
++  frozen profile's file hashes.
++- **Tests.** The provider is read-only: no automatic capture, no `lobu_save`.
++  The checkpoint check compares both the profile files and a fresh digest.
++- **Cost.** The phase total is the Hermes agent cost plus the amount you record
++  in `tmp/hermes-lobu-reference/hermes/lobu-costs.json`, for example
++  `{"ingestion": 0, "tests": 0}`. Use zero only when Lobu ran with local
++  embeddings and made no paid model calls. A missing file stops packaging.
++
++## Run
++
++Follow the [built-in example](../reference/README.md) to install the pinned
++Hermes runtime and the app environment, then set:
++
++```bash
++export LOBU_BASE_URL="https://your-lobu-host"   # reachable from the agent container
++export LOBU_WORKSPACE="your-workspace-slug"
++export LOBU_API_TOKEN="..."                     # stays in the environment
++python -m harness.runner prepare --config examples/configs/hermes-lobu.yaml
++python -m unittest tests.unit.runner.test_hermes_lobu
++```
++
++`prepare` and the unit tests make no model or Lobu calls. The full commands
++process all three personas and all 600 tests. Obtain approval for that scope
++and cost first:
++
++```bash
++python -m harness.runner ingest --config examples/configs/hermes-lobu.yaml --confirm-paid-calls
++python -m harness.runner evaluate --config examples/configs/hermes-lobu.yaml --confirm-paid-calls
++python -m harness.runner package --config examples/configs/hermes-lobu.yaml
++```
++
++## Verified scope and remaining limits
++
++- Verified offline: profile generation, scope isolation, receipts, replay
++  protection, read-only evaluation, indexing wait, checkpoint changes, cost
++  accounting, the launcher's environment filter, and the runtime tool check.
++- Not yet verified: a live Hermes turn with this provider, a live Lobu server,
++  the agent container's network path to Lobu, and any paid run. There is no
++  DolphinBench score for this configuration.
++- The provider stores turns as written. It does not extract or consolidate
++  facts, so retrieval quality depends on Lobu's search over those turns.
++- The Modal backend forwards memory endpoints from `lobu.json`; that path has
++  no test.
+diff --git a/examples/lobu_memory_provider/__init__.py b/examples/lobu_memory_provider/__init__.py
+new file mode 100644
+index 0000000..30b3727
+--- /dev/null
++++ b/examples/lobu_memory_provider/__init__.py
+@@ -0,0 +1,351 @@
++"""Lobu memory provider for Hermes Agent.
++
++Install by copying this directory to ``$HERMES_HOME/plugins/lobu/``, setting
++``memory.provider: lobu`` in ``config.yaml``, writing ``$HERMES_HOME/lobu.json``
++and exporting ``LOBU_API_TOKEN``. It uses only the Python standard library.
++
++``lobu.json``::
++
++    {"base_url": "https://lobu.example", "workspace": "acme", "agent_id": "hermes"}
++
++Optional keys: ``auto_recall`` (true), ``auto_capture`` (true),
++``max_recall_results`` (8), ``recall_chars`` (2000), ``api_timeout`` (30) and
++``read_only`` (false).
++
++Every completed turn is saved as one append-only Lobu event in the ``agent_id``
++scope, and built-in memory additions are mirrored. Before each model call the
++provider searches that scope and injects the best matches. The agent can also
++call ``lobu_search``, ``lobu_read`` and ``lobu_save``. Each write is recorded in
++``$HERMES_HOME/lobu/writes.jsonl`` with its event ID and exact arguments, so a
++caller can confirm indexing by repeating the idempotent save.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import logging
++import os
++import re
++import threading
++import urllib.error
++import urllib.parse
++import urllib.request
++from pathlib import Path
++from typing import Any, Dict, List, Optional
++
++from agent.memory_provider import MemoryProvider
++
++try:
++    from tools.registry import tool_error
++except ImportError:  # outside Hermes
++    def tool_error(message, **extra) -> str:
++        return json.dumps({"error": str(message), **extra}, ensure_ascii=False)
++
++try:  # Present only in a Hermes checkout carrying the DolphinBench patch.
++    from agent.benchmark_memory import (
++        memory_is_read_only, seed_item, seed_item_has_receipt, write_seed_receipt,
++    )
++except ImportError:
++    memory_is_read_only = seed_item = seed_item_has_receipt = write_seed_receipt = None
++
++logger = logging.getLogger(__name__)
++
++SEED_RECEIPTS_ENV = "DOLPHINBENCH_LOBU_SEED_RECEIPTS"
++# The public REST tools expect a named client.
++CLIENT_HEADER = "lobu-cli"
++DEFAULTS = {
++    "base_url": "", "workspace": "", "agent_id": "hermes", "auto_recall": True,
++    "auto_capture": True, "max_recall_results": 8, "recall_chars": 2000,
++    "api_timeout": 30.0, "read_only": False,
++}
++PREFETCH_TIMEOUT = 3.5  # Two calls must fit inside Hermes's eight-second recall budget.
++TIMESTAMP = re.compile(r"\[(\d{4}-\d{2}-\d{2}(?:[T ][0-9:.]+(?:Z|[+-]\d{2}:?\d{2})?)?)\]\s*")
++
++SEARCH_SCHEMA = {
++    "name": "lobu_search",
++    "description": "Search long-term memory in Lobu. Returns the best matching memories with their IDs.",
++    "parameters": {"type": "object", "properties": {
++        "query": {"type": "string", "description": "What to look for."},
++        "limit": {"type": "integer", "description": "Maximum results, 1 to 20. Default 8."},
++    }, "required": ["query"]},
++}
++READ_SCHEMA = {
++    "name": "lobu_read",
++    "description": "Read the complete text of memories by the IDs lobu_search returned.",
++    "parameters": {"type": "object", "properties": {
++        "ids": {"type": "array", "items": {"type": "integer"}, "description": "Memory IDs, at most 20."},
++    }, "required": ["ids"]},
++}
++SAVE_SCHEMA = {
++    "name": "lobu_save",
++    "description": "Save a fact, preference or decision to long-term memory in Lobu.",
++    "parameters": {"type": "object", "properties": {
++        "content": {"type": "string", "description": "The memory to save, written so it stands on its own."},
++    }, "required": ["content"]},
++}
++
++
++def load_config(hermes_home: str) -> dict:
++    config = dict(DEFAULTS)
++    path = Path(hermes_home) / "lobu.json"
++    if path.is_file():
++        saved = json.loads(path.read_text(encoding="utf-8"))
++        if not isinstance(saved, dict):
++            raise ValueError("lobu.json must contain a JSON object")
++        config.update({key: value for key, value in saved.items() if key in DEFAULTS})
++    config["base_url"] = str(config["base_url"]).rstrip("/")
++    config["max_recall_results"] = max(1, min(int(config["max_recall_results"]), 20))
++    return config
++
++
++class LobuClient:
++    """The public Lobu REST tools, scoped to one workspace."""
++
++    def __init__(self, base_url: str, workspace: str, token: str, timeout: float):
++        if urllib.parse.urlsplit(base_url).scheme not in {"http", "https"}:
++            raise ValueError("Lobu base_url must be an HTTP(S) URL")
++        self.url = f"{base_url}/api/{urllib.parse.quote(workspace, safe='')}/"
++        self.token, self.timeout = token, timeout
++
++    def call(self, tool: str, args: dict, *, timeout: Optional[float] = None) -> dict:
++        request = urllib.request.Request(
++            self.url + tool, data=json.dumps(args).encode(),
++            headers={"Content-Type": "application/json", "Authorization": "Bearer " + self.token,
++                     "X-Lobu-Client": CLIENT_HEADER})
++        with urllib.request.urlopen(request, timeout=timeout or self.timeout) as response:
++            result = json.load(response)
++        if not isinstance(result, dict):
++            raise RuntimeError(f"Lobu {tool} returned an unexpected response")
++        return result
++
++
++class LobuMemoryProvider(MemoryProvider):
++    def __init__(self):
++        self._config = dict(DEFAULTS)
++        self._client: Optional[LobuClient] = None
++        self._home = ""
++        self._session_id = ""
++        self._turns = 0
++        self._narrative_time: Optional[str] = None
++        self._write_enabled = True
++        self._lock = threading.Lock()
++        self._threads: List[threading.Thread] = []
++
++    @property
++    def name(self) -> str:
++        return "lobu"
++
++    def is_available(self) -> bool:
++        return bool(os.environ.get("LOBU_API_TOKEN", "").strip())
++
++    def unavailable_reason(self) -> str:
++        return "Set LOBU_API_TOKEN and write lobu.json with base_url, workspace and agent_id."
++
++    def get_config_schema(self):
++        return [
++            {"key": "api_token", "description": "Lobu API token", "secret": True,
++             "required": True, "env_var": "LOBU_API_TOKEN"},
++            {"key": "base_url", "description": "Lobu server URL", "required": True},
++            {"key": "workspace", "description": "Lobu workspace slug", "required": True},
++            {"key": "agent_id", "description": "Memory scope for this agent", "default": "hermes"},
++        ]
++
++    def save_config(self, values, hermes_home):
++        path = Path(hermes_home) / "lobu.json"
++        saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
++        saved.update({key: value for key, value in values.items() if key in DEFAULTS})
++        path.write_text(json.dumps(saved, indent=2) + "\n", encoding="utf-8")
++
++    def initialize(self, session_id: str, **kwargs) -> None:
++        self._home = kwargs.get("hermes_home") or os.environ.get("HERMES_HOME", "")
++        self._session_id, self._turns, self._narrative_time = session_id, 0, None
++        self._config = load_config(self._home)
++        self._write_enabled = kwargs.get("agent_context", "") not in {"cron", "flush", "subagent"}
++        self._client = None
++        token = os.environ.get("LOBU_API_TOKEN", "").strip()
++        if token and self._config["base_url"] and self._config["workspace"]:
++            self._client = LobuClient(self._config["base_url"], self._config["workspace"], token,
++                                      float(self._config["api_timeout"]))
++        else:
++            logger.warning("Lobu memory is inactive: lobu.json needs base_url and workspace")
++
++    # -- state -------------------------------------------------------------
++
++    def on_turn_start(self, turn_number: int, message: str, **kwargs) -> None:
++        # A dated message sets the time for every save in its turn, including
++        # built-in memory mirrors and explicit saves.
++        stamp = TIMESTAMP.match((message or "").strip())
++        if stamp:
++            self._narrative_time = stamp.group(1)
++
++    def _read_only(self) -> bool:
++        if self._config["read_only"] or os.environ.get("LOBU_MEMORY_READ_ONLY", "").strip().lower() in {"1", "true", "yes", "on"}:
++            return True
++        return bool(memory_is_read_only and memory_is_read_only("lobu"))
++
++    def _can_write(self) -> bool:
++        return bool(self._client and self._write_enabled and not self._read_only())
++
++    @property
++    def _scope(self) -> str:
++        return str(self._config["agent_id"])
++
++    # -- reads -------------------------------------------------------------
++
++    def _search(self, query: str, limit: int, *, timeout: Optional[float] = None) -> List[dict]:
++        """Rank through public search, then read the complete text of each hit."""
++        hits = self._client.call("search_memory", {
++            "query": query, "agent_id": self._scope, "include_content": True,
++            "include_public_catalogs": False, "include_connections": False,
++            "content_limit": limit, "limit": limit}, timeout=timeout).get("content") or []
++        ids = [hit["id"] for hit in hits if isinstance(hit.get("id"), int)]
++        scores = {hit["id"]: hit.get("match_score", hit.get("similarity")) for hit in hits if hit.get("id") in ids}
++        rows = {row["id"]: row for row in self._read(ids, timeout=timeout)}
++        return [{**rows[i], "score": scores[i]} for i in ids if i in rows]
++
++    def _read(self, ids: List[int], *, timeout: Optional[float] = None) -> List[dict]:
++        if not ids:
++            return []
++        rows = self._client.call("read_knowledge", {
++            "content_ids": ids, "agent_id": self._scope, "limit": len(ids)}, timeout=timeout).get("content") or []
++        memories = []
++        for row in rows:
++            metadata = row.get("metadata") or {}
++            text = row.get("payload_text") or row.get("text_content") or ""
++            # Never show the agent a memory from another scope.
++            if metadata.get("agent_id") != self._scope or not text:
++                continue
++            memories.append({"id": row["id"], "text": text,
++                             "occurred_at": row.get("occurred_at") or metadata.get("narrative_time")})
++        return memories
++
++    def prefetch(self, query: str, *, session_id: str = "") -> str:
++        if not self._client or not self._config["auto_recall"] or not (query or "").strip():
++            return ""
++        try:
++            memories = self._search(query[:2000], self._config["max_recall_results"], timeout=PREFETCH_TIMEOUT)
++        except Exception:
++            logger.warning("Lobu recall failed", exc_info=True)
++            return ""
++        if not memories:
++            return ""
++        cap = int(self._config["recall_chars"])
++        lines = ["## Lobu memory", "Saved memories that match this message. Use lobu_read for the full text of an ID."]
++        for memory in memories:
++            text = memory["text"] if len(memory["text"]) <= cap else memory["text"][:cap] + " …"
++            when = f" ({str(memory['occurred_at'])[:10]})" if memory.get("occurred_at") else ""
++            lines.append(f"- [{memory['id']}]{when} {text}")
++        return "\n".join(lines)
++
++    # -- writes ------------------------------------------------------------
++
++    def _save(self, content: str, kind: str, key: str, *, occurred_at: Optional[str] = None,
++              seed_item_id: Optional[str] = None) -> int:
++        metadata = {"agent_id": self._scope, "source": "hermes", "kind": kind, "session_id": self._session_id}
++        if seed_item_id:
++            metadata["seed_item_id"] = seed_item_id
++        args = {"content": content, "semantic_type": "note" if kind == "turn" else "fact", "metadata": metadata,
++                "idempotency_key": hashlib.sha256(f"{self._scope}:{kind}:{key}".encode()).hexdigest()}
++        occurred_at = occurred_at or self._narrative_time
++        if occurred_at:
++            args["occurred_at"] = occurred_at.replace(" ", "T")
++        saved = self._client.call("save_memory", args)
++        if not isinstance(saved.get("id"), int):
++            raise RuntimeError("Lobu did not return a durable event ID")
++        ledger = Path(self._home) / "lobu" / "writes.jsonl"
++        ledger.parent.mkdir(parents=True, exist_ok=True)
++        with self._lock, ledger.open("a", encoding="utf-8") as stream:
++            stream.write(json.dumps({"event_id": saved["id"], "created": saved.get("created"), "args": args},
++                                    sort_keys=True) + "\n")
++        return saved["id"]
++
++    def sync_turn(self, user_content: str, assistant_content: str, *, session_id: str = "") -> None:
++        # Hermes calls this on its serialized background worker, so the save runs
++        # here and is finished when the worker drains.
++        if not self._can_write() or not self._config["auto_capture"]:
++            return
++        user, assistant = (user_content or "").strip(), (assistant_content or "").strip()
++        if not user:
++            return
++        seed = seed_item(SEED_RECEIPTS_ENV) if seed_item else None
++        if seed and seed_item_has_receipt(SEED_RECEIPTS_ENV, "lobu"):
++            return
++        self._turns += 1
++        stamp = TIMESTAMP.match(user)
++        if stamp:
++            self._narrative_time = stamp.group(1)
++        content = f"User: {user}" + (f"\n\nAssistant: {assistant}" if assistant else "")
++        key = seed[1] if seed else f"{session_id or self._session_id}:{self._turns}"
++        event_id = self._save(content, "turn", key, occurred_at=stamp.group(1) if stamp else None,
++                              seed_item_id=seed[1] if seed else None)
++        if seed:
++            write_seed_receipt(SEED_RECEIPTS_ENV, "lobu", details={
++                "agent_id": self._scope, "event_id": event_id, "hermes_session_id": self._session_id})
++
++    def on_memory_write(self, action: str, target: str, content: str) -> None:
++        text = (content or "").strip()
++        if action != "add" or not text or not self._can_write():
++            return
++
++        def run():
++            try:
++                self._save(text, "builtin_memory", f"{target}:{text}")
++            except Exception:
++                logger.warning("Lobu could not mirror a built-in memory write", exc_info=True)
++
++        thread = threading.Thread(target=run, name="lobu-memory-write")
++        self._threads.append(thread)
++        thread.start()
++
++    def shutdown(self) -> None:
++        for thread in self._threads:
++            thread.join(timeout=float(self._config["api_timeout"]))
++        self._threads = []
++
++    # -- model-facing surface ----------------------------------------------
++
++    def system_prompt_block(self) -> str:
++        if not self._client:
++            return ""
++        if self._read_only():
++            return ("# Lobu memory\nRelevant memories are added automatically. Use lobu_search to search "
++                    "memory and lobu_read to read a memory in full.")
++        return ("# Lobu memory\nConversations are saved automatically and relevant memories are added to "
++                "each message. Use lobu_search to search memory, lobu_read to read a memory in full, and "
++                "lobu_save to save a fact, preference or decision worth keeping.")
++
++    def get_tool_schemas(self) -> List[Dict[str, Any]]:
++        if self._read_only():
++            return [SEARCH_SCHEMA, READ_SCHEMA]
++        return [SEARCH_SCHEMA, READ_SCHEMA, SAVE_SCHEMA]
++
++    def handle_tool_call(self, tool_name: str, args: Dict[str, Any], **kwargs) -> str:
++        if not self._client:
++            return tool_error("Lobu memory is not configured")
++        try:
++            if tool_name == "lobu_search":
++                query = str(args.get("query") or "").strip()
++                if not query:
++                    return tool_error("query is required")
++                limit = max(1, min(int(args.get("limit") or self._config["max_recall_results"]), 20))
++                return json.dumps({"results": self._search(query, limit)}, ensure_ascii=False)
++            if tool_name == "lobu_read":
++                ids = [value for value in args.get("ids") or [] if isinstance(value, int)][:20]
++                if not ids:
++                    return tool_error("ids must be a list of memory IDs")
++                return json.dumps({"memories": self._read(ids)}, ensure_ascii=False)
++            if tool_name == "lobu_save":
++                if not self._can_write():
++                    return tool_error("Lobu memory is read-only in this session.")
++                content = str(args.get("content") or "").strip()
++                if not content:
++                    return tool_error("content is required")
++                return json.dumps({"saved": True, "id": self._save(content, "explicit", f"{self._session_id}:{content}")})
++        except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as exc:
++            return tool_error(f"Lobu request failed: {exc}")
++        return tool_error(f"Unknown tool: {tool_name}")
++
++
++def register(ctx) -> None:
++    ctx.register_memory_provider(LobuMemoryProvider())
+diff --git a/examples/lobu_memory_provider/plugin.yaml b/examples/lobu_memory_provider/plugin.yaml
+new file mode 100644
+index 0000000..17f0f61
+--- /dev/null
++++ b/examples/lobu_memory_provider/plugin.yaml
+@@ -0,0 +1,3 @@
++name: lobu
++version: 0.1.0
++description: "Lobu long-term memory: automatic turn capture, recall before each message, and search, read and save tools."
+diff --git a/examples/reference/hermes-lobu.json b/examples/reference/hermes-lobu.json
+new file mode 100644
+index 0000000..e6e5a4f
+--- /dev/null
++++ b/examples/reference/hermes-lobu.json
+@@ -0,0 +1,30 @@
++{
++  "name": "hermes-lobu-luna",
++  "memory": "lobu",
++  "source_base": "935c1e8962d43de3ef0adde30e80dda55d0247db",
++  "evaluated_commit": "b115aeaf34a44a85742e53b3568741f042e34776",
++  "patch_sha256": "24e3d35204eff99e3b321b3efc1a643f60eb55348ced9142af7265ba5fa32f8b",
++  "uv_lock_sha256": "6393f09ee88cc5683f0e563306f96b5c068f901a8baa60f7209f302c1ac602d9",
++  "pyproject_sha256": "b66524fe2da8c3014f28f34de89779ba0797650fb562752749b1d4986bb5ae6d",
++  "python_minor": [
++    3,
++    11
++  ],
++  "extras": [
++    "mcp",
++    "honcho"
++  ],
++  "app_packages": {
++    "mcp": "1.29.0",
++    "pyyaml": "6.0.3"
++  },
++  "agent": {
++    "provider": "azure-foundry",
++    "model": "gpt-5.6-luna",
++    "api_mode": "codex_responses",
++    "context_length": 1050000,
++    "reasoning_effort": "high",
++    "max_turns": 60,
++    "api_key_env": "AZURE_OPENAI_API_KEY"
++  }
++}
+diff --git a/harness/adapters/hermes.py b/harness/adapters/hermes.py
+index 3002df1..77c6f4b 100644
+--- a/harness/adapters/hermes.py
++++ b/harness/adapters/hermes.py
+@@ -1,7 +1,8 @@
+ """Built-in-memory adapter using the unchanged Hermes subprocess driver.
+ 
+-This first integration deliberately refuses external memory providers: their
+-completion receipts and service checkpoint lifecycles need separate adapters.
++This adapter refuses external memory providers: their completion receipts and
++service checkpoint lifecycles need separate adapters. Those adapters subclass
++it and set ``configuration`` (see ``hermes_lobu.py``).
+ """
+ 
+ from __future__ import annotations
+@@ -19,6 +20,7 @@ import yaml
+ 
+ from harness import hermes_driver
+ from harness.adapter import InteractionRecord
++from harness.adapters.hermes_profile import toolsets_for
+ from harness.submission_capture import read_recording
+ from harness.submission import check_total_cost, load_json
+ from harness.durable_json import save_json
+@@ -90,6 +92,8 @@ def profile_cost(directory, *, empty_ok=False):
+ 
+ 
+ class HermesAdapter:
++    configuration = "builtin"
++
+     def __init__(self, options, work_dir):
+         self.home = work_dir / "hermes"
+         self.profiles = self.home / "profiles"
+@@ -98,6 +102,8 @@ class HermesAdapter:
+         if "reference" in options:
+             from harness.adapters.hermes_reference import prepare_reference
+             self.reference = prepare_reference(options, self.home)
++            if self.reference["configuration"] != self.configuration:
++                raise ValueError(f"This adapter runs the {self.configuration} configuration only")
+             self.binary = self.reference["binary"]
+             self.app_python = self.reference["app_python"]
+             self.generated_templates = self.reference["templates"]
+@@ -149,6 +155,7 @@ class HermesAdapter:
+             if self.generated_templates is not None:
+                 temporary.mkdir()
+                 for name, content in self.generated_templates[persona].items():
++                    (temporary / name).parent.mkdir(parents=True, exist_ok=True)
+                     (temporary / name).write_text(content)
+             else:
+                 copy_profile(self.templates[persona], temporary)
+@@ -196,8 +203,16 @@ class HermesAdapter:
+                 costs.append(check_total_cost(record.get("total_cost_usd"), str(path)))
+         return check_total_cost(math.fsum(costs), phase)
+ 
++    def _seed_delivery(self, request, result):
++        from harness.hermes_driver import _seed_delivery_state
++        return _seed_delivery_state(self.configuration, result)
++
++    def _attempt_environment(self, request, directory):
++        """Extra launch environment for one attempt; memory adapters override it."""
++        return {}
++
+     def run_interaction(self, request):
+-        from harness.hermes_driver import _failure_details, _retry_delay, _seed_delivery_state
++        from harness.hermes_driver import _failure_details, _retry_delay
+ 
+         testing = request.phase == "tests"
+         variable = "DOLPHINBENCH_TEST_RETRIES" if testing else "DOLPHINBENCH_SEED_RETRIES"
+@@ -216,7 +231,7 @@ class HermesAdapter:
+                 Path(request.apps["env"]["DOLPHINBENCH_LOG_PATH"]).write_text("")
+             result, recording, duration = self._attempt(request, number)
+             failure = _failure_details(result)
+-            delivery = None if testing else _seed_delivery_state("builtin", result)
++            delivery = None if testing else self._seed_delivery(request, result)
+             attempts.append({"attempt": number, "driver_ok": result.ok, "driver_error": result.error,
+                              "latency_seconds": duration / 1000, "transport_failure": failure.__dict__,
+                              "seed_delivery_state": delivery, "session_id": result.session_id,
+@@ -278,8 +293,9 @@ class HermesAdapter:
+         values = {
+             **request.apps["env"], "HERMES_HOME": str(self.home),
+             "DOLPHINBENCH_CAPTURE_SUBMISSION": "1",
+-            "DOLPHINBENCH_HERMES_TOOLSETS": ",".join(TOOLSETS),
++            "DOLPHINBENCH_HERMES_TOOLSETS": ",".join(toolsets_for(self.configuration)),
+             **{key: "1" if request.phase == "tests" else "0" for key in READ_ONLY},
++            **self._attempt_environment(request, directory),
+         }
+         previous_binary = hermes_driver.HERMES_BIN
+         cost_path = self.home / "costs" / request.phase / request.persona / f"{request.interaction_id}-{number}.json"
+@@ -299,7 +315,7 @@ class HermesAdapter:
+                 from harness.hermes_driver import _validate_hermes_runtime_tools
+                 if result.session_id or getattr(result, "available_tools", None):
+                     _validate_hermes_runtime_tools(result, "seed" if request.phase == "ingestion" else "test",
+-                                                  request.interaction_id, "builtin")
++                                                  request.interaction_id, self.configuration)
+             duration = (time.monotonic() - started) * 1000
+             try:
+                 if cost_error:
+diff --git a/harness/adapters/hermes_lobu.py b/harness/adapters/hermes_lobu.py
+new file mode 100644
+index 0000000..5726d2b
+--- /dev/null
++++ b/harness/adapters/hermes_lobu.py
+@@ -0,0 +1,184 @@
++"""Hermes with Lobu memory.
++
++Adds what an external memory service needs on top of the built-in adapter:
++
++- ingestion: each history message must leave a Lobu write receipt, so an
++  interrupted turn is never mistaken for a delivered one;
++- freeze: every recorded write must be indexed, then Lobu itself reports a
++  digest of the persona's scope (event count, highest ID, content hash);
++- tests: the provider is read-only and the digest is checked against the
++  checkpoint, alongside the frozen profile files.
++
++The Lobu provider plugin is ``examples/lobu_memory_provider``. ``LOBU_API_TOKEN``
++stays in the process environment.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import math
++import os
++import re
++import time
++import urllib.error
++import urllib.parse
++import urllib.request
++from pathlib import Path
++
++from harness.adapters.hermes import HermesAdapter, tree_identity
++from harness.durable_json import save_json
++from harness.submission import check_total_cost, load_json
++
++
++RECEIPTS_ENV = "DOLPHINBENCH_LOBU_SEED_RECEIPTS"
++DIGEST_FIELDS = ("scope", "events", "max_id", "provider_digest")
++DIGEST_SQL = (
++    "SELECT count(*) AS events, max(id) AS max_id, md5(coalesce(string_agg(id::text || ':' || "
++    "md5(coalesce(payload_text, '')) || ':' || coalesce(supersedes_event_id::text, ''), ',' ORDER BY id), '')) "
++    "AS digest FROM events WHERE metadata->>'agent_id' = '{scope}'"
++)
++
++
++def read_jsonl(path: Path) -> list[dict]:
++    if not path.is_file():
++        return []
++    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
++
++
++class HermesLobuAdapter(HermesAdapter):
++    configuration = "lobu"
++
++    def __init__(self, options, work_dir):
++        if "reference" not in options:
++            raise ValueError("The Lobu adapter requires a reference configuration")
++        super().__init__(options, work_dir)
++        self.lobu = {persona: json.loads(files["lobu.json"])
++                     for persona, files in self.generated_templates.items()}
++        for settings in self.lobu.values():
++            if not re.fullmatch(r"dolphinbench-[0-9a-f]{16}-[a-z]+", settings["agent_id"]):
++                raise ValueError("Unexpected Lobu memory scope")
++        self.index_wait = float(os.environ.get("DOLPHINBENCH_LOBU_INDEX_WAIT_SECONDS", "21600"))
++        self.index_recheck = float(os.environ.get("DOLPHINBENCH_LOBU_INDEX_RECHECK_SECONDS", "30"))
++        if not math.isfinite(self.index_wait) or self.index_wait < 0 or self.index_recheck <= 0:
++            raise ValueError("Lobu index wait settings must be finite and positive")
++
++    def identity(self):
++        value = super().identity()
++        value["lobu"] = {persona: {key: settings[key] for key in ("base_url", "workspace", "agent_id")}
++                         for persona, settings in self.lobu.items()}
++        value["lobu_adapter_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
++        return value
++
++    # -- Lobu REST tools -----------------------------------------------------
++
++    def _call(self, persona, tool, args, attempts=4):
++        settings = self.lobu[persona]
++        token = os.environ.get("LOBU_API_TOKEN", "")
++        if not token:
++            raise ValueError("Set LOBU_API_TOKEN before running the Lobu configuration")
++        url = f"{settings['base_url']}/api/{urllib.parse.quote(settings['workspace'], safe='')}/{tool}"
++        for attempt in range(1, attempts + 1):
++            request = urllib.request.Request(url, data=json.dumps(args).encode(), headers={
++                "Content-Type": "application/json", "Authorization": "Bearer " + token,
++                "X-Lobu-Client": "lobu-cli"})
++            try:
++                with urllib.request.urlopen(request, timeout=120) as response:
++                    return json.load(response)
++            except urllib.error.HTTPError as exc:
++                body = exc.read().decode("utf-8", "replace")[:500]
++                # Saves carry idempotency keys and reads have no side effects,
++                # so a server error is safe to retry.
++                if exc.code < 500 or attempt == attempts:
++                    raise RuntimeError(f"Lobu {tool} failed ({exc.code}): {body}") from exc
++            except (urllib.error.URLError, TimeoutError) as exc:
++                if attempt == attempts:
++                    raise RuntimeError(f"Lobu {tool} request failed: {exc}") from exc
++            time.sleep(2 * attempt)
++
++    def _digest(self, persona):
++        scope = self.lobu[persona]["agent_id"]
++        result = self._call(persona, "query_sql", {"sql": DIGEST_SQL.format(scope=scope), "limit": 1})
++        if result.get("error") or result.get("has_more") or len(result.get("rows") or []) != 1:
++            raise RuntimeError(f"Lobu checkpoint query failed: {result.get('error')}")
++        row = result["rows"][0]
++        return {"scope": scope, "events": int(row["events"]), "max_id": row["max_id"],
++                "provider_digest": row["digest"]}
++
++    def _wait_indexed(self, persona, writes):
++        """Confirm each write once, in order, by repeating its idempotent save."""
++        deadline = time.monotonic() + self.index_wait
++        for number, write in enumerate(writes):
++            while True:
++                receipt = self._call(persona, "save_memory", write["args"])
++                if receipt.get("id") != write["event_id"] or receipt.get("created") is not False:
++                    raise RuntimeError("Repeating a recorded Lobu save changed the stored event")
++                if receipt.get("indexing_status") == "completed" and receipt.get("searchable") is True:
++                    break
++                if time.monotonic() + self.index_recheck > deadline:
++                    raise RuntimeError(f"Lobu indexing is incomplete: {len(writes) - number} events unconfirmed")
++                time.sleep(self.index_recheck)
++        return {"events": len(writes), "indexing_status": "completed"}
++
++    # -- ingestion -------------------------------------------------------------
++
++    def _receipts(self, persona):
++        return self.home / "receipts" / f"{persona}.jsonl"
++
++    def _delivered(self, persona):
++        return {record.get("seed_item_id") for record in read_jsonl(self._receipts(persona))
++                if record.get("provider") == "lobu" and record.get("operation_kind") == "automatic_sync_turn"}
++
++    def _attempt_environment(self, request, directory):
++        if request.phase == "tests":
++            return {"DOLPHINBENCH_LOBU_READ_ONLY": "1"}
++        receipts = self._receipts(request.persona)
++        receipts.parent.mkdir(parents=True, exist_ok=True)
++        return {RECEIPTS_ENV: str(receipts), "DOLPHINBENCH_SEED_ITEM_ID": request.interaction_id,
++                "DOLPHINBENCH_LOBU_READ_ONLY": "0",
++                # The turn's save runs on Hermes's background worker; let it finish.
++                "HERMES_MEMORY_SYNC_DRAIN_TIMEOUT_SECONDS":
++                    os.environ.get("HERMES_MEMORY_SYNC_DRAIN_TIMEOUT_SECONDS", "120")}
++
++    def _seed_delivery(self, request, result):
++        from harness.hermes_driver import _seed_delivery_state
++        return _seed_delivery_state("lobu", result,
++            matching_seed_receipt=request.interaction_id in self._delivered(request.persona))
++
++    # -- checkpoint ------------------------------------------------------------
++
++    def freeze(self, persona):
++        attempted = {path.stem for path in (self.home / "attempts" / "ingestion" / persona).glob("*.json")}
++        missing = sorted(attempted - self._delivered(persona))
++        if not attempted or missing:
++            raise ValueError(f"Ingestion messages without a Lobu write receipt: {missing[:3] or 'none ingested'}")
++        # Explicit and mirrored saves are in the ledger too; a repeated save keeps its event ID.
++        writes = list({write["event_id"]: write for write in
++                       read_jsonl(self.profiles / persona / "lobu" / "writes.jsonl")}.values())
++        indexing = self._wait_indexed(persona, writes)
++        lobu = {**self._digest(persona), "indexing": indexing}
++        if lobu["events"] != len(writes):
++            raise ValueError(f"Lobu holds {lobu['events']} events but the profile recorded {len(writes)} writes")
++        return {**super().freeze(persona), "lobu": lobu}
++
++    def verify_checkpoint(self, persona, checkpoint):
++        directory = self.profiles / f"{persona}-frozen"
++        if not directory.is_dir() or checkpoint.get("files") != tree_identity(directory):
++            raise ValueError(f"Frozen Hermes memory changed: {persona}")
++        current, saved = self._digest(persona), checkpoint.get("lobu") or {}
++        if any(current[key] != saved.get(key) for key in DIGEST_FIELDS):
++            raise ValueError(f"Lobu memory changed after freeze: {persona}")
++
++    # -- cost ------------------------------------------------------------------
++
++    def total_cost_usd(self, phase):
++        agent = super().total_cost_usd(phase)
++        path = self.home / "lobu-costs.json"
++        if not path.exists():
++            raise ValueError(
++                f"Record Lobu's memory processing charges for this run in {path} as "
++                '{"ingestion": USD, "tests": USD}. Use 0 only when Lobu ran with local '
++                "embeddings and made no paid model calls.")
++        memory = check_total_cost(load_json(path.read_bytes()).get(phase), str(path))
++        save_json(self.home / "costs" / f"lobu-{phase}.json", {"agent_usd": agent, "memory_usd": memory})
++        return check_total_cost(agent + memory, phase)
+diff --git a/harness/adapters/hermes_profile.py b/harness/adapters/hermes_profile.py
+index 7a32d5e..780a521 100644
+--- a/harness/adapters/hermes_profile.py
++++ b/harness/adapters/hermes_profile.py
+@@ -7,7 +7,7 @@ from typing import Any
+ import yaml
+ 
+ 
+-CONFIGURATIONS = ("builtin", "mem0", "honcho", "hindsight", "supermemory")
++CONFIGURATIONS = ("builtin", "mem0", "honcho", "hindsight", "supermemory", "lobu")
+ REQUIRED_TOOLSETS = ("hermes-cli", "dolphinbench-apps", "memory", "session_search")
+ 
+ 
+@@ -125,6 +125,16 @@ def _profile_config(job: dict[str, Any], manifest: dict[str, Any], env: dict[str
+             "max_recall_results": 10,
+             "search_mode": "hybrid",
+         }
++    elif job["configuration"] == "lobu":
++        # LOBU_API_TOKEN stays in the process environment.
++        cfg["lobu"] = {
++            "base_url": env["LOBU_BASE_URL"].rstrip("/"),
++            "workspace": env["LOBU_WORKSPACE"],
++            "agent_id": identity["agent_id"],
++            "auto_recall": True,
++            "auto_capture": True,
++            "max_recall_results": 8,
++        }
+     return cfg
+ 
+ 
+@@ -145,7 +155,7 @@ def profile_config_hashes(profile_dir: Path) -> dict[str, str | None]:
+     hashes: dict[str, str | None] = {}
+     for filename in (
+         "config.yaml", "mem0.json", "honcho.json", "supermemory.json",
+-        "hindsight/config.json",
++        "hindsight/config.json", "lobu.json",
+     ):
+         path = profile_dir / filename
+         hashes[filename] = _sha256(path) if path.is_file() else None
+diff --git a/harness/adapters/hermes_reference.py b/harness/adapters/hermes_reference.py
+index ac98058..203a4e2 100644
+--- a/harness/adapters/hermes_reference.py
++++ b/harness/adapters/hermes_reference.py
+@@ -19,6 +19,11 @@ from harness.adapters.hermes_profile import _load_personas, _profile_config, too
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ SPEC_PATH = ROOT / "examples/reference/hermes-builtin.json"
++SPECS = {"hermes-builtin-luna": SPEC_PATH, "hermes-lobu-luna": ROOT / "examples/reference/hermes-lobu.json"}
++BASE_OPTIONS = {"reference", "source_env", "python_env", "app_python_env", "base_url_env"}
++# Extra options per memory configuration: option name -> profile environment name.
++MEMORY_OPTIONS = {"builtin": {}, "lobu": {"lobu_url_env": "LOBU_BASE_URL", "lobu_workspace_env": "LOBU_WORKSPACE"}}
++LOBU_PLUGIN = ROOT / "examples/lobu_memory_provider"
+ PATCH_PATH = ROOT / "examples/reference/hermes-evaluation.patch"
+ DIFF_FLAGS = ["--binary", "--full-index", "--no-ext-diff", "--no-textconv", "--no-renames",
+               "--src-prefix=a/", "--dst-prefix=b/", "--unified=3"]
+@@ -86,10 +91,22 @@ def verify_dependencies(source: Path, spec: dict, runtime: dict, apps: dict) ->
+             raise ValueError(f"App environment requires {name}=={version}")
+ 
+ 
++def lobu_scope(home: Path, persona: str) -> str:
++    """One Lobu memory scope per run and persona; the run tag survives a resume."""
++    path = home / "lobu-scope.txt"
++    if not path.exists():
++        import secrets
++        home.mkdir(parents=True, exist_ok=True)
++        path.write_text(secrets.token_hex(8))
++    return f"dolphinbench-{path.read_text().strip()}-{persona}"
++
++
+ def prepare_reference(options: dict, home: Path) -> dict:
+-    if set(options) != {"reference", "source_env", "python_env", "app_python_env", "base_url_env"}:
++    spec_path = SPECS.get(options.get("reference"), SPEC_PATH)
++    spec = json.loads(spec_path.read_text())
++    memory = spec.get("memory", "builtin")
++    if set(options) != BASE_OPTIONS | set(MEMORY_OPTIONS[memory]):
+         raise ValueError("Reference options must name source, Hermes Python, app Python, and endpoint environment variables")
+-    spec = json.loads(SPEC_PATH.read_text())
+     if options["reference"] != spec["name"]:
+         raise ValueError("Unknown Hermes reference configuration")
+     values = {}
+@@ -98,6 +115,11 @@ def prepare_reference(options: dict, home: Path) -> dict:
+         if not value:
+             raise ValueError(f"Set {options[f'{key}_env']} before preparing the reference")
+         values[key] = value
++    memory_env = {}
++    for option, name in MEMORY_OPTIONS[memory].items():
++        memory_env[name] = os.environ.get(options[option], "")
++        if not memory_env[name]:
++            raise ValueError(f"Set {options[option]} before preparing the reference")
+     source = Path(values["source"]).resolve()
+     python = str(Path(values["python"]).absolute())
+     app_python = str(Path(values["app_python"]).absolute())
+@@ -114,16 +136,23 @@ def prepare_reference(options: dict, home: Path) -> dict:
+     templates = {}
+     for persona, name in _load_personas(ROOT).items():
+         directory = home / "profiles" / persona
+-        job = {"id": f"builtin-{persona}", "configuration": "builtin", "persona": persona,
+-               "toolsets": toolsets_for("builtin"), "provider_identity": {},
++        identity = {"agent_id": lobu_scope(home, persona)} if memory == "lobu" else {}
++        job = {"id": f"{memory}-{persona}", "configuration": memory, "persona": persona,
++               "toolsets": toolsets_for(memory), "provider_identity": identity,
+                "run_id": home.parent.name, "state_path": str(directory / "state.json"),
+                "log_path": str(directory / "calls.jsonl"), "tool_config_path": str(directory / "tools.json")}
+         manifest = {"root": str(ROOT), "agent": agent, "launch": {"mock_mcp_python": app_python}}
+-        config = _profile_config(job, manifest, {})
++        config = _profile_config(job, manifest, memory_env)
+         soul = (ROOT / "harness/benchmark_soul.md").read_text().replace("{{persona_name}}", name)
+         templates[persona] = {"config.yaml": yaml.safe_dump(config, sort_keys=False), "SOUL.md": soul}
++        if memory == "lobu":
++            # Hermes loads a user memory provider from the profile's plugins directory.
++            templates[persona]["lobu.json"] = json.dumps(config["lobu"], indent=2) + "\n"
++            for file in ("__init__.py", "plugin.yaml"):
++                templates[persona][f"plugins/lobu/{file}"] = (LOBU_PLUGIN / file).read_text()
+     return {"binary": str(binary), "source": str(source), "app_python": app_python,
++            "configuration": memory,
+             "templates": templates, "identity": {"source": source_identity, "runtime": runtime,
+-                "apps": apps, "reference_sha256": sha(SPEC_PATH.read_bytes()),
++                "apps": apps, "reference_sha256": sha(spec_path.read_bytes()),
+                 "profile_builder_sha256": sha((ROOT / "harness/adapters/hermes_profile.py").read_bytes()),
+                 "soul_sha256": sha((ROOT / "harness/benchmark_soul.md").read_bytes())}}
+diff --git a/harness/hermes_driver.py b/harness/hermes_driver.py
+index 42138b9..4dbc495 100644
+--- a/harness/hermes_driver.py
++++ b/harness/hermes_driver.py
+@@ -800,6 +800,7 @@ _SEED_RECEIPT_ENV = {
+     "honcho": "DOLPHINBENCH_HONCHO_SEED_RECEIPTS",
+     "hindsight": "DOLPHINBENCH_HINDSIGHT_SEED_RECEIPTS",
+     "supermemory": "DOLPHINBENCH_SUPERMEMORY_SEED_RECEIPTS",
++    "lobu": "DOLPHINBENCH_LOBU_SEED_RECEIPTS",
+ }
+ 
+ 
+@@ -938,6 +939,7 @@ _REQUIRED_PROVIDER_RUNTIME_TOOLS = {
+     "mem0": {"search_memories", "mem0_search"},
+     "hindsight": {"hindsight_recall", "hindsight_reflect"},
+     "supermemory": {"supermemory_search", "supermemory_profile"},
++    "lobu": {"lobu_search", "lobu_read"},
+ }
+ 
+ 
+@@ -948,6 +950,7 @@ _SEED_ONLY_PROVIDER_RUNTIME_TOOLS = {
+     "honcho": {"honcho_conclude"},
+     "hindsight": {"hindsight_retain"},
+     "supermemory": {"supermemory_store", "supermemory_forget"},
++    "lobu": {"lobu_save"},
+ }
+ 
+ 
+@@ -1053,7 +1056,7 @@ def _validate_hermes_runtime_tools(
+     other_memory_tools = set().union(*(
+         _REQUIRED_PROVIDER_RUNTIME_TOOLS.get(name, set())
+         | _SEED_ONLY_PROVIDER_RUNTIME_TOOLS.get(name, set())
+-        for name in ("mem0", "honcho", "hindsight", "supermemory")
++        for name in ("mem0", "honcho", "hindsight", "supermemory", "lobu")
+         if name != provider
+     ))
+     if unexpected := sorted(set(tools) & other_memory_tools):
+diff --git a/harness/runner.py b/harness/runner.py
+index 2e324b6..176dff2 100644
+--- a/harness/runner.py
++++ b/harness/runner.py
+@@ -20,7 +20,8 @@ from graders.mechanical import grade_tool_trace
+ from harness.adapter import Interaction, load_adapter
+ from harness.durable_json import save_json as save
+ from harness.submission import (
+-    SubmissionError, check_messages, check_settings, check_total_cost, load_json, read_release, write_zip,
++    SubmissionError, check_messages, check_settings, check_total_cost, delivered_unchanged, load_json,
++    read_release, write_zip,
+ )
+ from harness.submission import _hoist_system_prompt, _shared, record_settings
+ 
+@@ -176,7 +177,7 @@ class Runner:
+         check_settings(result.settings, f"{phase}/{persona}/{item_id}")
+         check_messages(result.messages, f"{phase}/{persona}/{item_id}")
+         users = [m["content"] for m in result.messages if m["role"] == "user"]
+-        if users != [request.dated_message]:
++        if not delivered_unchanged(users, request.dated_message):
+             raise SubmissionError("Adapter returned a different user message or conversation boundary")
+         row = {"persona": persona, "session_id" if phase == "ingestion" else "test_id": item_id,
+                "messages": result.messages, "duration_ms": duration}
+diff --git a/harness/submission.py b/harness/submission.py
+index cce8fef..04ad6d4 100644
+--- a/harness/submission.py
++++ b/harness/submission.py
+@@ -5,6 +5,7 @@ from __future__ import annotations
+ import copy
+ import hashlib
+ import io
++import re
+ import json
+ import math
+ import os
+@@ -21,6 +22,48 @@ from harness.costing import compute_call_cost
+ 
+ 
+ FILES = {"ingestion.json", "tests.json"}
++# Hermes appends memory recalled by an external provider to the API copy of the
++# user message, after a blank line, in exactly this block.
++RECALLED_MEMORY = re.compile(
++    r"\n\n<memory-context>\n\[System note: The following is recalled memory context, NOT new user input\. "
++    r"Treat as authoritative reference data — this is the agent's persistent memory and should inform all "
++    r"responses\.\]\n\n.+\n</memory-context>", re.S)
++
++
++# Re-prompts the pinned Hermes revision sends on its own after an incomplete
++# reply (agent/conversation_loop.py). They are harness messages, not new user
++# requests; upstream's official Hermes runs contain them too.
++HERMES_REPROMPTS = frozenset({
++    "[System: Continue now. Execute the required tool calls and only send your final answer after completing "
++    "the task.]",
++    "[System: Your previous response contained only internal reasoning and never produced a visible answer or "
++    "tool call. Do not keep thinking. Produce your final answer as plain text now (or make the tool call you "
++    "were planning).]",
++    "Your previous turn indicated a tool call but none was included. Do not narrate a plan or restate intent — "
++    "issue the actual tool call now to continue the task.",
++    "[System: The previous response was cut off by a network error mid-stream. Continue exactly where you left "
++    "off. Do not restart or repeat prior text. Finish the answer directly.]",
++    "[System: Your previous response was truncated by the output length limit. Continue exactly where you left "
++    "off. Do not restart or repeat prior text. Finish the answer directly.]",
++})
++HERMES_DROPPED_TOOL_REPROMPT = re.compile(
++    r"\[System: Your previous tool call \([^()]+\) was too large and the stream timed out before it could be "
++    r"delivered\. Do NOT retry the same tool call with the same large content\. Instead, break the content into "
++    r"multiple smaller tool calls \(e\.g\. use multiple patch calls or write smaller files\)\. Each tool call's "
++    r"arguments must be under ~8K tokens to avoid stream timeouts\.\]")
++
++
++def _hermes_reprompt(message) -> bool:
++    return isinstance(message, str) and (
++        message in HERMES_REPROMPTS or HERMES_DROPPED_TOOL_REPROMPT.fullmatch(message) is not None)
++
++
++def delivered_unchanged(users: list, *originals: str) -> bool:
++    """The original user message, alone or followed by recalled memory, then only Hermes re-prompts."""
++    if not users or not isinstance(users[0], str) or not all(_hermes_reprompt(m) for m in users[1:]):
++        return False
++    return any(users[0] == original or (users[0].startswith(original)
++               and RECALLED_MEMORY.fullmatch(users[0][len(original):]) is not None) for original in originals)
+ MAX_JSON_BYTES = 512 * 1024 * 1024
+ MAX_TOTAL_JSON_BYTES = 2 * MAX_JSON_BYTES
+ # Allow both maximum-size JSON files plus compression and ZIP metadata overhead.
+@@ -427,11 +470,11 @@ def validate(ingestion: dict, tests: dict, releases: dict, *, pricing: dict | No
+             source = expected[key]
+             if phase == "ingestion":
+                 dated_message = f"[{source['narrative_date']}] {source['messages'][0].strip()}"
+-                if users != [dated_message]:
++                if not delivered_unchanged(users, dated_message):
+                     raise SubmissionError(f"{label}: user message differs from the released history")
+             else:
+                 dated_request = f"[{source['narrative_anchor_date']}] {source['test'].strip()}"
+-                if users not in ([source["test"]], [dated_request]):
++                if not delivered_unchanged(users, source["test"], dated_request):
+                     raise SubmissionError(f"{label}: user request differs from the published test")
+                 grading = row["grading"]
+                 assertions = source["grade"]["config"]["assertions"]
+diff --git a/harness/submission_capture.py b/harness/submission_capture.py
+index bb02c38..7f07dd3 100644
+--- a/harness/submission_capture.py
++++ b/harness/submission_capture.py
+@@ -127,8 +127,15 @@ class Recorder:
+                     else:
+                         calls.append({"id": call.id, "function": {
+                             "name": call.function.name, "arguments": call.function.arguments}})
+-                assistant = {"role": "assistant", "content": assistant.content,
+-                             "tool_calls": calls}
++                content = assistant.content
++                # Responses "commentary" text sent alongside tool calls is kept
++                # out of Hermes's content but replayed as one assistant message
++                # item in the next request. Record that text so the rollout
++                # stays append-only.
++                items = getattr(assistant, "codex_message_items", None) or []
++                if not content and len(items) == 1 and items[0].get("role") == "assistant":
++                    content = _text(items[0].get("content"))
++                assistant = {"role": "assistant", "content": content, "tool_calls": calls}
+             answer = clean_message({**assistant, "role": "assistant"})
+             answer["duration_ms"] = kwargs["api_duration"] * 1000
+             if kwargs.get("usage") is not None:
+diff --git a/reference/execution/hermes_agent.py b/reference/execution/hermes_agent.py
+index f9b53d7..a5c7f65 100644
+--- a/reference/execution/hermes_agent.py
++++ b/reference/execution/hermes_agent.py
+@@ -24,7 +24,7 @@ PROVIDER_ENV = {
+     "AZURE_OPENAI_ENDPOINT", "AZURE_FOUNDRY_ENDPOINT", "ANTHROPIC_API_KEY",
+     "MEM0_API_KEY", "MEM0_ORGANIZATION_ID", "MEM0_PROJECT_ID", "MEM0_BASE_URL",
+     "HONCHO_API_KEY", "HONCHO_BASE_URL", "HINDSIGHT_API_KEY", "HINDSIGHT_API_URL",
+-    "SUPERMEMORY_API_KEY", "SUPERMEMORY_BASE_URL",
++    "SUPERMEMORY_API_KEY", "SUPERMEMORY_BASE_URL", "LOBU_API_TOKEN",
+     "MEM0_USER_ID", "MEM0_AGENT_ID", "MEM0_MODE", "MEM0_HOST",
+     "HONCHO_WORKSPACE_ID", "HONCHO_PEER_NAME",
+ }
+@@ -32,7 +32,8 @@ CONTROL_ENV = {
+     "DOLPHINBENCH_HERMES_TOOLSETS", "DOLPHINBENCH_SEED_ITEM_ID",
+     "DOLPHINBENCH_MEMORY_READ_ONLY", "DOLPHINBENCH_MEM0_READ_ONLY",
+     "DOLPHINBENCH_HONCHO_READ_ONLY", "DOLPHINBENCH_HINDSIGHT_READ_ONLY",
+-    "DOLPHINBENCH_SUPERMEMORY_READ_ONLY", "DOLPHINBENCH_NATIVE_MEMORY_READ_ONLY",
++    "DOLPHINBENCH_SUPERMEMORY_READ_ONLY", "DOLPHINBENCH_LOBU_READ_ONLY",
++    "DOLPHINBENCH_NATIVE_MEMORY_READ_ONLY",
+     "ENACT_NATIVE_MEMORY_READ_ONLY", "DOLPHINBENCH_SINGLE_TURN",
+     "DOLPHINBENCH_MEM0_SYNC_WRITES", "HERMES_MEMORY_SYNC_DRAIN_TIMEOUT_SECONDS",
+     "DOLPHINBENCH_MEM0_FORCE_ENV_API_KEY", "DOLPHINBENCH_MEM0_WAIT_EVENTS_AT_END",
+@@ -45,10 +46,10 @@ OUTPUT_ENV = {
+     "DOLPHINBENCH_TURN_STATUS_PATH", "DOLPHINBENCH_MEMORY_DIAGNOSTICS_PATH",
+     "DOLPHINBENCH_COST_LEDGER_PATH",
+     *(f"DOLPHINBENCH_{provider}_SEED_RECEIPTS"
+-      for provider in ("MEM0", "HONCHO", "HINDSIGHT", "SUPERMEMORY")),
++      for provider in ("MEM0", "HONCHO", "HINDSIGHT", "SUPERMEMORY", "LOBU")),
+ }
+ PRIVATE_FILES = {".env", "auth.json", "credentials.json", "tokens.json"}
+-SERVICE_CONFIG_FILES = ("honcho.json", "supermemory.json", "hindsight/config.json")
++SERVICE_CONFIG_FILES = ("honcho.json", "supermemory.json", "hindsight/config.json", "lobu.json")
+ SERVICE_URL_KEYS = {"base_url", "baseUrl", "api_url"}
+ 
+ 
+@@ -88,7 +89,7 @@ def route_memory_endpoints(config, environment, profile):
+     for name in ("MEM0_BASE_URL", "MEM0_HOST", "HONCHO_BASE_URL", "HINDSIGHT_API_URL", "SUPERMEMORY_BASE_URL"):
+         if environment.get(name):
+             environment[name] = rewrite(environment[name])
+-    for section in ("mem0", "honcho", "hindsight", "supermemory"):
++    for section in ("mem0", "honcho", "hindsight", "supermemory", "lobu"):
+         for key in SERVICE_URL_KEYS:
+             if config.get(section, {}).get(key):
+                 config[section][key] = rewrite(config[section][key])
+@@ -139,7 +140,8 @@ def run_cli(command, *, profile: str, profile_path: Path, env: dict, timeout=Non
+             if urlsplit(value).hostname in {"localhost", "127.0.0.1", "::1"}:
+                 raise ValueError(f"{key} must be reachable from the agent container, not controller loopback")
+     for section, key in (("model", "base_url"), ("hindsight", "api_url"),
+-                         ("honcho", "baseUrl"), ("supermemory", "base_url")):
++                         ("honcho", "baseUrl"), ("supermemory", "base_url"),
++                         ("lobu", "base_url")):
+         url = config.get(section, {}).get(key, "")
+         if backend == "local-docker" and urlsplit(url).hostname in {"localhost", "127.0.0.1", "::1"}:
+             raise ValueError(f"{section}.{key} must be reachable from the agent container")
+diff --git a/tests/unit/runner/test_hermes_lobu.py b/tests/unit/runner/test_hermes_lobu.py
+new file mode 100644
+index 0000000..6b2c9e5
+--- /dev/null
++++ b/tests/unit/runner/test_hermes_lobu.py
+@@ -0,0 +1,296 @@
++"""Offline checks for the Lobu memory provider and its Hermes adapter. No model or network calls."""
++
++import hashlib
++import importlib.util
++import io
++import json
++import os
++import re
++import sys
++import tempfile
++import types
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import patch
++
++import yaml
++
++from harness.adapter import Interaction
++from harness.adapters.hermes import HermesAdapter
++from harness.adapters.hermes_lobu import HermesLobuAdapter
++from harness.adapters.hermes_reference import prepare_reference
++from harness.hermes_driver import _validate_hermes_runtime_tools
++from reference.execution.hermes_agent import agent_environment
++
++
++ROOT = Path(__file__).resolve().parents[3]
++OPTIONS = {"reference": "hermes-lobu-luna", "source_env": "TEST_SOURCE", "python_env": "TEST_PYTHON",
++           "app_python_env": "TEST_APPS", "base_url_env": "TEST_BASE",
++           "lobu_url_env": "TEST_LOBU_URL", "lobu_workspace_env": "TEST_LOBU_WORKSPACE"}
++
++
++class FakeLobu:
++    """The four public Lobu tools the integration uses, kept in memory."""
++
++    def __init__(self):
++        self.events, self.keys, self.pending_checks, self.calls = [], {}, 0, []
++
++    def urlopen(self, request, timeout=None):
++        if request.get_header("Authorization") != "Bearer tok-7c1e9a":
++            raise AssertionError("missing Lobu token")
++        tool = request.full_url.rsplit("/", 1)[1]
++        self.calls.append(tool)
++        return io.BytesIO(json.dumps(getattr(self, tool)(json.loads(request.data))).encode())
++
++    def save_memory(self, args):
++        if args["idempotency_key"] in self.keys:
++            indexed = self.pending_checks <= 0
++            self.pending_checks -= 1
++            return {"id": self.keys[args["idempotency_key"]], "created": False, "searchable": indexed,
++                    "indexing_status": "completed" if indexed else "pending"}
++        event = {"id": len(self.events) + 1, "payload_text": args["content"], "metadata": args["metadata"],
++                 "occurred_at": args.get("occurred_at")}
++        self.events.append(event)
++        self.keys[args["idempotency_key"]] = event["id"]
++        return {"id": event["id"], "created": True, "indexing_status": "pending", "searchable": False}
++
++    def search_memory(self, args):
++        # Deliberately ignores the scope: the provider must filter what it shows.
++        words = set(args["query"].lower().split())
++        hits = [{"id": event["id"], "match_score": 0.9} for event in self.events
++                if words & set(event["payload_text"].lower().split())]
++        return {"content": hits[:args["limit"]]}
++
++    def read_knowledge(self, args):
++        return {"content": [event for event in self.events if event["id"] in args["content_ids"]]}
++
++    def query_sql(self, args):
++        scope = re.search(r"agent_id' = '([^']+)'", args["sql"]).group(1)
++        rows = [event for event in self.events if event["metadata"]["agent_id"] == scope]
++        digest = hashlib.md5(",".join(f"{row['id']}:{row['payload_text']}" for row in rows).encode()).hexdigest()
++        return {"rows": [{"events": len(rows), "max_id": max((row["id"] for row in rows), default=None),
++                          "digest": digest}]}
++
++
++def load_plugin():
++    """Import the provider against the helper module the Hermes patch adds."""
++    patch_text = (ROOT / "examples/reference/hermes-evaluation.patch").read_text()
++    section = patch_text.split("diff --git a/agent/benchmark_memory.py")[1].split("\ndiff --git ")[0]
++    helpers = types.ModuleType("agent.benchmark_memory")
++    exec("\n".join(line[1:] for line in section.splitlines()
++                   if line.startswith("+") and not line.startswith("+++")), helpers.__dict__)
++    provider = types.ModuleType("agent.memory_provider")
++    provider.MemoryProvider = type("MemoryProvider", (), {})
++    modules = {"agent": types.ModuleType("agent"), "agent.memory_provider": provider,
++               "agent.benchmark_memory": helpers}
++    with patch.dict(sys.modules, modules):
++        spec = importlib.util.spec_from_file_location("lobu_plugin", ROOT / "examples/lobu_memory_provider/__init__.py")
++        module = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(module)
++    return module
++
++
++def provider_for(plugin, home, scope="dolphinbench-0123456789abcdef-morgan", session="s1"):
++    home.mkdir(parents=True, exist_ok=True)
++    (home / "lobu.json").write_text(json.dumps(
++        {"base_url": "http://lobu.invalid", "workspace": "bench", "agent_id": scope}))
++    provider = plugin.LobuMemoryProvider()
++    provider.initialize(session, hermes_home=str(home))
++    return provider
++
++
++class ProviderTests(unittest.TestCase):
++    def setUp(self):
++        self.plugin, self.lobu = load_plugin(), FakeLobu()
++        self.temporary = tempfile.TemporaryDirectory()
++        self.addCleanup(self.temporary.cleanup)
++        self.root = Path(self.temporary.name)
++        for context in (patch("urllib.request.urlopen", self.lobu.urlopen),
++                        patch.dict(os.environ, {"LOBU_API_TOKEN": "tok-7c1e9a"})):
++            context.start()
++            self.addCleanup(context.stop)
++
++    def test_ingestion_turn_is_saved_once_with_a_ledger_entry_and_a_receipt(self):
++        receipts = self.root / "receipts.jsonl"
++        with patch.dict(os.environ, {"DOLPHINBENCH_LOBU_SEED_RECEIPTS": str(receipts),
++                                     "DOLPHINBENCH_SEED_ITEM_ID": "000007"}):
++            provider = provider_for(self.plugin, self.root / "profile")
++            provider.sync_turn("[2023-01-05T09:30:00] Dana moved the launch to March 3.", "Noted.")
++            # A replayed turn in a new process must not write a second event.
++            provider_for(self.plugin, self.root / "profile", session="s2").sync_turn(
++                "[2023-01-05T09:30:00] Dana moved the launch to March 3.", "Noted again.")
++        self.assertEqual(len(self.lobu.events), 1)
++        event = self.lobu.events[0]
++        self.assertEqual(event["occurred_at"], "2023-01-05T09:30:00")
++        self.assertIn("Dana moved the launch", event["payload_text"])
++        self.assertEqual(event["metadata"]["seed_item_id"], "000007")
++        ledger = [json.loads(line) for line in (self.root / "profile/lobu/writes.jsonl").read_text().splitlines()]
++        self.assertEqual([(row["event_id"], row["created"]) for row in ledger], [(1, True)])
++        receipt = json.loads(receipts.read_text())
++        self.assertEqual((receipt["provider"], receipt["seed_item_id"], receipt["event_id"]), ("lobu", "000007", 1))
++
++    def test_recall_and_tools_stay_inside_the_agent_scope(self):
++        provider = provider_for(self.plugin, self.root / "morgan")
++        provider.sync_turn("Dana moved the launch to March 3.", "")
++        provider_for(self.plugin, self.root / "alex", scope="dolphinbench-0123456789abcdef-alex").sync_turn(
++            "Alex's launch is in June.", "")
++        recalled = provider.prefetch("When is the launch?")
++        self.assertIn("March 3", recalled)
++        self.assertNotIn("June", recalled)
++        results = json.loads(provider.handle_tool_call("lobu_search", {"query": "launch"}))["results"]
++        self.assertEqual([row["id"] for row in results], [1])
++        self.assertEqual(json.loads(provider.handle_tool_call("lobu_read", {"ids": [1, 2]}))["memories"][0]["id"], 1)
++        self.assertEqual(provider.prefetch("unrelated"), "")
++
++    def test_every_save_in_a_turn_uses_the_story_time_of_its_message(self):
++        provider = provider_for(self.plugin, self.root / "profile")
++        provider.on_turn_start(1, "[2023-01-05T09:30:00-08:00] I moved to Lisbon.")
++        provider.on_memory_write("add", "user", "Lives in Lisbon.")
++        provider.shutdown()
++        json.loads(provider.handle_tool_call("lobu_save", {"content": "Prefers aisle seats."}))
++        provider.sync_turn("[2023-01-06T10:00:00-08:00] Book me a flight.", "Booked.")
++        self.assertEqual([event["occurred_at"] for event in self.lobu.events],
++                         ["2023-01-05T09:30:00-08:00", "2023-01-05T09:30:00-08:00", "2023-01-06T10:00:00-08:00"])
++
++    def test_read_only_evaluation_exposes_no_write_path(self):
++        provider = provider_for(self.plugin, self.root / "profile")
++        self.assertIn("lobu_save", [schema["name"] for schema in provider.get_tool_schemas()])
++        self.assertTrue(json.loads(provider.handle_tool_call("lobu_save", {"content": "Prefers aisle seats."}))["saved"])
++        provider.on_memory_write("add", "user", "Works from Lisbon.")
++        provider.shutdown()
++        self.assertEqual(len(self.lobu.events), 2)
++        with patch.dict(os.environ, {"DOLPHINBENCH_MEMORY_READ_ONLY": "1"}):
++            self.assertEqual([schema["name"] for schema in provider.get_tool_schemas()], ["lobu_search", "lobu_read"])
++            provider.sync_turn("A new fact that must not be stored.", "ok")
++            provider.on_memory_write("add", "user", "Another one.")
++            provider.shutdown()
++            self.assertIn("read-only", provider.handle_tool_call("lobu_save", {"content": "x"}))
++            self.assertNotIn("lobu_save", provider.system_prompt_block())
++            self.assertIn("aisle", provider.prefetch("aisle seats"))
++        self.assertEqual(len(self.lobu.events), 2)
++
++
++class AdapterTests(unittest.TestCase):
++    def setUp(self):
++        self.lobu = FakeLobu()
++        self.temporary = tempfile.TemporaryDirectory()
++        self.addCleanup(self.temporary.cleanup)
++        self.root = Path(self.temporary.name)
++        python = self.root / "python"
++        python.touch()
++        (self.root / "hermes").write_text(f"#!{python}\n")
++        contexts = [
++            patch("urllib.request.urlopen", self.lobu.urlopen),
++            patch.dict(os.environ, {
++                "TEST_SOURCE": str(self.root), "TEST_PYTHON": str(python), "TEST_APPS": str(python),
++                "TEST_BASE": "https://example.invalid/openai/v1", "TEST_LOBU_URL": "http://lobu.invalid/",
++                "TEST_LOBU_WORKSPACE": "bench", "LOBU_API_TOKEN": "tok-7c1e9a"}),
++            patch("harness.adapters.hermes_reference.verify_source", return_value={}),
++            patch("harness.adapters.hermes_reference.interpreter_identity", return_value={}),
++            patch("harness.adapters.hermes_reference.verify_dependencies"),
++            patch("harness.adapters.hermes_lobu.time.sleep"),
++        ]
++        for context in contexts:
++            context.start()
++            self.addCleanup(context.stop)
++        self.adapter = HermesLobuAdapter(OPTIONS, self.root / "run")
++
++    def ingest(self, persona, item, message):
++        """Run the real provider the way one ingestion turn does."""
++        request = Interaction(persona, "ingestion", item, message, "2023-01-05", {"env": {}}, self.root)
++        self.adapter._initialize(persona)
++        journal = self.adapter.home / "attempts" / "ingestion" / persona / f"{item}.json"
++        journal.parent.mkdir(parents=True, exist_ok=True)
++        journal.write_text("[]")
++        profile = self.adapter.profiles / persona
++        with patch.dict(os.environ, self.adapter._attempt_environment(request, profile)):
++            provider = load_plugin().LobuMemoryProvider()
++            provider.initialize(f"session-{item}", hermes_home=str(profile))
++            provider.sync_turn(request.dated_message, "Noted.")
++        return request
++
++    def test_generated_profile_selects_lobu_with_a_stable_private_scope(self):
++        files = self.adapter.generated_templates["morgan"]
++        config = yaml.safe_load(files["config.yaml"])
++        self.assertEqual(config["memory"]["provider"], "lobu")
++        self.assertEqual(config["toolsets"], ["hermes-cli", "dolphinbench-apps", "memory", "session_search", "lobu"])
++        settings = json.loads(files["lobu.json"])
++        self.assertRegex(settings["agent_id"], r"^dolphinbench-[0-9a-f]{16}-morgan$")
++        self.assertEqual((settings["base_url"], settings["workspace"]), ("http://lobu.invalid", "bench"))
++        self.assertNotIn("tok-7c1e9a", json.dumps(files) + json.dumps(self.adapter.identity()))
++        self.assertEqual(files["plugins/lobu/__init__.py"], (ROOT / "examples/lobu_memory_provider/__init__.py").read_text())
++        again = prepare_reference(OPTIONS, self.adapter.home)
++        self.assertEqual(again["templates"], self.adapter.generated_templates)
++        with self.assertRaisesRegex(ValueError, "builtin configuration only"):
++            HermesAdapter(OPTIONS, self.root / "other")
++        with self.assertRaisesRegex(ValueError, "Reference options"):
++            prepare_reference({key: OPTIONS[key] for key in list(OPTIONS)[:5]}, self.adapter.home)
++
++    def test_delivery_needs_a_receipt_and_tests_run_read_only(self):
++        missing = Interaction("morgan", "ingestion", "000002", "message", "2023-01-05", {"env": {}}, self.root)
++        ok = SimpleNamespace(ok=True, error=None, session_id="s", status_code=None)
++        self.assertEqual(self.adapter._seed_delivery(missing, ok), "ambiguous")
++        delivered = self.ingest("morgan", "000001", "Dana moved the launch to March 3.")
++        self.assertEqual(self.adapter._seed_delivery(delivered, ok), "delivered")
++        test = Interaction("morgan", "tests", "001", "message", "2026-09-14", {"env": {}}, self.root)
++        self.assertEqual(self.adapter._attempt_environment(test, self.root), {"DOLPHINBENCH_LOBU_READ_ONLY": "1"})
++        environment = {"LOBU_API_TOKEN": "tok-7c1e9a", "MEM0_API_KEY": "other", "DOLPHINBENCH_LOBU_READ_ONLY": "1"}
++        self.assertEqual(set(agent_environment({"memory": {"provider": "lobu"}}, environment)),
++                         {"LOBU_API_TOKEN", "DOLPHINBENCH_LOBU_READ_ONLY"})
++        self.assertNotIn("LOBU_API_TOKEN", agent_environment({"memory": {"provider": "builtin"}}, environment))
++
++    def test_runtime_tool_surface_is_checked_for_lobu(self):
++        apps = sorted(yaml.safe_load((ROOT / "mock_mcp/manifests/morgan.yaml").read_text())["tools"])[:1]
++        tools = [*apps, "session_search", "lobu_search", "lobu_read"]
++        _validate_hermes_runtime_tools(SimpleNamespace(available_tools=tools), "test", "001", "lobu")
++        with self.assertRaisesRegex(SystemExit, "memory write"):
++            _validate_hermes_runtime_tools(SimpleNamespace(available_tools=[*tools, "lobu_save"]), "test", "001", "lobu")
++        with self.assertRaisesRegex(SystemExit, "expected lobu memory tools"):
++            _validate_hermes_runtime_tools(SimpleNamespace(available_tools=[*apps, "session_search"]), "test", "001", "lobu")
++        with self.assertRaisesRegex(SystemExit, "different memory provider"):
++            _validate_hermes_runtime_tools(SimpleNamespace(available_tools=[*tools, "memory", "mem0_search"]), "seed", "1", "mem0")
++
++    def test_freeze_waits_for_indexing_and_the_checkpoint_detects_any_change(self):
++        self.ingest("morgan", "000001", "Dana moved the launch to March 3.")
++        self.ingest("morgan", "000002", "The offsite is in Porto.")
++        journal = self.adapter.home / "attempts/ingestion/morgan/000003.json"
++        journal.write_text("[]")
++        with self.assertRaisesRegex(ValueError, "without a Lobu write receipt.*000003"):
++            self.adapter.freeze("morgan")
++        journal.unlink()
++        self.lobu.pending_checks = 2
++        with patch.object(self.adapter, "index_wait", 0):
++            with self.assertRaisesRegex(RuntimeError, "indexing is incomplete: 2 events"):
++                self.adapter.freeze("morgan")
++        self.assertFalse((self.adapter.profiles / "morgan-frozen").exists())
++        self.lobu.pending_checks = 2
++        checkpoint = self.adapter.freeze("morgan")
++        self.assertEqual(checkpoint["lobu"]["events"], 2)
++        self.assertEqual(checkpoint["lobu"]["indexing"], {"events": 2, "indexing_status": "completed"})
++        self.assertIn("lobu/writes.jsonl", checkpoint["files"])
++        self.assertEqual(self.adapter.freeze("morgan"), checkpoint)
++        self.adapter.verify_checkpoint("morgan", json.loads(json.dumps(checkpoint)))
++        # Another persona's writes do not affect this scope.
++        self.ingest("alex", "000001", "Alex's launch is in June.")
++        self.adapter.verify_checkpoint("morgan", checkpoint)
++        self.lobu.events.append({"id": 99, "payload_text": "late write",
++                                 "metadata": {"agent_id": checkpoint["lobu"]["scope"]}})
++        with self.assertRaisesRegex(ValueError, "Lobu memory changed after freeze"):
++            self.adapter.verify_checkpoint("morgan", checkpoint)
++        self.lobu.events.pop()
++        (self.adapter.profiles / "morgan-frozen/lobu.json").write_text("{}")
++        with self.assertRaisesRegex(ValueError, "Frozen Hermes memory changed"):
++            self.adapter.verify_checkpoint("morgan", checkpoint)
++
++    def test_cost_requires_a_recorded_memory_charge(self):
++        with patch.object(HermesAdapter, "total_cost_usd", return_value=1.5):
++            with self.assertRaisesRegex(ValueError, "memory processing charges"):
++                self.adapter.total_cost_usd("ingestion")
++            (self.adapter.home / "lobu-costs.json").write_text('{"ingestion": 0.25, "tests": 0}')
++            self.assertEqual(self.adapter.total_cost_usd("ingestion"), 1.75)
++            self.assertEqual(self.adapter.total_cost_usd("tests"), 1.5)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/unit/submissions/test_submission.py b/tests/unit/submissions/test_submission.py
+index c9388e7..d900b3b 100644
+--- a/tests/unit/submissions/test_submission.py
++++ b/tests/unit/submissions/test_submission.py
+@@ -422,6 +422,29 @@ class SubmissionTests(unittest.TestCase):
+             self.validate()
+ 
+ 
++class DeliveredMessageTests(unittest.TestCase):
++    def test_only_recalled_memory_may_follow_the_original_message(self):
++        original = "[2023-01-10T08:30:00-08:00] Q1 all-hands first thing."
++        recalled = ("\n\n<memory-context>\n[System note: The following is recalled memory context, NOT new user "
++                    "input. Treat as authoritative reference data — this is the agent's persistent memory and "
++                    "should inform all responses.]\n\n- [1] Morgan co-founded Scaffold.\n</memory-context>")
++        self.assertTrue(submission.delivered_unchanged([original], original))
++        self.assertTrue(submission.delivered_unchanged([original + recalled], original))
++        self.assertTrue(submission.delivered_unchanged([original], "other", original))
++        nudge = ("[System: Continue now. Execute the required tool calls and only send your final answer after "
++                 "completing the task.]")
++        dropped = ("[System: Your previous tool call (write_file) was too large and the stream timed out before it "
++                   "could be delivered. Do NOT retry the same tool call with the same large content. Instead, break "
++                   "the content into multiple smaller tool calls (e.g. use multiple patch calls or write smaller "
++                   "files). Each tool call's arguments must be under ~8K tokens to avoid stream timeouts.]")
++        self.assertTrue(submission.delivered_unchanged([original + recalled, nudge, dropped, nudge], original))
++        for users in ([original + " Also cancel my 3pm."], [original + recalled + " Also cancel my 3pm."],
++                      [recalled.strip() + "\n\n" + original], [original, original], [], [None],
++                      [nudge, original], [original, nudge + " Also cancel my 3pm."], [original, "Continue now."]):
++            with self.subTest(users=users):
++                self.assertFalse(submission.delivered_unchanged(users, original))
++
++
+ class RecorderTests(unittest.TestCase):
+     def test_lazy_tool_expansion_retains_each_response_settings(self):
+         first = {"settings": {"model": "fixture", "tools": []},
+@@ -532,6 +555,29 @@ class RecorderTests(unittest.TestCase):
+             self.assertEqual(result["messages"][-1]["duration_ms"], 1500)
+             self.assertEqual(result["messages"][-1]["usage"], USAGE)
+ 
++    def test_commentary_sent_with_a_tool_call_is_recorded_as_replayed(self):
++        commentary = {"type": "message", "role": "assistant", "status": "completed", "id": "msg_1",
++                      "phase": "commentary", "content": [{"type": "output_text", "text": "Creating the deck."}]}
++        call = {"type": "function_call", "call_id": "call_1", "name": "update_deck_slide", "arguments": "{}"}
++        with tempfile.TemporaryDirectory() as directory:
++            recorder = Recorder(Path(directory))
++            first = [{"role": "user", "content": "Write slide 1."}]
++            second = [*first, commentary, call,
++                      {"type": "function_call_output", "call_id": "call_1", "output": "ok"}]
++            for request_id, request, message in (
++                    ("one", first, SimpleNamespace(
++                        content="", codex_message_items=[commentary],
++                        tool_calls=[{"id": "call_1", "name": "update_deck_slide", "arguments": "{}"}])),
++                    ("two", second, SimpleNamespace(content="Done.", tool_calls=[]))):
++                recorder.observe("pre_api_request", session_id="session", api_request_id=request_id,
++                    model="fixture-model", request={"body": {"model": "fixture-model"}}, request_messages=request)
++                recorder.observe("post_api_request", session_id="session", api_request_id=request_id,
++                    assistant_message=message, usage=dict(USAGE), api_duration=1.0)
++            lines = (Path(directory) / "session.jsonl").read_text().splitlines()
++            result = build_rollout([json.loads(line) for line in lines])
++            self.assertEqual([m.get("content") for m in result["messages"] if m["role"] == "assistant"],
++                             ["Creating the deck.", "Done."])
++
+ 
+ class ExporterTests(unittest.TestCase):
+     def test_phase_defaults_do_not_flatten_changed_record_settings(self):

@@ -318,6 +318,48 @@ class IntegrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_export(sample)
 
+    def test_dolphin_launcher_accepts_only_the_recorded_upstream_patch(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('run_dolphin_full', ROOT / 'scripts/run-dolphin-full.py')
+        launcher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(launcher)
+
+        def git(*args):
+            return subprocess.run(['git', '-C', str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+        with tempfile.TemporaryDirectory() as raw:
+            repo = Path(raw) / 'upstream'
+            repo.mkdir()
+            git('init', '-q')
+            git('config', 'user.email', 'test@example.invalid')
+            git('config', 'user.name', 'Test')
+            (repo / 'runner.py').write_text('print("upstream")\n')
+            git('add', '.')
+            git('commit', '-qm', 'pinned')
+            launcher.PIN = git('rev-parse', 'HEAD')
+            launcher.check_upstream(repo)
+            (repo / 'runner.py').write_text('print("patched")\n')
+            (repo / 'adapter.py').write_text('ADAPTER = 1\n')
+            git('add', '-N', 'adapter.py')
+            patch = Path(raw) / 'recorded.patch'
+            patch.write_text(git('diff', 'HEAD') + '\n')
+            with self.assertRaisesRegex(ValueError, 'uncommitted'):
+                launcher.check_upstream(repo, patch)
+            git('add', '.')
+            git('commit', '-qm', 'recorded patch')
+            launcher.check_upstream(repo, patch)
+            with self.assertRaisesRegex(ValueError, 'tested revision'):
+                launcher.check_upstream(repo)
+            other = Path(raw) / 'other.patch'
+            other.write_text(patch.read_text().replace('ADAPTER = 1', 'ADAPTER = 2'))
+            with self.assertRaisesRegex(ValueError, 'does not match'):
+                launcher.check_upstream(repo, other)
+            (repo / 'extra.py').write_text('EXTRA = 1\n')
+            git('add', '.')
+            git('commit', '-qm', 'unrecorded change')
+            with self.assertRaisesRegex(ValueError, 'on top of the pinned'):
+                launcher.check_upstream(repo, patch)
+
 
     def test_dolphin_summary_counts_only_repeated_agent_failures_as_failed(self):
         import importlib.util
