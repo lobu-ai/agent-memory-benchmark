@@ -61,7 +61,7 @@ def apply(actions, now):
                 'known_cost_usd': sum(known),
                 'unknown_cost_attempts': [a.get('capture_dir') for a in record.get('failed_attempts') or []
                                           if a.get('cost_usd') is None]}, indent=2))
-        for path in action['remove']:
+        for path in action.get('remove', []):
             path.unlink()
 
 
