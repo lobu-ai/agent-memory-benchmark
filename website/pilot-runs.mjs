@@ -59,7 +59,10 @@ export function loadFullDolphinRun() {
   const systems = Object.entries(labels).map(([id, [label, adapter]]) => {
     const row = result.arms[id];
     const verdicts = caseIds.map((caseId) => row.verdicts[caseId]);
-    if (row.answered !== 600 || row.releaseSha256 !== expectedRelease ||
+    // A test the agent never completed (three failed attempts) counts as failed.
+    const failures = row.agentFailures ?? [];
+    if (row.answered + failures.length !== 600 || failures.some((caseId) => row.verdicts[caseId] !== false) ||
+        row.releaseSha256 !== expectedRelease ||
         row.adapter !== adapter || row.topK !== 8 || Object.keys(row.verdicts).length !== 600 ||
         Object.keys(row.historiesByPersona).length !== 3 ||
         Object.entries(history).some(([persona, count]) => row.historiesByPersona[persona] !== count)) {
@@ -73,6 +76,11 @@ export function loadFullDolphinRun() {
       verdicts,
     };
   });
+  const failures = Object.entries(labels).flatMap(([id, [label]]) =>
+    (result.arms[id].agentFailures ?? []).map((caseId) => `${label} ${caseId}`));
+  const failureNote = failures.length
+    ? ` Tests where the agent timed out on all three attempts count as failed: ${failures.join(", ")}.`
+    : "";
   return {
     suiteId: DOLPHIN_FULL_SUITE_ID,
     suiteLabel: "DolphinBench full test set",
@@ -85,7 +93,7 @@ export function loadFullDolphinRun() {
     generatedAtMs: Date.parse(result.created),
     trials: 1,
     topK: 8,
-    scope: "All 600 tests across Morgan, Alex, and Riley. Each system searched the same 13,539 raw history events. ChatGPT Sol applies the upstream rubrics as a substitute judge.",
+    scope: "All 600 tests across Morgan, Alex, and Riley. Each system searched the same 13,539 raw history events. ChatGPT Sol applies the upstream rubrics as a substitute judge." + failureNote,
     reportUrl: SOL_REPORT + "#dolphinbench",
     reproduceUrl: SOL_REPORT + "#reproduce",
     verdictsUrl: EVIDENCE + file,

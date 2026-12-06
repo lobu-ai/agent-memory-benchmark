@@ -13,7 +13,18 @@ The pilot covers 40 of 600 tests, all from the Morgan persona. Each arm has the 
 | SQLite FTS5 | Local search tools | 33 / 40 |
 | Lobu | Memory tools | 33 / 40 |
 
-See the [per-test verdicts](dolphinbench-sol-pilot-2026-12-04.json) and [original pilot methods](pilot-2026-12-03.md). The public leaderboard shows the matched pilot. The full raw-history comparison uses 13,539 events per arm across Morgan, Alex, and Riley, with all 600 tests per arm.
+See the [per-test verdicts](dolphinbench-sol-pilot-2026-12-04.json) and [original pilot methods](pilot-2026-12-03.md).
+
+### Full test set (600)
+
+The full raw-history comparison uses all 13,539 history events across Morgan, Alex, and Riley and all 600 tests per arm. DeepSeek answers from the top eight results of one search; Sol grades with the upstream rubrics.
+
+| System | Retrieval | Passed | Alex | Morgan | Riley |
+| --- | --- | ---: | ---: | ---: | ---: |
+| SQLite FTS5 | One-shot top eight | 380 / 600 | 115 | 140 | 125 |
+| Lobu 26 | One-shot top eight | 346 / 600 | 112 | 121 | 113 |
+
+SQLite alone passed 95 tests and Lobu alone passed 61 (exact McNemar p = 0.008). Each arm answered 599 tests. In the remaining test the agent timed out on all three attempts (SQLite alex/035, Lobu alex/093); it counts as failed. See the [per-test verdicts](dolphinbench-sol-full.json).
 
 ## LongMemEval
 
