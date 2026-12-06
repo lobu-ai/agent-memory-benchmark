@@ -12,6 +12,9 @@ from pathlib import Path
 MODEL = 'codex/gpt-6.2-sol'
 FULL_RELEASE = '6da84edd86670a2c91476ac732bcaf07e4e7f210c3fee3aed225c54b104a82df'
 FULL_HISTORY_COUNTS = {'alex': 5011, 'morgan': 3400, 'riley': 5128}
+# --pilot-prefix 600: the first 600 history messages per persona and the 201
+# tests that depend only on them.
+SLICE_HISTORY_COUNTS = {'alex': 600, 'morgan': 600, 'riley': 600}
 
 
 def read_json(path):
@@ -92,7 +95,7 @@ def summarize(capture, grade_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--case-count', type=int, choices=[40, 600], required=True)
+    parser.add_argument('--case-count', type=int, choices=[40, 201, 600], required=True)
     parser.add_argument('--arm', action='append', nargs=3, required=True, metavar=('ID', 'CAPTURE', 'GRADES'))
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
@@ -109,6 +112,8 @@ def main():
         if args.case_count == 600 and (row['releaseSha256'] != FULL_RELEASE
                                      or row['historiesByPersona'] != FULL_HISTORY_COUNTS):
             parser.error(f'Unexpected release or incomplete raw history for {identifier}')
+        if args.case_count == 201 and row['historiesByPersona'] != SLICE_HISTORY_COUNTS:
+            parser.error(f'Incomplete 600-message history for {identifier}')
         if shared is not None and shared != fingerprint:
             parser.error('Arms must use the same release and case IDs')
         shared = fingerprint
