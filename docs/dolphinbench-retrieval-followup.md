@@ -50,4 +50,10 @@ Hindsight returned actual chunks for the interleaved arm. They took budget away 
 
 Supermemory V5 hybrid used the documented 0.3 default threshold. The chunks-only diagnostic used threshold zero. Both V5 arms requested document references and up to 40 matches. The retained Local 0.0.9 checkpoints yielded facts only. This result is scoped to the existing local stores and their recorded ingestion path. A single freshly added synthetic document passed end-to-end through V5’s chunking pipeline and returned the original passage. A fresh 1,800-document import was accepted and began processing. Its 201-case score requires all three histories to finish indexing.
 
+## Current Mem0 and Letta Code smoke tests
+
+Mem0 OSS 2.2.1 extracted a fact through its native API and returned it through both native search and Qdrant’s sparse BM25 search. The local test used FastEmbed, Qwen3 1.7B for extraction, and Nomic Embed Text for dense vectors. Mem0’s PostgreSQL backend instead implements its lexical score with `ts_rank_cd` over lemmatized text. Its ranker applies keyword and entity scores to the semantic candidate set. [Mem0 Qdrant source](https://github.com/mem0ai/mem0/blob/v2.2.1/mem0/vector_stores/qdrant.py), [Mem0 PostgreSQL source](https://github.com/mem0ai/mem0/blob/v2.2.1/mem0/vector_stores/pgvector.py), [Mem0 ranking source](https://github.com/mem0ai/mem0/blob/v2.2.1/mem0/memory/main.py).
+
+Letta Code 0.34.93 ran a local Qwen3 1.7B turn and retrieved the stored source message with its native message search in FTS mode. This is the current CLI’s local backend. Both smoke tests used a single synthetic fact and provide no matched accuracy score. [Letta Code release](https://github.com/letta-ai/letta-code/releases/tag/v0.34.93).
+
 [Per-case retrieval results and input fingerprints](dolphinbench-retrieval-followup.json).
