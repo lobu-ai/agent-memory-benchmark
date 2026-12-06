@@ -318,6 +318,57 @@ class IntegrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_export(sample)
 
+    def test_dolphin_comparison_pools_runs_and_matches_tests(self):
+        script = ROOT / 'scripts/compare-dolphin-published.py'
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+
+            def run(name, persona, results):
+                grades = root / name / 'grades' / persona
+                grades.mkdir(parents=True)
+                for test_id, passed in results.items():
+                    (grades / f'{test_id}.json').write_text(json.dumps({'checks': [{'passed': passed}]}))
+                return str(root / name)
+
+            published = root / 'up/results/hermes/x/builtin'
+            for persona, tests in {'morgan': {'001': False, '019': True}, 'alex': {'005': True}}.items():
+                (published / persona).mkdir(parents=True)
+                (published / persona / 'tests.json').write_text(
+                    json.dumps({'tests': [{'id': k, 'passed': v} for k, v in tests.items()]}))
+            morgan, alex = run('bm', 'morgan', {'001': True, '019': True}), run('ba', 'alex', {'005': False})
+            lobu = run('lm', 'morgan', {'001': True, '019': False})
+            result = json.loads(subprocess.check_output([sys.executable, str(script), '--run', morgan, '--run', alex,
+                '--upstream', str(root / 'up'), '--published', 'hermes/x/builtin']))
+            self.assertEqual((result['tests'], result['local_passed'], result['published_passed']), (3, 2, 2))
+            self.assertEqual((result['only_local'], result['only_published']), (['morgan/001'], ['alex/005']))
+            result = json.loads(subprocess.check_output([sys.executable, str(script), '--run', lobu,
+                '--against-run', morgan, '--against-run', alex]))
+            self.assertEqual((result['tests'], result['run_passed'], result['only_against']), (2, 1, ['morgan/019']))
+
+    def test_dolphin_summary_counts_only_repeated_agent_failures_as_failed(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('summarize', ROOT / 'scripts/summarize-dolphin-sol.py')
+        summary = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(summary)
+        with tempfile.TemporaryDirectory() as raw:
+            capture, grades = Path(raw) / 'capture', Path(raw) / 'grades'
+            run = {'release': 'r', 'configuration': {'adapter': {
+                'adapter': 'fts', 'top_k': 8, 'runtime': {'model': 'opencode-go/deepseek-v4.1-flash'}}}}
+            for path, value in {
+                capture / 'run.json': run,
+                grades / 'grade-run.json': {'model': summary.MODEL, 'release': 'r', 'runSha256': summary.digest(run)},
+                capture / 'tests/alex/001.json': {'row': {'persona': 'alex', 'test_id': '001'}},
+                grades / 'grades/alex/001.json': {'checks': [{'passed': True}], 'settings': {}},
+                capture / 'store/usage/tests/alex/002.json': {'status': 'failed', 'failed_attempts': [{}, {}, {}]},
+                capture / 'store/usage/tests/alex/003.json': {'status': 'failed', 'failed_attempts': [{}, {}]},
+                capture / 'store/usage/tests/alex/001.json': {'status': 'completed'},
+            }.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(value))
+            row = summary.summarize(capture, grades)
+            self.assertEqual(row['verdicts'], {'alex/001': True, 'alex/002': False})
+            self.assertEqual((row['answered'], row['agentFailures'], row['passed']), (1, ['alex/002'], 1))
+
     def test_dolphin_launcher_process_workers_isolate_global_state_and_report_failures(self):
         import importlib.util
         import time
