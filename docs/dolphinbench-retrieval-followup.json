@@ -22,6 +22,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -46,6 +50,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -76,6 +84,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -100,6 +112,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -130,6 +146,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -154,6 +174,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -184,6 +208,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -208,6 +236,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -238,6 +270,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -262,6 +298,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -292,6 +332,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -316,6 +360,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -346,6 +394,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -370,6 +422,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -400,6 +456,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -424,6 +484,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -454,6 +518,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -478,6 +546,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -508,6 +580,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -532,6 +608,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -562,6 +642,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -586,6 +670,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -616,6 +704,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -640,6 +732,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -670,6 +766,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -694,6 +794,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -724,6 +828,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -748,6 +856,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -778,6 +890,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -802,6 +918,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -832,6 +952,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -856,6 +980,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -886,6 +1014,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -910,6 +1042,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -940,6 +1076,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -964,6 +1104,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -994,6 +1138,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1018,6 +1166,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -1048,6 +1200,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -1072,6 +1228,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -1102,6 +1262,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -1129,6 +1293,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -1153,6 +1321,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -1183,6 +1355,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -1207,6 +1383,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -1237,6 +1417,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1261,6 +1445,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -1291,6 +1479,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1315,6 +1507,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -1345,6 +1541,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -1369,6 +1569,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -1399,6 +1603,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1423,6 +1631,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -1453,6 +1665,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1477,6 +1693,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -1507,6 +1727,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -1531,6 +1755,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -1561,6 +1789,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1585,6 +1817,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -1615,6 +1851,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1639,6 +1879,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -1669,6 +1913,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1696,6 +1944,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1720,6 +1972,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -1750,6 +2006,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -1774,6 +2034,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -1804,6 +2068,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -1828,6 +2096,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -1858,6 +2130,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -1882,6 +2158,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -1912,6 +2192,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -1936,6 +2220,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -1966,6 +2254,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -1990,6 +2282,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -2020,6 +2316,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -2044,6 +2344,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2074,6 +2378,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -2098,6 +2406,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2128,6 +2440,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -2152,6 +2468,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2182,6 +2502,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -2206,6 +2530,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2236,6 +2564,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -2260,6 +2592,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -2290,6 +2626,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -2317,6 +2657,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -2341,6 +2685,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -2371,6 +2719,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -2398,6 +2750,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -2422,6 +2778,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -2452,6 +2812,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -2476,6 +2840,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -2506,6 +2874,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -2530,6 +2902,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2560,6 +2936,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -2584,6 +2964,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2614,6 +2998,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -2638,6 +3026,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2668,6 +3060,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -2692,6 +3088,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -2722,6 +3122,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -2746,6 +3150,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -2776,6 +3184,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -2800,6 +3212,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2830,6 +3246,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -2854,6 +3274,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -2884,6 +3308,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -2908,6 +3336,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2938,6 +3370,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -2962,6 +3398,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -2992,6 +3432,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3016,6 +3460,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -3046,6 +3494,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -3070,6 +3522,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -3100,6 +3556,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -3127,6 +3587,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -3151,6 +3615,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -3181,6 +3649,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -3208,6 +3680,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3232,6 +3708,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -3262,6 +3742,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3286,6 +3770,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -3316,6 +3804,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -3340,6 +3832,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -3370,6 +3866,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -3394,6 +3894,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -3424,6 +3928,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3448,6 +3956,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -3478,6 +3990,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3502,6 +4018,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -3532,6 +4052,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3556,6 +4080,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -3586,6 +4114,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3610,6 +4142,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -3640,6 +4176,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3664,6 +4204,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -3694,6 +4238,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -3718,6 +4266,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -3748,6 +4300,10 @@
         "complete": false,
         "recall": 0.6666666666666666
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.6666666666666666
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.6666666666666666
@@ -3772,6 +4328,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -3802,6 +4362,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3826,6 +4390,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -3856,6 +4424,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3880,6 +4452,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -3910,6 +4486,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -3934,6 +4514,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -3964,6 +4548,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -3988,6 +4576,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -4018,6 +4610,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4042,6 +4638,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -4072,6 +4672,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4096,6 +4700,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4126,6 +4734,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4150,6 +4762,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4180,6 +4796,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4204,6 +4824,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -4234,6 +4858,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -4258,6 +4886,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4288,6 +4920,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4312,6 +4948,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4342,6 +4982,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4366,6 +5010,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -4396,6 +5044,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -4420,6 +5072,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4450,6 +5106,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -4474,6 +5134,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4504,6 +5168,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.3333333333333333
@@ -4528,6 +5196,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -4558,6 +5230,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4582,6 +5258,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4612,6 +5292,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -4636,6 +5320,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -4666,6 +5354,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4690,6 +5382,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -4720,6 +5416,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -4744,6 +5444,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4774,6 +5478,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -4798,6 +5506,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4828,6 +5540,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -4852,6 +5568,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4882,6 +5602,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4906,6 +5630,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4936,6 +5664,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -4960,6 +5692,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -4990,6 +5726,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -5014,6 +5754,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -5044,6 +5788,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5068,6 +5816,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -5098,6 +5850,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5122,6 +5878,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5152,6 +5912,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5176,6 +5940,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5206,6 +5974,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -5230,6 +6002,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -5260,6 +6036,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5284,6 +6064,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5314,6 +6098,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -5338,6 +6126,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5368,6 +6160,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5392,6 +6188,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5422,6 +6222,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -5446,6 +6250,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5476,6 +6284,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5500,6 +6312,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5530,6 +6346,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5554,6 +6374,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -5584,6 +6408,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5608,6 +6436,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5638,6 +6470,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5662,6 +6498,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -5692,6 +6532,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -5716,6 +6560,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -5746,6 +6594,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -5770,6 +6622,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5800,6 +6656,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5824,6 +6684,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5854,6 +6718,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -5878,6 +6746,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5908,6 +6780,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -5932,6 +6808,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -5962,6 +6842,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -5986,6 +6870,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -6016,6 +6904,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6043,6 +6935,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -6067,6 +6963,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6097,6 +6997,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6121,6 +7025,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -6151,6 +7059,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -6175,6 +7087,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6205,6 +7121,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6229,6 +7149,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6259,6 +7183,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -6286,6 +7214,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6310,6 +7242,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6340,6 +7276,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -6364,6 +7304,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6394,6 +7338,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -6418,6 +7366,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -6448,6 +7400,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6472,6 +7428,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6502,6 +7462,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6526,6 +7490,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -6556,6 +7524,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6580,6 +7552,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6610,6 +7586,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6634,6 +7614,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6664,6 +7648,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -6688,6 +7676,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6718,6 +7710,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6742,6 +7738,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -6772,6 +7772,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -6796,6 +7800,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6826,6 +7834,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6850,6 +7862,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6880,6 +7896,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -6904,6 +7924,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -6934,6 +7958,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -6958,6 +7986,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -6988,6 +8020,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7012,6 +8048,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -7042,6 +8082,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7066,6 +8110,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -7096,6 +8144,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7120,6 +8172,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7150,6 +8206,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7174,6 +8234,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7204,6 +8268,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -7228,6 +8296,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7258,6 +8330,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -7282,6 +8358,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -7312,6 +8392,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7336,6 +8420,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.6666666666666666
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.6666666666666666
       },
@@ -7366,6 +8454,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -7390,6 +8482,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -7420,6 +8516,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7444,6 +8544,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7474,6 +8578,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7498,6 +8606,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -7528,6 +8640,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7552,6 +8668,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7582,6 +8702,10 @@
         "complete": false,
         "recall": 0.6666666666666666
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.6666666666666666
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.3333333333333333
@@ -7606,6 +8730,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7636,6 +8764,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -7660,6 +8792,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7690,6 +8826,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7714,6 +8854,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -7744,6 +8888,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7768,6 +8916,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7798,6 +8950,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -7822,6 +8978,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -7852,6 +9012,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7876,6 +9040,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7906,6 +9074,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -7930,6 +9102,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -7960,6 +9136,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -7984,6 +9164,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -8014,6 +9198,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8038,6 +9226,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -8068,6 +9260,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -8092,6 +9288,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -8122,6 +9322,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -8146,6 +9350,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -8176,6 +9384,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8203,6 +9415,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -8227,6 +9443,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -8257,6 +9477,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -8281,6 +9505,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -8311,6 +9539,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -8338,6 +9570,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8362,6 +9598,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -8392,6 +9632,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -8416,6 +9660,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -8446,6 +9694,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -8470,6 +9722,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -8500,6 +9756,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -8524,6 +9784,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -8554,6 +9818,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -8578,6 +9846,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -8608,6 +9880,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8632,6 +9908,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -8662,6 +9942,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8686,6 +9970,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -8716,6 +10004,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8740,6 +10032,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -8770,6 +10066,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8794,6 +10094,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -8824,6 +10128,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8848,6 +10156,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -8878,6 +10190,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8902,6 +10218,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -8932,6 +10252,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -8956,6 +10280,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -8986,6 +10314,10 @@
         "complete": false,
         "recall": 0.3333333333333333
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.3333333333333333
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.3333333333333333
@@ -9010,6 +10342,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.3333333333333333
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.3333333333333333
       },
@@ -9040,6 +10376,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9064,6 +10404,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -9094,6 +10438,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9118,6 +10466,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -9148,6 +10500,10 @@
         "complete": false,
         "recall": 0.3333333333333333
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.3333333333333333
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.3333333333333333
@@ -9172,6 +10528,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -9202,6 +10562,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9226,6 +10590,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -9256,6 +10624,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9280,6 +10652,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -9310,6 +10686,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9334,6 +10714,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -9364,6 +10748,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9391,6 +10779,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9415,6 +10807,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -9445,6 +10841,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -9469,6 +10869,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -9499,6 +10903,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -9523,6 +10931,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -9553,6 +10965,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9577,6 +10993,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -9607,6 +11027,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -9631,6 +11055,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -9661,6 +11089,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9685,6 +11117,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -9715,6 +11151,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -9739,6 +11179,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -9769,6 +11213,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9793,6 +11241,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -9823,6 +11275,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -9847,6 +11303,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -9877,6 +11337,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -9901,6 +11365,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -9931,6 +11399,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -9955,6 +11427,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -9985,6 +11461,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10009,6 +11489,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -10039,6 +11523,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10066,6 +11554,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -10090,6 +11582,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -10120,6 +11616,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10144,6 +11644,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -10174,6 +11678,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10198,6 +11706,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10228,6 +11740,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10252,6 +11768,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -10282,6 +11802,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -10306,6 +11830,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10336,6 +11864,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10360,6 +11892,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10390,6 +11926,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10414,6 +11954,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -10444,6 +11988,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10468,6 +12016,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10498,6 +12050,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10522,6 +12078,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.3333333333333333
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.3333333333333333
       },
@@ -10552,6 +12112,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10576,6 +12140,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -10606,6 +12174,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10633,6 +12205,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -10657,6 +12233,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10687,6 +12267,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10711,6 +12295,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10741,6 +12329,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10765,6 +12357,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10795,6 +12391,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10819,6 +12419,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10849,6 +12453,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -10873,6 +12481,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10903,6 +12515,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10927,6 +12543,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -10957,6 +12577,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -10981,6 +12605,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11011,6 +12639,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11035,6 +12667,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11065,6 +12701,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -11089,6 +12729,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -11119,6 +12763,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11143,6 +12791,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11173,6 +12825,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11197,6 +12853,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11227,6 +12887,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11251,6 +12915,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11281,6 +12949,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -11305,6 +12977,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11335,6 +13011,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -11359,6 +13039,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11389,6 +13073,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -11413,6 +13101,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -11443,6 +13135,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -11467,6 +13163,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -11497,6 +13197,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11521,6 +13225,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11551,6 +13259,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11575,6 +13287,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -11605,6 +13321,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -11629,6 +13349,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11659,6 +13383,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11683,6 +13411,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -11713,6 +13445,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -11737,6 +13473,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11767,6 +13507,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11791,6 +13535,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11821,6 +13569,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -11845,6 +13597,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11875,6 +13631,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11899,6 +13659,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -11929,6 +13693,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -11953,6 +13721,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -11983,6 +13755,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12007,6 +13783,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12037,6 +13817,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12061,6 +13845,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12091,6 +13879,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -12115,6 +13907,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12145,6 +13941,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12169,6 +13969,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12199,6 +14003,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12223,6 +14031,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -12253,6 +14065,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -12277,6 +14093,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12307,6 +14127,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12331,6 +14155,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12361,6 +14189,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12385,6 +14217,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -12415,6 +14251,10 @@
         "complete": false,
         "recall": 0.25
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.25
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -12439,6 +14279,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -12469,6 +14313,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -12493,6 +14341,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -12523,6 +14375,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -12547,6 +14403,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12577,6 +14437,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12601,6 +14465,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12631,6 +14499,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -12655,6 +14527,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -12685,6 +14561,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12709,6 +14589,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12739,6 +14623,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12763,6 +14651,10 @@
         "recall": 0.4
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.2
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.2
       },
@@ -12793,6 +14685,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -12817,6 +14713,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -12847,6 +14747,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12871,6 +14775,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -12901,6 +14809,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12925,6 +14837,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -12955,6 +14871,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -12979,6 +14899,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13009,6 +14933,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13033,6 +14961,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13063,6 +14995,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -13087,6 +15023,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13117,6 +15057,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -13141,6 +15085,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -13171,6 +15119,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13195,6 +15147,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.25
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.25
       },
@@ -13225,6 +15181,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13249,6 +15209,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13279,6 +15243,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13303,6 +15271,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13333,6 +15305,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13357,6 +15333,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13387,6 +15367,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -13411,6 +15395,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -13441,6 +15429,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -13465,6 +15457,10 @@
         "recall": 0.3333333333333333
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.6666666666666666
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.6666666666666666
       },
@@ -13495,6 +15491,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13519,6 +15519,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -13549,6 +15553,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13573,6 +15581,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13603,6 +15615,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -13627,6 +15643,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -13657,6 +15677,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13681,6 +15705,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -13711,6 +15739,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -13735,6 +15767,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -13765,6 +15801,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -13789,6 +15829,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13819,6 +15863,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -13843,6 +15891,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13873,6 +15925,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13897,6 +15953,10 @@
         "recall": 0.3333333333333333
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -13927,6 +15987,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -13951,6 +16015,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -13981,6 +16049,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -14005,6 +16077,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -14035,6 +16111,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14059,6 +16139,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14089,6 +16173,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14113,6 +16201,10 @@
         "recall": 0.3333333333333333
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.3333333333333333
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.3333333333333333
       },
@@ -14143,6 +16235,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14167,6 +16263,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -14197,6 +16297,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -14221,6 +16325,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14251,6 +16359,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14275,6 +16387,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -14305,6 +16421,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -14329,6 +16449,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14359,6 +16483,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14383,6 +16511,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14413,6 +16545,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14437,6 +16573,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14467,6 +16607,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -14491,6 +16635,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14521,6 +16669,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -14545,6 +16697,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14575,6 +16731,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -14599,6 +16759,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -14629,6 +16793,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14656,6 +16824,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.3333333333333333
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.3333333333333333
@@ -14680,6 +16852,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14710,6 +16886,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -14734,6 +16914,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14764,6 +16948,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -14788,6 +16976,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14818,6 +17010,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14842,6 +17038,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -14872,6 +17072,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14896,6 +17100,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -14926,6 +17134,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -14950,6 +17162,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -14980,6 +17196,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -15004,6 +17224,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -15034,6 +17258,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -15058,6 +17286,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -15088,6 +17320,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -15112,6 +17348,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.6666666666666666
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.6666666666666666
       },
@@ -15142,6 +17382,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -15166,6 +17410,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -15196,6 +17444,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -15220,6 +17472,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -15250,6 +17506,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -15274,6 +17534,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -15304,6 +17568,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -15328,6 +17596,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -15358,6 +17630,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -15382,6 +17658,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -15412,6 +17692,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -15436,6 +17720,10 @@
         "recall": 0.5
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -15466,6 +17754,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -15490,6 +17782,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -15520,6 +17816,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -15544,6 +17844,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -15574,6 +17878,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -15598,6 +17906,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -15628,6 +17940,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -15652,6 +17968,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.6666666666666666
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.6666666666666666
       },
@@ -15682,6 +18002,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -15706,6 +18030,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -15736,6 +18064,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -15760,6 +18092,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -15790,6 +18126,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -15814,6 +18154,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -15844,6 +18188,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -15868,6 +18216,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -15898,6 +18250,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -15922,6 +18278,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -15952,6 +18312,10 @@
         "complete": false,
         "recall": 0.5
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0.5
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.5
@@ -15979,6 +18343,10 @@
         "complete": false,
         "recall": 0.3333333333333333
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0.3333333333333333
@@ -16003,6 +18371,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.5
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.5
       },
@@ -16033,6 +18405,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -16057,6 +18433,10 @@
         "recall": 1
       },
       "postgresBm25": {
+        "complete": true,
+        "recall": 1
+      },
+      "postgresBm25Shared": {
         "complete": true,
         "recall": 1
       },
@@ -16087,6 +18467,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -16111,6 +18495,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0.25
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0.25
       },
@@ -16141,6 +18529,10 @@
         "complete": false,
         "recall": 0
       },
+      "postgresBm25Shared": {
+        "complete": false,
+        "recall": 0
+      },
       "sqliteFts5": {
         "complete": false,
         "recall": 0
@@ -16168,6 +18560,10 @@
         "complete": true,
         "recall": 1
       },
+      "postgresBm25Shared": {
+        "complete": true,
+        "recall": 1
+      },
       "sqliteFts5": {
         "complete": true,
         "recall": 1
@@ -16192,6 +18588,10 @@
         "recall": 0
       },
       "postgresBm25": {
+        "complete": false,
+        "recall": 0
+      },
+      "postgresBm25Shared": {
         "complete": false,
         "recall": 0
       },
@@ -16246,7 +18646,8 @@
       "fixture/q_emb.f32.keys.json": "b304cec6557023073f17763af1a3e71192a7fd934aa74969dfc72d7ee6a6fdd0",
       "fixture/queries.json": "53ead463f65ccbbb65cd9a5595f7c9f77dab8f1d82bb83aa8ac6e58e5b3fe804",
       "fixture/retrieval-replay-20261206.json": "62c868defd3db0b6c5cb33836cbad85645b3edf397caca997dd965d96e858a40",
-      "honcho-600.json": "d6f15540da9a6ac72de3526ce6b2a9252668b01580630637c23867a61c19cd68"
+      "honcho-600.json": "d6f15540da9a6ac72de3526ce6b2a9252668b01580630637c23867a61c19cd68",
+      "postgres-bm25-shared-v1.6.1-600.json": "3695bc1a3d9824a70cafc58267c8942140a986224a092956138f58dacac9e04c"
     },
     "unavailable_document_embeddings": 34
   },
@@ -16550,6 +18951,14 @@
       "multi": 23,
       "p95SqlMs": 0.6235830000000533,
       "single": 299
+    },
+    "postgresBm25Shared": {
+      "complete": 326,
+      "empty": 0,
+      "meanRecall": 0.5974166666666667,
+      "multi": 25,
+      "p95SqlMs": 1.2360829999998941,
+      "single": 301
     },
     "sqliteFts5": {
       "complete": 305,
