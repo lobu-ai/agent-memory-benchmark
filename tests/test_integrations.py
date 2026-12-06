@@ -16,6 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_finished_run_cost_comes_from_its_printed_steps(self):
+        from integrations.opencode_dolphin_runtime import _step_cost
+        step = lambda cost: json.dumps({'type': 'step_finish', 'part': {'cost': cost}})
+        self.assertAlmostEqual(_step_cost('\n'.join([step(0.002), '{"type":"text"}', 'not json', step(0.001)])), 0.003)
+        self.assertEqual(_step_cost(''), 0.0)
+        self.assertIsNone(_step_cost(step(None)))
+
     def test_codex_judge_requires_complete_verdict_without_tool_calls(self):
         from integrations.codex_judge import run_codex_judge
         from unittest.mock import patch

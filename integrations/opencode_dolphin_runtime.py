@@ -6,6 +6,7 @@ bodies, without HTTP headers. Unsupported transports/shapes fail closed.
 """
 from __future__ import annotations
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -177,24 +178,31 @@ def _run(payload, model, output, bridge):
                 continue
             if isinstance(event, dict) and event.get('sessionID'):
                 ids.add(event['sessionID'])
-        exported_text = None
+        exported_text, export_error = None, 'Session export failed'
         if len(ids) == 1:
-            exported = subprocess.run(['opencode', 'session', 'export', '--standalone', next(iter(ids))],
-                cwd=root, env=env, text=True, capture_output=True, timeout=60)
-            if exported.returncode == 0:
-                exported_text = exported.stdout
-                (output / 'session.json').write_text(exported_text)
+            try:
+                exported = subprocess.run(['opencode', 'session', 'export', '--standalone', next(iter(ids))],
+                    cwd=root, env=env, text=True, capture_output=True, timeout=180)
+                if exported.returncode == 0:
+                    exported_text = exported.stdout
+                    (output / 'session.json').write_text(exported_text)
+            except subprocess.TimeoutExpired:
+                export_error = 'Session export timed out after 180s'
         try:
             if failure:
                 raise RuntimeError(failure)
             if len(ids) != 1:
                 raise ValueError('Ambiguous session')
             if exported_text is None:
-                raise RuntimeError('Session export failed')
+                raise RuntimeError(export_error)
             return captured_record([json.loads(line) for line in trace.read_text().splitlines()],
                 json.loads(exported_text), model, payload['message'])
         except Exception as exc:
-            raise AttemptFailed(str(exc), output, _failed_cost(exported_text, trace)) from exc
+            cost = _failed_cost(exported_text, trace)
+            if cost is None and failure is None:
+                # The run finished, so every step reported its cost.
+                cost = _step_cost(stdout)
+            raise AttemptFailed(str(exc), output, cost) from exc
 
 
 class AttemptFailed(Exception):
@@ -217,6 +225,22 @@ def _failed_cost(exported_text, trace):
                                      for line in trace.read_text().splitlines() if line.strip()):
         return 0.0  # No model response was received, so no completion was charged.
     return None
+
+
+def _step_cost(stdout):
+    """Sum of the per-step costs OpenCode printed for a run that exited normally."""
+    total = 0.0
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get('type') == 'step_finish':
+            cost = (event.get('part') or {}).get('cost')
+            if isinstance(cost, bool) or not isinstance(cost, (int, float)) or not math.isfinite(cost) or cost < 0:
+                return None
+            total += cost
+    return total
 
 
 def run(payload, model, output):
