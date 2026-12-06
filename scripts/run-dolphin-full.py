@@ -95,9 +95,9 @@ def main():
     def workers(self, requested=None):
         # Upstream's Hermes adapter sets HERMES_HOME and the Hermes binary in
         # process-wide state for each turn, as upstream's sequential runner
-        # expects. Concurrent turns would read another turn's settings.
+        # expects, so concurrent Hermes turns run in separate processes.
         from harness.adapters.hermes import HermesAdapter
-        return 1 if isinstance(self.adapter, HermesAdapter) else requested
+        return {'workers': requested, 'processes': isinstance(self.adapter, HermesAdapter)}
 
     def ingest(self):
         def persona_job(persona, release):
@@ -113,7 +113,7 @@ def main():
             save(checkpoint, self.adapter.freeze(persona))
             print(json.dumps({'persona': persona, 'frozen': True}), flush=True)
         run_parallel([(persona_job, persona, release) for persona, release in self.release.items()],
-                     workers=workers(self))
+                     **workers(self))
         self._collect_cost('ingestion')
 
     def evaluate(self):
@@ -135,7 +135,7 @@ def main():
                 done[0] += 1
                 if done[0] % 25 == 0 or done[0] == len(specs):
                     print(json.dumps({'answered' if args.answers_only else 'graded': done[0], 'of': len(specs)}), flush=True)
-        run_parallel([(test_job, persona, spec) for persona, spec in specs], workers=workers(self, args.test_workers))
+        run_parallel([(test_job, persona, spec) for persona, spec in specs], **workers(self, args.test_workers))
         self._collect_cost('tests')
 
     if args.pilot_prefix or args.pilot_personas or args.pilot_tests:
@@ -360,8 +360,15 @@ def yaml_output(config):
     return (config.resolve().parent / data['output']).resolve()
 
 
-def run_parallel(jobs, workers=None):
-    """Run jobs; one failure never stops unrelated jobs. Re-raise after all finish."""
+def run_parallel(jobs, workers=None, processes=False):
+    """Run jobs; one failure never stops unrelated jobs. Re-raise after all finish.
+
+    With processes=True each worker is a forked process, so jobs that change
+    process-wide state (environment variables, module globals) cannot see
+    each other's. Jobs then communicate only through files.
+    """
+    if processes:
+        return run_forked(jobs, min(workers or len(jobs), len(jobs)))
     errors = []
 
     def wrapped(function, *values):
@@ -376,6 +383,44 @@ def run_parallel(jobs, workers=None):
             future.result()
     if errors:
         raise ValueError(f'{len(errors)} job(s) failed; first: {errors[0]!r}')
+
+
+def run_forked(jobs, workers):
+    import multiprocessing
+    import queue
+    context = multiprocessing.get_context('fork')
+    tasks, failures = context.Queue(), context.Queue()
+    for index in range(len(jobs)):
+        tasks.put(index)
+    for _ in range(workers):
+        tasks.put(None)
+
+    def worker():
+        while (index := tasks.get()) is not None:
+            function, *values = jobs[index]
+            try:
+                function(*values)
+            except BaseException as exc:  # noqa: BLE001 - reported to the parent
+                failures.put(repr(exc)[:500])
+                print(json.dumps({'job_failed': [str(v)[:40] for v in values[:1]], 'error': repr(exc)[:500]}), flush=True)
+                traceback.print_exc()
+        sys.stdout.flush()
+
+    processes = [context.Process(target=worker) for _ in range(workers)]
+    for process in processes:
+        process.start()
+    for process in processes:
+        process.join()
+    errors = []
+    while True:
+        try:
+            errors.append(failures.get(timeout=1))
+        except queue.Empty:
+            break
+    crashed = [process.exitcode for process in processes if process.exitcode]
+    if errors or crashed:
+        first = errors[0] if errors else f'worker exited with {crashed[0]}'
+        raise ValueError(f'{len(errors) or len(crashed)} job(s) failed; first: {first}')
 
 
 if __name__ == '__main__':

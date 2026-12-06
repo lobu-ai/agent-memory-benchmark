@@ -67,7 +67,18 @@ step "Agent container image"
 for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
 cd "$UPSTREAM"
 "$DATA/controller/bin/python" -m reference.execution.build_agent_image --source "$HERMES" --memory builtin
-IMAGE=$(docker image inspect --format '{{.Id}}' dolphinbench-hermes-agent:local)
+
+step "Pre-install the packages Hermes would install on demand in every turn"
+# Hermes installs these at the start of each session. Every turn runs in a fresh
+# container, so upstream's image reinstalled them on every turn (~10 s each).
+# Versions come from the pinned Hermes registry; the tool surface is unchanged.
+docker build -q -t dolphinbench-hermes-agent:prewarmed - <<'DOCKERFILE'
+FROM dolphinbench-hermes-agent:local
+RUN cd /opt/hermes \
+ && python -m pip install --no-cache-dir $(python -c "from tools.lazy_deps import feature_specs; print(' '.join(feature_specs('provider.bedrock') + feature_specs('tts.edge')))") \
+ && python -c "from tools.lazy_deps import feature_missing; m = feature_missing('provider.bedrock') + feature_missing('tts.edge'); assert not m, m"
+DOCKERFILE
+IMAGE=$(docker image inspect --format '{{.Id}}' dolphinbench-hermes-agent:prewarmed)
 cat > "$DATA/env.sh" <<ENV
 export PATH=$DATA/bin:$DATA/node/bin:\$PATH TMPDIR=$DATA/tmp
 export DOLPHINBENCH_AGENT_IMAGE=$IMAGE

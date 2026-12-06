@@ -77,7 +77,19 @@ agent containers can reach. It writes `/data/lobu-env.sh` (mode 600).
 
 `run.sh` writes the run configuration, then runs `prepare`, `ingest` and
 `evaluate` through `scripts/run-dolphin-full.py` with the ChatGPT judge. Logs go
-to `$OUT/*.log`; it runs detached, so the exec can return. Each run handles one
-agent turn at a time: upstream's Hermes adapter keeps per-turn settings in
-process-wide state. Separate runs can go in parallel. Re-running `bootstrap.sh`
-re-applies a changed patch, so do it only when no run is active.
+to `$OUT/*.log`; it runs detached, so the exec can return. Re-running
+`bootstrap.sh` re-applies a changed patch, so do it only when no run is active.
+
+## Speed
+
+A persona's history must be ingested in order, one message per agent turn, so
+a 600-message slice takes about 28 s × 600 ≈ 4.7 hours. Run personas as
+separate runs to use that time in parallel; within a run, tests and personas
+use separate worker processes (upstream's Hermes adapter keeps per-turn
+settings in process-wide state, so threads cannot share it).
+
+`bootstrap.sh` builds the agent image from upstream's, then pre-installs the
+packages Hermes installs on demand at the start of every session
+(`provider.bedrock`, `tts.edge`, versions from the pinned Hermes registry).
+Every turn runs in a fresh container, so without this each turn reinstalled
+them, about 6 s per turn.

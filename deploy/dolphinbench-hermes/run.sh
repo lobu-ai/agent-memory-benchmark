@@ -48,7 +48,7 @@ nohup setsid bash -c '
   # requires an empty run directory.
   if [ "$MEMORY" = lobu ]; then echo "{\"ingestion\": 0, \"tests\": 0}" > "$OUT/run/hermes/lobu-costs.json"; fi
   launch ingest --confirm-paid-calls "$@" > "$OUT/ingest.log" 2>&1
-  launch evaluate --confirm-paid-calls --judge-model codex/gpt-5.6-sol --test-workers 3 "$@" > "$OUT/evaluate.log" 2>&1
+  launch evaluate --confirm-paid-calls --judge-model codex/gpt-5.6-sol --test-workers 4 "$@" > "$OUT/evaluate.log" 2>&1
   echo done > "$OUT/finished"
 ' run "$@" > "$OUT/driver.log" 2>&1 < /dev/null &
 echo "Started $MEMORY run in $OUT (driver pid $!). Follow: tail -f $OUT/*.log"

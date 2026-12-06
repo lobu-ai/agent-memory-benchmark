@@ -318,6 +318,34 @@ class IntegrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_export(sample)
 
+    def test_dolphin_launcher_process_workers_isolate_global_state_and_report_failures(self):
+        import importlib.util
+        import time
+        spec = importlib.util.spec_from_file_location('run_dolphin_full', ROOT / 'scripts/run-dolphin-full.py')
+        launcher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(launcher)
+        with tempfile.TemporaryDirectory() as raw:
+            out = Path(raw)
+
+            def job(name):
+                # Like upstream's Hermes adapter: set process-wide state, wait, then read it back.
+                os.environ['BENCH_TEST_HOME'] = name
+                time.sleep(0.3)
+                (out / name).write_text(os.environ['BENCH_TEST_HOME'])
+
+            launcher.run_parallel([(job, f'job{i}') for i in range(6)], workers=3, processes=True)
+            self.assertEqual({p.name: p.read_text() for p in out.iterdir()}, {f'job{i}': f'job{i}' for i in range(6)})
+            self.assertNotIn('BENCH_TEST_HOME', os.environ)
+
+            def failing(name):
+                if name == 'bad':
+                    raise RuntimeError('turn failed')
+                (out / name).write_text('ok')
+
+            with self.assertRaisesRegex(ValueError, r"1 job\(s\) failed; first: RuntimeError\('turn failed'\)"):
+                launcher.run_parallel([(failing, 'bad'), (failing, 'good')], workers=2, processes=True)
+            self.assertEqual((out / 'good').read_text(), 'ok')
+
     def test_dolphin_launcher_accepts_only_the_recorded_upstream_patch(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location('run_dolphin_full', ROOT / 'scripts/run-dolphin-full.py')
