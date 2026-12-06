@@ -303,6 +303,34 @@ else:
     raise AssertionError('A different document was credited to the original tool call')
 ''')
 
+    def test_dolphin_grading_pairs_parallel_calls_logged_out_of_order(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+import runpy
+from harness.submission import grading_calls
+
+align_app_calls = runpy.run_path('scripts/run-dolphin-full.py')['align_app_calls']
+name = 'mcp_dolphinbench_apps_list_open_prs'
+settings = {'model': 'fixture', 'tools': [{'type': 'function', 'function': {'name': name, 'parameters': {
+    'type': 'object', 'properties': {'repo': {'default': None}, 'status': {'default': 'open'}}}}}]}
+usage = {'input_tokens': 1, 'output_tokens': 1}
+# The model omits status in one call (the app applies "open") and sends an
+# explicit null in the other; the app logs them in the opposite order.
+messages = [
+    {'role': 'user', 'content': 'List the PRs.'},
+    {'role': 'assistant', 'usage': usage, 'settings': settings, 'tool_calls': [
+        {'id': 'a', 'name': name, 'arguments': {'repo': 'docs'}},
+        {'id': 'b', 'name': name, 'arguments': {'repo': 'docs', 'status': None}}]},
+    {'role': 'tool', 'tool_call_id': 'a', 'content': '[]'},
+    {'role': 'tool', 'tool_call_id': 'b', 'content': '[]'},
+    {'role': 'assistant', 'usage': usage, 'content': 'None open.'},
+]
+logs = [{'tool': 'list_open_prs', 'args': {'repo': 'docs', 'status': None}, 'result': []},
+        {'tool': 'list_open_prs', 'args': {'repo': 'docs', 'status': 'open'}, 'result': []}]
+aligned = align_app_calls({'settings': settings, 'row': {'messages': messages, 'app_calls': logs}})['row']
+assert [call['args'] for call in aligned['app_calls']] == [{'repo': 'docs', 'status': None}, {'repo': 'docs'}]
+grading_calls(aligned, 'fixture')
+''')
+
     def test_isolated_opencode_env_never_writes_the_key_to_config(self):
         self.run_contract('DOLPHINBENCH_ROOT', r'''
 from pathlib import Path

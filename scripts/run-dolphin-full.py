@@ -340,18 +340,31 @@ def align_app_calls(evidence):
             if sent['name'] in no_args:
                 sent['arguments'] = {}
     transcript = check_messages(row['messages'], 'alignment')
-    used = set()
-    aligned = []
-    for call in row['app_calls']:
-        match = next((i for i, sent in enumerate(transcript) if i not in used and sent['tool'] == call['tool']
-                      and isinstance(call.get('args'), dict)
-                      and all(key in call['args'] and call['args'][key] == value for key, value in sent['args'].items())), None)
-        if match is None:
-            aligned.append(call)
-            continue
-        used.add(match)
-        aligned.append({**call, 'args': transcript[match]['args']})
-    row['app_calls'] = aligned
+    calls = row['app_calls']
+    candidates = [[i for i, sent in enumerate(transcript) if sent['tool'] == call['tool']
+                   and isinstance(call.get('args'), dict)
+                   and all(key in call['args'] and call['args'][key] == value for key, value in sent['args'].items())]
+                  for call in calls]
+    # Parallel tool calls can be logged in a different order than they were
+    # sent, so pair them one-to-one (augmenting paths), not first come first
+    # served. When first come first served pairs every call, this gives the
+    # same pairing.
+    owner = {}
+
+    def assign(index, seen):
+        for candidate in candidates[index]:
+            if candidate not in seen:
+                seen.add(candidate)
+                if candidate not in owner or assign(owner[candidate], seen):
+                    owner[candidate] = index
+                    return True
+        return False
+
+    for index in range(len(calls)):
+        assign(index, set())
+    paired = {index: candidate for candidate, index in owner.items()}
+    row['app_calls'] = [{**call, 'args': transcript[paired[index]]['args']} if index in paired else call
+                        for index, call in enumerate(calls)]
     return evidence
 
 
