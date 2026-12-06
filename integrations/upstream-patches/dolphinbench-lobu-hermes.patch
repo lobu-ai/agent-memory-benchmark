@@ -964,7 +964,7 @@ index 2e324b6..176dff2 100644
          row = {"persona": persona, "session_id" if phase == "ingestion" else "test_id": item_id,
                 "messages": result.messages, "duration_ms": duration}
 diff --git a/harness/submission.py b/harness/submission.py
-index cce8fef..04ad6d4 100644
+index cce8fef..163dd67 100644
 --- a/harness/submission.py
 +++ b/harness/submission.py
 @@ -5,6 +5,7 @@ from __future__ import annotations
@@ -975,7 +975,7 @@ index cce8fef..04ad6d4 100644
  import json
  import math
  import os
-@@ -21,6 +22,48 @@ from harness.costing import compute_call_cost
+@@ -21,6 +22,50 @@ from harness.costing import compute_call_cost
  
  
  FILES = {"ingestion.json", "tests.json"}
@@ -1002,6 +1002,8 @@ index cce8fef..04ad6d4 100644
 +    "off. Do not restart or repeat prior text. Finish the answer directly.]",
 +    "[System: Your previous response was truncated by the output length limit. Continue exactly where you left "
 +    "off. Do not restart or repeat prior text. Finish the answer directly.]",
++    "You just executed tool calls but returned an empty response. Please process the tool results above and "
++    "continue with the task.",
 +})
 +HERMES_DROPPED_TOOL_REPROMPT = re.compile(
 +    r"\[System: Your previous tool call \([^()]+\) was too large and the stream timed out before it could be "
@@ -1024,7 +1026,7 @@ index cce8fef..04ad6d4 100644
  MAX_JSON_BYTES = 512 * 1024 * 1024
  MAX_TOTAL_JSON_BYTES = 2 * MAX_JSON_BYTES
  # Allow both maximum-size JSON files plus compression and ZIP metadata overhead.
-@@ -427,11 +470,11 @@ def validate(ingestion: dict, tests: dict, releases: dict, *, pricing: dict | No
+@@ -427,11 +472,11 @@ def validate(ingestion: dict, tests: dict, releases: dict, *, pricing: dict | No
              source = expected[key]
              if phase == "ingestion":
                  dated_message = f"[{source['narrative_date']}] {source['messages'][0].strip()}"
@@ -1039,7 +1041,7 @@ index cce8fef..04ad6d4 100644
                  grading = row["grading"]
                  assertions = source["grade"]["config"]["assertions"]
 diff --git a/harness/submission_capture.py b/harness/submission_capture.py
-index bb02c38..9ae7bb7 100644
+index bb02c38..17bdd6e 100644
 --- a/harness/submission_capture.py
 +++ b/harness/submission_capture.py
 @@ -21,6 +21,33 @@ def _text(content):
@@ -1094,7 +1096,38 @@ index bb02c38..9ae7bb7 100644
              message = clean_message(item)
              if "content" in message:
                  message["content"] = _text(message["content"])
-@@ -127,8 +156,17 @@ class Recorder:
+@@ -56,6 +85,19 @@ def _plain(message):
+     return result
+ 
+ 
++# Text the pinned Hermes revision replays in place of an empty assistant answer:
++# "(empty)" before its empty-response nudge (agent/conversation_loop.py) and
++# "[response interrupted]" when it repairs an empty non-final message
++# (agent/agent_runtime_helpers.py). Both keep the provider's message sequence valid.
++HERMES_EMPTY_REPLAYS = frozenset({"(empty)", "[response interrupted]"})
++
++
++def _replayed_empty(kept: dict, sent: dict) -> bool:
++    return (kept.get("role") == sent.get("role") == "assistant"
++            and not kept.get("content") and not kept.get("tool_calls") and not sent.get("tool_calls")
++            and sent.get("content") in HERMES_EMPTY_REPLAYS)
++
++
+ def build_rollout(events: list[dict]) -> dict:
+     messages = []
+     settings = None
+@@ -66,6 +108,10 @@ def build_rollout(events: list[dict]) -> dict:
+         if settings is None:
+             settings = copy.deepcopy(current)
+         request = event["messages"]
++        # Record an empty answer as Hermes replayed it to the model.
++        for index, (sent, kept) in enumerate(zip(request, messages)):
++            if _replayed_empty(kept, sent):
++                messages[index] = {**kept, "content": sent["content"]}
+         if (len(request) < len(messages)
+                 or [_plain(m) for m in request[:len(messages)]] != [_plain(m) for m in messages]):
+             raise SubmissionError("Conversation context was rewritten; cannot silently export it as an append-only rollout")
+@@ -127,8 +173,17 @@ class Recorder:
                      else:
                          calls.append({"id": call.id, "function": {
                              "name": call.function.name, "arguments": call.function.arguments}})
@@ -1472,7 +1505,7 @@ index 0000000..6b2c9e5
 +if __name__ == "__main__":
 +    unittest.main()
 diff --git a/tests/unit/submissions/test_submission.py b/tests/unit/submissions/test_submission.py
-index c9388e7..9c87e08 100644
+index c9388e7..12f6174 100644
 --- a/tests/unit/submissions/test_submission.py
 +++ b/tests/unit/submissions/test_submission.py
 @@ -422,6 +422,29 @@ class SubmissionTests(unittest.TestCase):
@@ -1505,7 +1538,7 @@ index c9388e7..9c87e08 100644
  class RecorderTests(unittest.TestCase):
      def test_lazy_tool_expansion_retains_each_response_settings(self):
          first = {"settings": {"model": "fixture", "tools": []},
-@@ -532,6 +555,52 @@ class RecorderTests(unittest.TestCase):
+@@ -532,6 +555,77 @@ class RecorderTests(unittest.TestCase):
              self.assertEqual(result["messages"][-1]["duration_ms"], 1500)
              self.assertEqual(result["messages"][-1]["usage"], USAGE)
  
@@ -1550,6 +1583,31 @@ index c9388e7..9c87e08 100644
 +            lines = (Path(directory) / "session.jsonl").read_text().splitlines()
 +            result = build_rollout([json.loads(line) for line in lines])
 +        self.assertEqual(result["messages"][1]["tool_calls"][0]["arguments"], {"action": "add", "content": ""})
++
++    def test_empty_answer_is_recorded_as_hermes_replayed_it_before_its_nudge(self):
++        nudge = ("You just executed tool calls but returned an empty response. Please process the tool results "
++                 "above and continue with the task.")
++        first = {"settings": {"model": "m"}, "messages": [{"role": "user", "content": "Book lunch."}],
++                 "assistant": {"role": "assistant", "content": "", "usage": dict(USAGE)}}
++        second = {"settings": {"model": "m"},
++                  "messages": [{"role": "user", "content": "Book lunch."},
++                               {"role": "assistant", "content": "(empty)"}, {"role": "user", "content": nudge}],
++                  "assistant": {"role": "assistant", "content": "Booked.", "usage": dict(USAGE)}}
++        result = build_rollout([first, second])
++        self.assertEqual(result["messages"][1], {"role": "assistant", "content": "(empty)", "usage": USAGE})
++        submission.check_messages(result["messages"], "fixture")
++        users = [m["content"] for m in result["messages"] if m["role"] == "user"]
++        self.assertTrue(submission.delivered_unchanged(users, "Book lunch."))
++
++    def test_replacing_a_non_empty_answer_is_still_a_rewrite(self):
++        first = {"settings": {"model": "m"}, "messages": [{"role": "user", "content": "Book lunch."}],
++                 "assistant": {"role": "assistant", "content": "Which day?", "usage": dict(USAGE)}}
++        second = {"settings": {"model": "m"},
++                  "messages": [{"role": "user", "content": "Book lunch."},
++                               {"role": "assistant", "content": "(empty)"}, {"role": "user", "content": "Friday."}],
++                  "assistant": {"role": "assistant", "content": "Booked.", "usage": dict(USAGE)}}
++        with self.assertRaises(submission.SubmissionError):
++            build_rollout([first, second])
 +
 +    def test_invalid_tool_arguments_still_fail_recording(self):
 +        with self.assertRaises(submission.SubmissionError):
