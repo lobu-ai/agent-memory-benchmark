@@ -26,6 +26,8 @@ The full raw-history comparison uses all 13,539 history events across Morgan, Al
 
 SQLite alone passed 95 tests and Lobu alone passed 61 (exact McNemar p = 0.008). Each arm answered 599 tests. In the remaining test the agent timed out on all three attempts (SQLite alex/035, Lobu alex/093); it counts as failed. See the [per-test verdicts](dolphinbench-sol-full.json).
 
+See the [product and retrieval follow-up](dolphinbench-retrieval-followup.md) for the matched Letta, Supermemory, and Hindsight runs and the Postgres BM25 replay.
+
 ## LongMemEval
 
 | System | Correct | Source recall |
