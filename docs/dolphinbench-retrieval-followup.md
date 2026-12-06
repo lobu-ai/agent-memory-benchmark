@@ -30,7 +30,7 @@ Complete evidence at eight means every upstream source message for the task appe
 | PostgreSQL BM25 with one index per persona | 322 / 600 | 59.1% |
 | PostgreSQL BM25 with a shared index and persona filter | 326 / 600 | 59.7% |
 
-Released pg_textsearch [v1.6.1](https://github.com/timescale/pg_textsearch/releases/tag/v1.6.1) was tested with an English BM25 index per persona in a disposable database. Compared with shipped Lobu hybrid, BM25 found complete evidence on 85 additional cases and missed 39 that hybrid covered (exact paired p = 0.000044). SQLite and Postgres BM25 were closer, with 51 Postgres-only and 34 SQLite-only cases (paired p = 0.082). The Postgres plan used the BM25 index. Its local SQL timing covers a standalone text query over a single persona table, while Lobu’s timing covers the event search entry point. A second run put all 13,539 documents in a single table and filtered by persona in SQL. The shared index found complete evidence in 326 cases, with 85 gains and 35 losses against shipped Lobu hybrid. The plan used the shared BM25 index and all returned rows satisfied their persona filter. Rare-tenant selectivity, indexing cost, and end-to-end action accuracy still need measurement.
+Released pg_textsearch [v1.6.1](https://github.com/timescale/pg_textsearch/releases/tag/v1.6.1) was tested with an English BM25 index per persona in a disposable database. Compared with shipped Lobu hybrid, BM25 found complete evidence on 85 additional cases and missed 39 that hybrid covered (exact paired p = 0.000044). SQLite and Postgres BM25 were closer, with 51 Postgres-only and 34 SQLite-only cases (paired p = 0.082). The Postgres plan used the BM25 index. Its local SQL timing covers a standalone text query over a single persona table, while Lobu’s timing covers the event search entry point. A second run put all 13,539 documents in a single table and filtered by persona in SQL. The shared index found complete evidence in 326 cases, with 85 gains and 35 losses against shipped Lobu hybrid. The plan used the shared BM25 index and all returned rows satisfied their persona filter. With 20 copies of the full corpus added under unrelated background scopes, the same filter found complete evidence for the same 326 cases. Local SQL p95 rose from 1.24 ms at 13,539 documents to 7.14 ms at 284,319 documents. This is a synthetic selectivity test with repeated background content. Production indexing cost and end-to-end action accuracy still need measurement.
 
 [Honcho raw-message search](https://github.com/plastic-labs/honcho/tree/5a6e523534e884b0b1535f423f06d91d31561750) ingested all 13,539 messages through its HTTP API. The replay supplied 13,505 frozen BGE document vectors and reused the same query vectors as Lobu. Zero-padding to Honcho’s database dimension preserved the cosine distances. Native workspace search returned eight messages per task using its full-text and vector fusion. This arm measures raw-message retrieval. Honcho’s derived conclusions and peer chat would need an end-to-end evaluation.
 
@@ -38,13 +38,19 @@ Released pg_textsearch [v1.6.1](https://github.com/timescale/pg_textsearch/relea
 
 The native recall test reuses saved 600-message checkpoints for all three personas. Each arm packs whole retrieved blocks subject to a 2,048-token o200k_base budget. Source-ID coverage counts a source when a packed block maps to its ID. A fact attached to a source may omit information from that source. This evidence measure has no new answer grades.
 
-| Native recall path | Complete source IDs | Nonempty responses | Responses containing source chunks |
+| Native recall path | Complete source IDs | Nonempty responses | Responses containing raw source text |
 | --- | ---: | ---: | ---: |
+| SQLite FTS5 raw source messages | 135 / 201 | 201 | 201 |
+| Lobu native text-only raw source messages | 71 / 201 | 201 | 201 |
+| Lobu hybrid raw source messages | 146 / 201 | 201 | 201 |
+| PostgreSQL shared-index BM25 raw source messages | 145 / 201 | 201 | 201 |
 | Hindsight facts | 159 / 201 | 201 | 0 |
 | Hindsight facts with chunks interleaved | 83 / 201 | 201 | 201 |
 | Supermemory Local V4 memories | 77 / 201 | 129 | 0 |
 | Supermemory Local V5 hybrid | 86 / 201 | 129 | 0 |
 | Supermemory Local V5 chunks | 0 / 201 | 0 | 0 |
+
+The four raw-message arms rebuilt indexes from the first 600 messages per persona. Each packed original source messages from up to 40 candidates. Lobu hybrid and shared-index BM25 had nearly identical complete evidence coverage here, despite BM25’s lead in the full-history top-eight run.
 
 Hindsight returned actual chunks for the interleaved arm. They took budget away from facts that mentioned additional source IDs. Each Hindsight checkpoint had 600 documents and no pending operations. Each also reported two historical failed operations. The replay made no new writes to those banks.
 
