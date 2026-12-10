@@ -601,5 +601,73 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(row['verdicts'], {'alex/001': True, 'alex/002': False})
             self.assertEqual((row['answered'], row['agentFailures'], row['passed']), (1, ['alex/002'], 1))
 
+    def test_beam_recall_bounds_time_and_keeps_ranked_ids_out_of_supersede_chains(self):
+        from types import SimpleNamespace
+        from integrations.beam_lobu import Run
+        calls, foreign = [], False
+        def call(tool, args):
+            calls.append(args)
+            self.assertEqual(tool, 'read_knowledge')
+            if 'query' in args:
+                return {'content': [{'id': 5}, {'id': 3}]}
+            # An id read returns the whole chain: 4 is the memory 5 superseded.
+            return {'content': [{'id': i, 'semantic_type': 'fact', 'payload_text': f'text-{i}', 'metadata': {
+                'agent_id': 'foreign' if foreign else 'beam-100k-t-7', 'source_id': f's{i}',
+                **({'memory_id': f'M{i}'} if i != 3 else {'role': 'user'})}} for i in (3, 4, 5)]}
+        run = Run.__new__(Run)
+        run.args, run.tag = SimpleNamespace(split='100k', as_of='past'), 't'
+        run.lobu = SimpleNamespace(call=call)
+        items = run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
+        self.assertEqual([i['eventId'] for i in items], [5, 3])
+        self.assertEqual((items[0]['kind'], items[1]['role']), ('fact', 'user'))
+        self.assertEqual((calls[0]['until'], calls[0]['agent_id']), ('2024-04-05T12:00:00Z', 'beam-100k-t-7'))
+        self.assertEqual(calls[1]['content_ids'], [5, 3])
+        foreign = True
+        with self.assertRaisesRegex(RuntimeError, 'outside'):
+            run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
+
+    def test_beam_fact_writer_resumes_a_cut_window_from_its_recorded_reply(self):
+        import asyncio
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from integrations.beam_facts import FactWriter
+        turns = [SimpleNamespace(message_id=f't{i}', role='user' if i % 2 == 0 else 'assistant', author='Ann',
+                                 content='word ' * 10, timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc))
+                 for i in range(20)]
+        replies = [{'memories': [{'kind': 'fact', 'text': 'Ann uses Flask 2.', 'turn': 't0', 'replaces': None}]},
+                   {'memories': [{'kind': 'fact', 'text': 'Ann upgraded to Flask 3 (previously 2).', 'turn': 't16',
+                                  'replaces': 'M1'},
+                                 {'kind': 'guidance', 'text': 'Answer in bullet points.', 'turn': 'nope',
+                                  'replaces': None}]}]
+        with tempfile.TemporaryDirectory() as raw:
+            saves, asked, cut = {}, [], []
+            def call(tool, args):
+                if len(saves) == 2 and args['idempotency_key'] not in saves and not cut:
+                    cut.append(True)
+                    raise RuntimeError('cut off')
+                saves.setdefault(args['idempotency_key'], (100 + len(saves), args))
+                return {'id': saves[args['idempotency_key']][0]}
+            async def complete_json(prompt, schema):
+                asked.append(prompt)
+                return replies[len(asked) - 1]
+            run = SimpleNamespace(scope=lambda cid: f'scope-{cid}', output=Path(raw),
+                                  encoding=SimpleNamespace(encode=str.split), lobu=SimpleNamespace(call=call),
+                                  llm=SimpleNamespace(complete_json=complete_json),
+                                  dataset=SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z')))
+            conversation = SimpleNamespace(id='9', messages=turns)
+            events = {t.message_id: i + 1 for i, t in enumerate(turns)}
+            with self.assertRaisesRegex(RuntimeError, 'cut off'):
+                asyncio.run(FactWriter(run, conversation, events).write())
+            writer = FactWriter(run, conversation, events)
+            current = asyncio.run(writer.write())
+        self.assertEqual(len(asked), 2)  # the cut window replayed its recorded reply
+        self.assertEqual(len(saves), 3)
+        self.assertEqual(sorted(args['content'] for args, _ in current),
+                         ['Ann upgraded to Flask 3 (previously 2).', 'Answer in bullet points.'])
+        upgraded = next(args for args, _ in current if args['semantic_type'] == 'fact')
+        self.assertEqual((upgraded['supersedes_event_id'], upgraded['parent_event_id']), (100, 17))
+        self.assertEqual(writer.stats()['retired'], 1)
+        self.assertEqual(writer.stats()['fixedCitations'], 1)
+
 if __name__ == '__main__':
     unittest.main()
