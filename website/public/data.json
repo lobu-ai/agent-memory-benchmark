@@ -1,15 +1,15 @@
 {
-  "builtAt": "2026-12-11T06:12:10.621Z",
-  "featuredDolphin": "dolphinbench-raw-history-600",
+  "builtAt": "2026-12-11T17:35:42.754Z",
+  "featuredDolphin": "dolphinbench-agent-600",
   "featuredLongMemEval": "longmemeval-oracle-live-50",
   "benchmarks": [
     {
-      "suiteId": "dolphinbench-raw-history-600",
-      "suiteLabel": "DolphinBench one-search replay"
-    },
-    {
       "suiteId": "dolphinbench-agent-600",
       "suiteLabel": "DolphinBench agent runs"
+    },
+    {
+      "suiteId": "dolphinbench-raw-history-600",
+      "suiteLabel": "DolphinBench one-search replay"
     },
     {
       "suiteId": "dolphinbench-pilot-2026-12-03",

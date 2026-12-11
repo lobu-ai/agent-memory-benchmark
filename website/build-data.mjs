@@ -519,7 +519,9 @@ function main() {
     return judgeRank(a.judge) - judgeRank(b.judge);
   });
 
-  const featuredDolphin = fullDolphin?.suiteId ?? FEATURED_SUITE_ID;
+  // DolphinBench grades an agent acting in its apps, so the agent runs are the
+  // default view. The one-search replay stays listed as a retrieval diagnostic.
+  const featuredDolphin = agentDolphin?.suiteId ?? fullDolphin?.suiteId ?? FEATURED_SUITE_ID;
   const benchmarkMap = new Map();
   for (const r of runs) {
     if (!benchmarkMap.has(r.suiteId)) {

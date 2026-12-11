@@ -199,7 +199,7 @@ MIT.
 
 ## Additional published benchmarks
 
-The [public benchmark dashboard](https://lobu-ai.github.io/agent-memory-benchmark/) opens on DolphinBench and links directly to the four-product LongMemEval comparison. Both comparisons use DeepSeek V4.1 Flash and default to ChatGPT GPT-6.2 Sol grading, with paired verdicts for each test. The [Sol report](docs/sol-comparison-2026-12-04.md) records coverage and reproduction commands. Earlier grades and the LongMemEval V2 web pilot are available through the dashboard filters.
+The [public benchmark dashboard](https://lobu-ai.github.io/agent-memory-benchmark/) opens on the [DolphinBench agent runs](docs/dolphinbench-agent-runs.md), where GPT-5.6 Luna acts in the simulated apps with Lobu as its memory and ChatGPT GPT-5.6 Sol grades each test. It also links directly to the four-product LongMemEval comparison and lists the DolphinBench one-search replay. Those two use DeepSeek V4.1 Flash with ChatGPT GPT-6.2 Sol grading and paired verdicts for each test, and the [Sol report](docs/sol-comparison-2026-12-04.md) records their coverage and reproduction commands. Earlier grades and the LongMemEval V2 web pilot are available through the dashboard filters.
 
 The [DolphinBench agent runs](https://lobu-ai.github.io/agent-memory-benchmark/?benchmark=dolphinbench-agent-600) score a full agent that acts in the mock apps with Lobu as its memory: GPT-5.6 Luna on a ChatGPT subscription, with Hermes and with the pi agent loop. The [report](docs/dolphinbench-agent-runs.md) lists each row, the caveats and the scripts that ran. These are self-run and not official DolphinBench results.
 
