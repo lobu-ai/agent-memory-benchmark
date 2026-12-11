@@ -78,7 +78,7 @@
     return (v * 1000).toFixed(0) + " ms";
   }
   function modelLabel(id) {
-    return id === "opencode-go/deepseek-v4.1-flash" ? "DeepSeek V4.1 Flash" : id;
+    return { "opencode-go/deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "openai-codex/gpt-5.6-luna": "GPT-5.6 Luna" }[id] ?? id;
   }
   // ClickBench-style relative multiplier vs the best (lowest) value in a column.
   function relMultiplier(systems, key) {

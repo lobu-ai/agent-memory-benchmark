@@ -1,0 +1,4389 @@
+{
+ "arm": "wide recall: 40-result, 32,000-character preview; per-fact search guidance; lobu_search default 20, max 50; Lobu server with rarity-weighted keyword rank (same image, patched server bundle)",
+ "baseline": "lobu-600-chunked-20261208 (427/600)",
+ "order": "baseline evaluation order, round-robin over lanes",
+ "plugin_sha256": "b79a45dc702bfacddf8302b90b041286837e4d565fd29ad3a719effdb239c342",
+ "lobu": {
+  "max_recall_results": 40,
+  "recall_chars": 2000,
+  "recall_budget_chars": 32000,
+  "search_results": 20
+ },
+ "cases": [
+  {
+   "case": "alex/100",
+   "lane": 0,
+   "evidence_ids": [
+    13884
+   ]
+  },
+  {
+   "case": "morgan/196",
+   "lane": 1,
+   "evidence_ids": [
+    5503
+   ]
+  },
+  {
+   "case": "riley/059",
+   "lane": 2,
+   "evidence_ids": [
+    10503
+   ]
+  },
+  {
+   "case": "alex/021",
+   "lane": 3,
+   "evidence_ids": [
+    4393
+   ]
+  },
+  {
+   "case": "morgan/032",
+   "lane": 4,
+   "evidence_ids": [
+    5818
+   ]
+  },
+  {
+   "case": "riley/017",
+   "lane": 0,
+   "evidence_ids": [
+    7326,
+    8260
+   ]
+  },
+  {
+   "case": "alex/126",
+   "lane": 1,
+   "evidence_ids": [
+    5240
+   ]
+  },
+  {
+   "case": "morgan/136",
+   "lane": 2,
+   "evidence_ids": [
+    11318
+   ]
+  },
+  {
+   "case": "riley/083",
+   "lane": 3,
+   "evidence_ids": [
+    10951
+   ]
+  },
+  {
+   "case": "alex/047",
+   "lane": 4,
+   "evidence_ids": [
+    8911
+   ]
+  },
+  {
+   "case": "morgan/029",
+   "lane": 0,
+   "evidence_ids": [
+    12125
+   ]
+  },
+  {
+   "case": "riley/173",
+   "lane": 1,
+   "evidence_ids": [
+    14865,
+    15368
+   ]
+  },
+  {
+   "case": "alex/095",
+   "lane": 2,
+   "evidence_ids": [
+    6215,
+    6217
+   ]
+  },
+  {
+   "case": "morgan/076",
+   "lane": 3,
+   "evidence_ids": [
+    5364
+   ]
+  },
+  {
+   "case": "riley/199",
+   "lane": 4,
+   "evidence_ids": [
+    15106,
+    15115
+   ]
+  },
+  {
+   "case": "alex/147",
+   "lane": 0,
+   "evidence_ids": [
+    16243,
+    16246
+   ]
+  },
+  {
+   "case": "morgan/179",
+   "lane": 1,
+   "evidence_ids": [
+    4616
+   ]
+  },
+  {
+   "case": "riley/073",
+   "lane": 2,
+   "evidence_ids": [
+    9183,
+    12826,
+    13225,
+    13617,
+    13632
+   ]
+  },
+  {
+   "case": "alex/015",
+   "lane": 3,
+   "evidence_ids": [
+    4452
+   ]
+  },
+  {
+   "case": "morgan/181",
+   "lane": 4,
+   "evidence_ids": [
+    5057,
+    5371
+   ]
+  },
+  {
+   "case": "riley/192",
+   "lane": 0,
+   "evidence_ids": [
+    4355,
+    4358,
+    11816
+   ]
+  },
+  {
+   "case": "alex/140",
+   "lane": 1,
+   "evidence_ids": [
+    4314
+   ]
+  },
+  {
+   "case": "morgan/003",
+   "lane": 2,
+   "evidence_ids": [
+    6759
+   ]
+  },
+  {
+   "case": "riley/155",
+   "lane": 3,
+   "evidence_ids": [
+    4757
+   ]
+  },
+  {
+   "case": "alex/124",
+   "lane": 4,
+   "evidence_ids": [
+    14214
+   ]
+  },
+  {
+   "case": "morgan/031",
+   "lane": 0,
+   "evidence_ids": [
+    7294
+   ]
+  },
+  {
+   "case": "riley/104",
+   "lane": 1,
+   "evidence_ids": [
+    15368
+   ]
+  },
+  {
+   "case": "alex/037",
+   "lane": 2,
+   "evidence_ids": [
+    5801
+   ]
+  },
+  {
+   "case": "morgan/050",
+   "lane": 3,
+   "evidence_ids": [
+    12173
+   ]
+  },
+  {
+   "case": "riley/014",
+   "lane": 4,
+   "evidence_ids": [
+    12780
+   ]
+  },
+  {
+   "case": "alex/154",
+   "lane": 0,
+   "evidence_ids": [
+    4484
+   ]
+  },
+  {
+   "case": "morgan/081",
+   "lane": 1,
+   "evidence_ids": [
+    12173,
+    12708,
+    13540
+   ]
+  },
+  {
+   "case": "riley/118",
+   "lane": 2,
+   "evidence_ids": [
+    5146
+   ]
+  },
+  {
+   "case": "alex/034",
+   "lane": 3,
+   "evidence_ids": [
+    11971
+   ]
+  },
+  {
+   "case": "morgan/143",
+   "lane": 4,
+   "evidence_ids": [
+    5910
+   ]
+  },
+  {
+   "case": "riley/170",
+   "lane": 0,
+   "evidence_ids": [
+    9124
+   ]
+  },
+  {
+   "case": "alex/003",
+   "lane": 1,
+   "evidence_ids": [
+    15039
+   ]
+  },
+  {
+   "case": "morgan/109",
+   "lane": 2,
+   "evidence_ids": [
+    5456
+   ]
+  },
+  {
+   "case": "riley/198",
+   "lane": 3,
+   "evidence_ids": [
+    12780
+   ]
+  },
+  {
+   "case": "alex/064",
+   "lane": 4,
+   "evidence_ids": [
+    4474
+   ]
+  },
+  {
+   "case": "morgan/160",
+   "lane": 0,
+   "evidence_ids": [
+    4329,
+    7199
+   ]
+  },
+  {
+   "case": "riley/021",
+   "lane": 1,
+   "evidence_ids": [
+    4743
+   ]
+  },
+  {
+   "case": "alex/150",
+   "lane": 2,
+   "evidence_ids": [
+    4314
+   ]
+  },
+  {
+   "case": "morgan/170",
+   "lane": 3,
+   "evidence_ids": [
+    6398
+   ]
+  },
+  {
+   "case": "riley/013",
+   "lane": 4,
+   "evidence_ids": [
+    8260
+   ]
+  },
+  {
+   "case": "alex/077",
+   "lane": 0,
+   "evidence_ids": [
+    4762
+   ]
+  },
+  {
+   "case": "morgan/154",
+   "lane": 1,
+   "evidence_ids": [
+    8639
+   ]
+  },
+  {
+   "case": "riley/156",
+   "lane": 2,
+   "evidence_ids": [
+    4636
+   ]
+  },
+  {
+   "case": "alex/017",
+   "lane": 3,
+   "evidence_ids": [
+    5297
+   ]
+  },
+  {
+   "case": "morgan/123",
+   "lane": 4,
+   "evidence_ids": [
+    6745
+   ]
+  },
+  {
+   "case": "riley/157",
+   "lane": 0,
+   "evidence_ids": [
+    4728
+   ]
+  },
+  {
+   "case": "alex/149",
+   "lane": 1,
+   "evidence_ids": [
+    10299
+   ]
+  },
+  {
+   "case": "morgan/197",
+   "lane": 2,
+   "evidence_ids": [
+    5379
+   ]
+  },
+  {
+   "case": "riley/075",
+   "lane": 3,
+   "evidence_ids": [
+    17506,
+    17545
+   ]
+  },
+  {
+   "case": "alex/053",
+   "lane": 4,
+   "evidence_ids": [
+    7549
+   ]
+  },
+  {
+   "case": "morgan/159",
+   "lane": 0,
+   "evidence_ids": [
+    7221
+   ]
+  },
+  {
+   "case": "riley/137",
+   "lane": 1,
+   "evidence_ids": [
+    16629
+   ]
+  },
+  {
+   "case": "alex/133",
+   "lane": 2,
+   "evidence_ids": [
+    5808,
+    6651,
+    17650
+   ]
+  },
+  {
+   "case": "morgan/014",
+   "lane": 3,
+   "evidence_ids": [
+    5827
+   ]
+  },
+  {
+   "case": "riley/086",
+   "lane": 4,
+   "evidence_ids": [
+    15506
+   ]
+  },
+  {
+   "case": "alex/138",
+   "lane": 0,
+   "evidence_ids": [
+    14214
+   ]
+  },
+  {
+   "case": "morgan/183",
+   "lane": 1,
+   "evidence_ids": [
+    5030
+   ]
+  },
+  {
+   "case": "riley/150",
+   "lane": 2,
+   "evidence_ids": [
+    14208
+   ]
+  },
+  {
+   "case": "alex/121",
+   "lane": 3,
+   "evidence_ids": [
+    15223
+   ]
+  },
+  {
+   "case": "morgan/120",
+   "lane": 4,
+   "evidence_ids": [
+    4929,
+    5505
+   ]
+  },
+  {
+   "case": "riley/129",
+   "lane": 0,
+   "evidence_ids": [
+    10535
+   ]
+  },
+  {
+   "case": "alex/040",
+   "lane": 1,
+   "evidence_ids": [
+    14700,
+    14703
+   ]
+  },
+  {
+   "case": "morgan/121",
+   "lane": 2,
+   "evidence_ids": [
+    5813
+   ]
+  },
+  {
+   "case": "riley/029",
+   "lane": 3,
+   "evidence_ids": [
+    4361,
+    4648
+   ]
+  },
+  {
+   "case": "alex/119",
+   "lane": 4,
+   "evidence_ids": [
+    16481,
+    16541
+   ]
+  },
+  {
+   "case": "morgan/017",
+   "lane": 0,
+   "evidence_ids": [
+    12706
+   ]
+  },
+  {
+   "case": "riley/071",
+   "lane": 1,
+   "evidence_ids": [
+    8218
+   ]
+  },
+  {
+   "case": "alex/172",
+   "lane": 2,
+   "evidence_ids": [
+    16178,
+    17650
+   ]
+  },
+  {
+   "case": "morgan/073",
+   "lane": 3,
+   "evidence_ids": [
+    12669,
+    14421
+   ]
+  },
+  {
+   "case": "riley/061",
+   "lane": 4,
+   "evidence_ids": [
+    6982,
+    11407
+   ]
+  },
+  {
+   "case": "alex/084",
+   "lane": 0,
+   "evidence_ids": [
+    13773,
+    14247
+   ]
+  },
+  {
+   "case": "morgan/094",
+   "lane": 1,
+   "evidence_ids": [
+    6790
+   ]
+  },
+  {
+   "case": "riley/180",
+   "lane": 2,
+   "evidence_ids": [
+    9183,
+    10526,
+    10949
+   ]
+  },
+  {
+   "case": "alex/196",
+   "lane": 3,
+   "evidence_ids": [
+    4444
+   ]
+  },
+  {
+   "case": "morgan/013",
+   "lane": 4,
+   "evidence_ids": [
+    4329,
+    7250
+   ]
+  },
+  {
+   "case": "riley/047",
+   "lane": 0,
+   "evidence_ids": [
+    4358
+   ]
+  },
+  {
+   "case": "alex/094",
+   "lane": 1,
+   "evidence_ids": [
+    4402
+   ]
+  },
+  {
+   "case": "morgan/065",
+   "lane": 2,
+   "evidence_ids": [
+    7272
+   ]
+  },
+  {
+   "case": "riley/153",
+   "lane": 3,
+   "evidence_ids": [
+    16083
+   ]
+  },
+  {
+   "case": "alex/051",
+   "lane": 4,
+   "evidence_ids": [
+    17076
+   ]
+  },
+  {
+   "case": "morgan/048",
+   "lane": 0,
+   "evidence_ids": [
+    13918
+   ]
+  },
+  {
+   "case": "riley/092",
+   "lane": 1,
+   "evidence_ids": [
+    8744
+   ]
+  },
+  {
+   "case": "alex/011",
+   "lane": 2,
+   "evidence_ids": [
+    7482
+   ]
+  },
+  {
+   "case": "morgan/116",
+   "lane": 3,
+   "evidence_ids": [
+    6359
+   ]
+  },
+  {
+   "case": "riley/121",
+   "lane": 4,
+   "evidence_ids": [
+    7431
+   ]
+  },
+  {
+   "case": "alex/186",
+   "lane": 0,
+   "evidence_ids": [
+    7549
+   ]
+  },
+  {
+   "case": "morgan/182",
+   "lane": 1,
+   "evidence_ids": [
+    5375,
+    5377
+   ]
+  },
+  {
+   "case": "riley/004",
+   "lane": 2,
+   "evidence_ids": [
+    9669
+   ]
+  },
+  {
+   "case": "alex/023",
+   "lane": 3,
+   "evidence_ids": [
+    8465
+   ]
+  },
+  {
+   "case": "morgan/107",
+   "lane": 4,
+   "evidence_ids": [
+    9451
+   ]
+  },
+  {
+   "case": "riley/074",
+   "lane": 0,
+   "evidence_ids": [
+    15440
+   ]
+  },
+  {
+   "case": "alex/188",
+   "lane": 1,
+   "evidence_ids": [
+    7482
+   ]
+  },
+  {
+   "case": "morgan/169",
+   "lane": 2,
+   "evidence_ids": [
+    6716
+   ]
+  },
+  {
+   "case": "riley/003",
+   "lane": 3,
+   "evidence_ids": [
+    16588
+   ]
+  },
+  {
+   "case": "alex/065",
+   "lane": 4,
+   "evidence_ids": [
+    4484,
+    4857
+   ]
+  },
+  {
+   "case": "morgan/122",
+   "lane": 0,
+   "evidence_ids": [
+    5483
+   ]
+  },
+  {
+   "case": "riley/161",
+   "lane": 1,
+   "evidence_ids": [
+    14145
+   ]
+  },
+  {
+   "case": "alex/101",
+   "lane": 2,
+   "evidence_ids": [
+    14618
+   ]
+  },
+  {
+   "case": "morgan/041",
+   "lane": 3,
+   "evidence_ids": [
+    4989
+   ]
+  },
+  {
+   "case": "riley/098",
+   "lane": 4,
+   "evidence_ids": [
+    15509,
+    15989
+   ]
+  },
+  {
+   "case": "alex/110",
+   "lane": 0,
+   "evidence_ids": [
+    8465
+   ]
+  },
+  {
+   "case": "morgan/063",
+   "lane": 1,
+   "evidence_ids": [
+    7295
+   ]
+  },
+  {
+   "case": "riley/103",
+   "lane": 2,
+   "evidence_ids": [
+    15060
+   ]
+  },
+  {
+   "case": "alex/075",
+   "lane": 3,
+   "evidence_ids": [
+    4406
+   ]
+  },
+  {
+   "case": "morgan/049",
+   "lane": 4,
+   "evidence_ids": [
+    11727,
+    11795
+   ]
+  },
+  {
+   "case": "riley/015",
+   "lane": 0,
+   "evidence_ids": [
+    14579
+   ]
+  },
+  {
+   "case": "alex/164",
+   "lane": 1,
+   "evidence_ids": [
+    12047
+   ]
+  },
+  {
+   "case": "morgan/070",
+   "lane": 2,
+   "evidence_ids": [
+    5831
+   ]
+  },
+  {
+   "case": "riley/049",
+   "lane": 3,
+   "evidence_ids": [
+    4655
+   ]
+  },
+  {
+   "case": "alex/082",
+   "lane": 4,
+   "evidence_ids": [
+    6677
+   ]
+  },
+  {
+   "case": "morgan/140",
+   "lane": 0,
+   "evidence_ids": [
+    13018
+   ]
+  },
+  {
+   "case": "riley/169",
+   "lane": 1,
+   "evidence_ids": [
+    5168
+   ]
+  },
+  {
+   "case": "alex/016",
+   "lane": 2,
+   "evidence_ids": [
+    4808
+   ]
+  },
+  {
+   "case": "morgan/168",
+   "lane": 3,
+   "evidence_ids": [
+    8138
+   ]
+  },
+  {
+   "case": "riley/176",
+   "lane": 4,
+   "evidence_ids": [
+    15076
+   ]
+  },
+  {
+   "case": "alex/006",
+   "lane": 0,
+   "evidence_ids": [
+    16256
+   ]
+  },
+  {
+   "case": "morgan/071",
+   "lane": 1,
+   "evidence_ids": [
+    5424
+   ]
+  },
+  {
+   "case": "riley/020",
+   "lane": 2,
+   "evidence_ids": [
+    17484
+   ]
+  },
+  {
+   "case": "alex/020",
+   "lane": 3,
+   "evidence_ids": [
+    11530
+   ]
+  },
+  {
+   "case": "morgan/046",
+   "lane": 4,
+   "evidence_ids": [
+    6285
+   ]
+  },
+  {
+   "case": "riley/040",
+   "lane": 0,
+   "evidence_ids": [
+    5586
+   ]
+  },
+  {
+   "case": "alex/035",
+   "lane": 1,
+   "evidence_ids": [
+    4308,
+    4318
+   ]
+  },
+  {
+   "case": "morgan/151",
+   "lane": 2,
+   "evidence_ids": [
+    5821
+   ]
+  },
+  {
+   "case": "riley/159",
+   "lane": 3,
+   "evidence_ids": [
+    12804
+   ]
+  },
+  {
+   "case": "alex/132",
+   "lane": 4,
+   "evidence_ids": [
+    4860
+   ]
+  },
+  {
+   "case": "morgan/001",
+   "lane": 0,
+   "evidence_ids": [
+    4329
+   ]
+  },
+  {
+   "case": "riley/018",
+   "lane": 1,
+   "evidence_ids": [
+    4642,
+    4655,
+    4660
+   ]
+  },
+  {
+   "case": "alex/167",
+   "lane": 2,
+   "evidence_ids": [
+    4371,
+    4388,
+    4393
+   ]
+  },
+  {
+   "case": "morgan/148",
+   "lane": 3,
+   "evidence_ids": [
+    5004
+   ]
+  },
+  {
+   "case": "riley/058",
+   "lane": 4,
+   "evidence_ids": [
+    9638
+   ]
+  },
+  {
+   "case": "alex/104",
+   "lane": 0,
+   "evidence_ids": [
+    4437
+   ]
+  },
+  {
+   "case": "morgan/099",
+   "lane": 1,
+   "evidence_ids": [
+    6327
+   ]
+  },
+  {
+   "case": "riley/082",
+   "lane": 2,
+   "evidence_ids": [
+    10516
+   ]
+  },
+  {
+   "case": "alex/074",
+   "lane": 3,
+   "evidence_ids": [
+    4319,
+    4424
+   ]
+  },
+  {
+   "case": "morgan/112",
+   "lane": 4,
+   "evidence_ids": [
+    10430,
+    10438
+   ]
+  },
+  {
+   "case": "riley/050",
+   "lane": 0,
+   "evidence_ids": [
+    4727
+   ]
+  },
+  {
+   "case": "alex/184",
+   "lane": 1,
+   "evidence_ids": [
+    8923
+   ]
+  },
+  {
+   "case": "morgan/192",
+   "lane": 2,
+   "evidence_ids": [
+    11254,
+    11255
+   ]
+  },
+  {
+   "case": "riley/185",
+   "lane": 3,
+   "evidence_ids": [
+    15164
+   ]
+  },
+  {
+   "case": "alex/068",
+   "lane": 4,
+   "evidence_ids": [
+    13782
+   ]
+  },
+  {
+   "case": "morgan/105",
+   "lane": 0,
+   "evidence_ids": [
+    11667,
+    13925
+   ]
+  },
+  {
+   "case": "riley/097",
+   "lane": 1,
+   "evidence_ids": [
+    15368
+   ]
+  },
+  {
+   "case": "alex/163",
+   "lane": 2,
+   "evidence_ids": [
+    15526,
+    17032
+   ]
+  },
+  {
+   "case": "morgan/129",
+   "lane": 3,
+   "evidence_ids": [
+    5395,
+    5396
+   ]
+  },
+  {
+   "case": "riley/002",
+   "lane": 4,
+   "evidence_ids": [
+    16696
+   ]
+  },
+  {
+   "case": "alex/129",
+   "lane": 0,
+   "evidence_ids": [
+    4495
+   ]
+  },
+  {
+   "case": "morgan/157",
+   "lane": 1,
+   "evidence_ids": [
+    7303
+   ]
+  },
+  {
+   "case": "riley/062",
+   "lane": 2,
+   "evidence_ids": [
+    11862,
+    15989
+   ]
+  },
+  {
+   "case": "alex/066",
+   "lane": 3,
+   "evidence_ids": [
+    5240
+   ]
+  },
+  {
+   "case": "morgan/087",
+   "lane": 4,
+   "evidence_ids": [
+    14442
+   ]
+  },
+  {
+   "case": "riley/084",
+   "lane": 0,
+   "evidence_ids": [
+    11928
+   ]
+  },
+  {
+   "case": "alex/152",
+   "lane": 1,
+   "evidence_ids": [
+    4421
+   ]
+  },
+  {
+   "case": "morgan/042",
+   "lane": 2,
+   "evidence_ids": [
+    14029
+   ]
+  },
+  {
+   "case": "riley/178",
+   "lane": 3,
+   "evidence_ids": [
+    5551
+   ]
+  },
+  {
+   "case": "alex/199",
+   "lane": 4,
+   "evidence_ids": [
+    14228
+   ]
+  },
+  {
+   "case": "morgan/193",
+   "lane": 0,
+   "evidence_ids": [
+    7200
+   ]
+  },
+  {
+   "case": "riley/023",
+   "lane": 1,
+   "evidence_ids": [
+    6558
+   ]
+  },
+  {
+   "case": "alex/069",
+   "lane": 2,
+   "evidence_ids": [
+    7938,
+    10257
+   ]
+  },
+  {
+   "case": "morgan/166",
+   "lane": 3,
+   "evidence_ids": [
+    6292
+   ]
+  },
+  {
+   "case": "riley/057",
+   "lane": 4,
+   "evidence_ids": [
+    7898
+   ]
+  },
+  {
+   "case": "alex/012",
+   "lane": 0,
+   "evidence_ids": [
+    10677
+   ]
+  },
+  {
+   "case": "morgan/194",
+   "lane": 1,
+   "evidence_ids": [
+    13050
+   ]
+  },
+  {
+   "case": "riley/044",
+   "lane": 2,
+   "evidence_ids": [
+    14878
+   ]
+  },
+  {
+   "case": "alex/061",
+   "lane": 3,
+   "evidence_ids": [
+    5808
+   ]
+  },
+  {
+   "case": "morgan/132",
+   "lane": 4,
+   "evidence_ids": [
+    4519
+   ]
+  },
+  {
+   "case": "riley/038",
+   "lane": 0,
+   "evidence_ids": [
+    4675,
+    4707
+   ]
+  },
+  {
+   "case": "alex/175",
+   "lane": 1,
+   "evidence_ids": [
+    4484
+   ]
+  },
+  {
+   "case": "morgan/117",
+   "lane": 2,
+   "evidence_ids": [
+    8649
+   ]
+  },
+  {
+   "case": "riley/033",
+   "lane": 3,
+   "evidence_ids": [
+    5165
+   ]
+  },
+  {
+   "case": "alex/026",
+   "lane": 4,
+   "evidence_ids": [
+    14247
+   ]
+  },
+  {
+   "case": "morgan/089",
+   "lane": 0,
+   "evidence_ids": [
+    8547
+   ]
+  },
+  {
+   "case": "riley/147",
+   "lane": 1,
+   "evidence_ids": [
+    4756,
+    15989
+   ]
+  },
+  {
+   "case": "alex/041",
+   "lane": 2,
+   "evidence_ids": [
+    4765
+   ]
+  },
+  {
+   "case": "morgan/051",
+   "lane": 3,
+   "evidence_ids": [
+    5487
+   ]
+  },
+  {
+   "case": "riley/056",
+   "lane": 4,
+   "evidence_ids": [
+    6926
+   ]
+  },
+  {
+   "case": "alex/170",
+   "lane": 0,
+   "evidence_ids": [
+    14245
+   ]
+  },
+  {
+   "case": "morgan/062",
+   "lane": 1,
+   "evidence_ids": [
+    5425
+   ]
+  },
+  {
+   "case": "riley/012",
+   "lane": 2,
+   "evidence_ids": [
+    5551
+   ]
+  },
+  {
+   "case": "alex/056",
+   "lane": 3,
+   "evidence_ids": [
+    4762,
+    4765
+   ]
+  },
+  {
+   "case": "morgan/097",
+   "lane": 4,
+   "evidence_ids": [
+    5394
+   ]
+  },
+  {
+   "case": "riley/171",
+   "lane": 0,
+   "evidence_ids": [
+    14530
+   ]
+  },
+  {
+   "case": "alex/162",
+   "lane": 1,
+   "evidence_ids": [
+    15526,
+    17032
+   ]
+  },
+  {
+   "case": "morgan/008",
+   "lane": 2,
+   "evidence_ids": [
+    13918
+   ]
+  },
+  {
+   "case": "riley/008",
+   "lane": 3,
+   "evidence_ids": [
+    14779
+   ]
+  },
+  {
+   "case": "alex/160",
+   "lane": 4,
+   "evidence_ids": [
+    12009,
+    12037
+   ]
+  },
+  {
+   "case": "morgan/074",
+   "lane": 0,
+   "evidence_ids": [
+    6310,
+    6316
+   ]
+  },
+  {
+   "case": "riley/181",
+   "lane": 1,
+   "evidence_ids": [
+    12814
+   ]
+  },
+  {
+   "case": "alex/031",
+   "lane": 2,
+   "evidence_ids": [
+    6677
+   ]
+  },
+  {
+   "case": "morgan/180",
+   "lane": 3,
+   "evidence_ids": [
+    5835
+   ]
+  },
+  {
+   "case": "riley/022",
+   "lane": 4,
+   "evidence_ids": [
+    5073
+   ]
+  },
+  {
+   "case": "alex/009",
+   "lane": 0,
+   "evidence_ids": [
+    4425
+   ]
+  },
+  {
+   "case": "morgan/134",
+   "lane": 1,
+   "evidence_ids": [
+    4329,
+    8525,
+    8653
+   ]
+  },
+  {
+   "case": "riley/055",
+   "lane": 2,
+   "evidence_ids": [
+    5586
+   ]
+  },
+  {
+   "case": "alex/067",
+   "lane": 3,
+   "evidence_ids": [
+    5240
+   ]
+  },
+  {
+   "case": "morgan/178",
+   "lane": 4,
+   "evidence_ids": [
+    4531
+   ]
+  },
+  {
+   "case": "riley/126",
+   "lane": 0,
+   "evidence_ids": [
+    4366,
+    6048,
+    7381
+   ]
+  },
+  {
+   "case": "alex/073",
+   "lane": 1,
+   "evidence_ids": [
+    11150,
+    11510
+   ]
+  },
+  {
+   "case": "morgan/045",
+   "lane": 2,
+   "evidence_ids": [
+    13467
+   ]
+  },
+  {
+   "case": "riley/112",
+   "lane": 3,
+   "evidence_ids": [
+    17484,
+    17676
+   ]
+  },
+  {
+   "case": "alex/197",
+   "lane": 4,
+   "evidence_ids": [
+    6677
+   ]
+  },
+  {
+   "case": "morgan/115",
+   "lane": 0,
+   "evidence_ids": [
+    8602
+   ]
+  },
+  {
+   "case": "riley/037",
+   "lane": 1,
+   "evidence_ids": [
+    5111
+   ]
+  },
+  {
+   "case": "alex/072",
+   "lane": 2,
+   "evidence_ids": [
+    9838
+   ]
+  },
+  {
+   "case": "morgan/093",
+   "lane": 3,
+   "evidence_ids": [
+    5423
+   ]
+  },
+  {
+   "case": "riley/167",
+   "lane": 4,
+   "evidence_ids": [
+    4361,
+    4648
+   ]
+  },
+  {
+   "case": "alex/036",
+   "lane": 0,
+   "evidence_ids": [
+    4454,
+    4455
+   ]
+  },
+  {
+   "case": "morgan/028",
+   "lane": 1,
+   "evidence_ids": [
+    13993
+   ]
+  },
+  {
+   "case": "riley/085",
+   "lane": 2,
+   "evidence_ids": [
+    14580,
+    14867
+   ]
+  },
+  {
+   "case": "alex/159",
+   "lane": 3,
+   "evidence_ids": [
+    9847
+   ]
+  },
+  {
+   "case": "morgan/090",
+   "lane": 4,
+   "evidence_ids": [
+    5464,
+    5465
+   ]
+  },
+  {
+   "case": "riley/042",
+   "lane": 0,
+   "evidence_ids": [
+    13617
+   ]
+  },
+  {
+   "case": "alex/076",
+   "lane": 1,
+   "evidence_ids": [
+    4452,
+    4795
+   ]
+  },
+  {
+   "case": "morgan/088",
+   "lane": 2,
+   "evidence_ids": [
+    7278
+   ]
+  },
+  {
+   "case": "riley/195",
+   "lane": 3,
+   "evidence_ids": [
+    12817
+   ]
+  },
+  {
+   "case": "alex/139",
+   "lane": 4,
+   "evidence_ids": [
+    13782,
+    14256,
+    14258
+   ]
+  },
+  {
+   "case": "morgan/053",
+   "lane": 0,
+   "evidence_ids": [
+    14364
+   ]
+  },
+  {
+   "case": "riley/006",
+   "lane": 1,
+   "evidence_ids": [
+    11370
+   ]
+  },
+  {
+   "case": "alex/050",
+   "lane": 2,
+   "evidence_ids": [
+    15581
+   ]
+  },
+  {
+   "case": "morgan/142",
+   "lane": 3,
+   "evidence_ids": [
+    5456
+   ]
+  },
+  {
+   "case": "riley/107",
+   "lane": 4,
+   "evidence_ids": [
+    4663
+   ]
+  },
+  {
+   "case": "alex/097",
+   "lane": 0,
+   "evidence_ids": [
+    7516
+   ]
+  },
+  {
+   "case": "morgan/104",
+   "lane": 1,
+   "evidence_ids": [
+    4921
+   ]
+  },
+  {
+   "case": "riley/115",
+   "lane": 2,
+   "evidence_ids": [
+    14599,
+    14601,
+    15084
+   ]
+  },
+  {
+   "case": "alex/039",
+   "lane": 3,
+   "evidence_ids": [
+    13880
+   ]
+  },
+  {
+   "case": "morgan/124",
+   "lane": 4,
+   "evidence_ids": [
+    5818
+   ]
+  },
+  {
+   "case": "riley/187",
+   "lane": 0,
+   "evidence_ids": [
+    14865
+   ]
+  },
+  {
+   "case": "alex/135",
+   "lane": 1,
+   "evidence_ids": [
+    8880,
+    8953
+   ]
+  },
+  {
+   "case": "morgan/010",
+   "lane": 2,
+   "evidence_ids": [
+    5058
+   ]
+  },
+  {
+   "case": "riley/136",
+   "lane": 3,
+   "evidence_ids": [
+    9568
+   ]
+  },
+  {
+   "case": "alex/085",
+   "lane": 4,
+   "evidence_ids": [
+    14298,
+    14614,
+    14676
+   ]
+  },
+  {
+   "case": "morgan/198",
+   "lane": 0,
+   "evidence_ids": [
+    12127
+   ]
+  },
+  {
+   "case": "riley/060",
+   "lane": 1,
+   "evidence_ids": [
+    7890,
+    9183,
+    10526,
+    10949
+   ]
+  },
+  {
+   "case": "alex/078",
+   "lane": 2,
+   "evidence_ids": [
+    4795
+   ]
+  },
+  {
+   "case": "morgan/195",
+   "lane": 3,
+   "evidence_ids": [
+    5430,
+    6363
+   ]
+  },
+  {
+   "case": "riley/068",
+   "lane": 4,
+   "evidence_ids": [
+    5165,
+    5184,
+    5568
+   ]
+  },
+  {
+   "case": "alex/014",
+   "lane": 0,
+   "evidence_ids": [
+    17136
+   ]
+  },
+  {
+   "case": "morgan/149",
+   "lane": 1,
+   "evidence_ids": [
+    8570
+   ]
+  },
+  {
+   "case": "riley/025",
+   "lane": 2,
+   "evidence_ids": [
+    4361,
+    4633
+   ]
+  },
+  {
+   "case": "alex/062",
+   "lane": 3,
+   "evidence_ids": [
+    15610
+   ]
+  },
+  {
+   "case": "morgan/188",
+   "lane": 4,
+   "evidence_ids": [
+    7194
+   ]
+  },
+  {
+   "case": "riley/026",
+   "lane": 0,
+   "evidence_ids": [
+    4669
+   ]
+  },
+  {
+   "case": "alex/195",
+   "lane": 1,
+   "evidence_ids": [
+    4325
+   ]
+  },
+  {
+   "case": "morgan/006",
+   "lane": 2,
+   "evidence_ids": [
+    13971,
+    14436
+   ]
+  },
+  {
+   "case": "riley/182",
+   "lane": 3,
+   "evidence_ids": [
+    13236
+   ]
+  },
+  {
+   "case": "alex/081",
+   "lane": 4,
+   "evidence_ids": [
+    6155
+   ]
+  },
+  {
+   "case": "morgan/016",
+   "lane": 0,
+   "evidence_ids": [
+    12682
+   ]
+  },
+  {
+   "case": "riley/031",
+   "lane": 1,
+   "evidence_ids": [
+    12817
+   ]
+  },
+  {
+   "case": "alex/174",
+   "lane": 2,
+   "evidence_ids": [
+    13322,
+    13358
+   ]
+  },
+  {
+   "case": "morgan/052",
+   "lane": 3,
+   "evidence_ids": [
+    13054
+   ]
+  },
+  {
+   "case": "riley/109",
+   "lane": 4,
+   "evidence_ids": [
+    11370
+   ]
+  },
+  {
+   "case": "alex/059",
+   "lane": 0,
+   "evidence_ids": [
+    4393,
+    5215
+   ]
+  },
+  {
+   "case": "morgan/019",
+   "lane": 1,
+   "evidence_ids": [
+    4329
+   ]
+  },
+  {
+   "case": "riley/131",
+   "lane": 2,
+   "evidence_ids": [
+    14821
+   ]
+  },
+  {
+   "case": "alex/052",
+   "lane": 3,
+   "evidence_ids": [
+    7080
+   ]
+  },
+  {
+   "case": "morgan/036",
+   "lane": 4,
+   "evidence_ids": [
+    8061
+   ]
+  },
+  {
+   "case": "riley/070",
+   "lane": 0,
+   "evidence_ids": [
+    4363
+   ]
+  },
+  {
+   "case": "alex/049",
+   "lane": 1,
+   "evidence_ids": [
+    14728
+   ]
+  },
+  {
+   "case": "morgan/061",
+   "lane": 2,
+   "evidence_ids": [
+    5383
+   ]
+  },
+  {
+   "case": "riley/072",
+   "lane": 3,
+   "evidence_ids": [
+    12780
+   ]
+  },
+  {
+   "case": "alex/194",
+   "lane": 4,
+   "evidence_ids": [
+    17646
+   ]
+  },
+  {
+   "case": "morgan/189",
+   "lane": 0,
+   "evidence_ids": [
+    5487
+   ]
+  },
+  {
+   "case": "riley/123",
+   "lane": 1,
+   "evidence_ids": [
+    9183,
+    16580,
+    16986
+   ]
+  },
+  {
+   "case": "alex/178",
+   "lane": 2,
+   "evidence_ids": [
+    9283
+   ]
+  },
+  {
+   "case": "morgan/078",
+   "lane": 3,
+   "evidence_ids": [
+    5388
+   ]
+  },
+  {
+   "case": "riley/034",
+   "lane": 4,
+   "evidence_ids": [
+    5089,
+    5111
+   ]
+  },
+  {
+   "case": "alex/019",
+   "lane": 0,
+   "evidence_ids": [
+    10703
+   ]
+  },
+  {
+   "case": "morgan/171",
+   "lane": 1,
+   "evidence_ids": [
+    4948
+   ]
+  },
+  {
+   "case": "riley/028",
+   "lane": 2,
+   "evidence_ids": [
+    12742
+   ]
+  },
+  {
+   "case": "alex/134",
+   "lane": 3,
+   "evidence_ids": [
+    7549
+   ]
+  },
+  {
+   "case": "morgan/068",
+   "lane": 4,
+   "evidence_ids": [
+    6300
+   ]
+  },
+  {
+   "case": "riley/138",
+   "lane": 0,
+   "evidence_ids": [
+    4356,
+    11816
+   ]
+  },
+  {
+   "case": "alex/123",
+   "lane": 1,
+   "evidence_ids": [
+    13811
+   ]
+  },
+  {
+   "case": "morgan/141",
+   "lane": 2,
+   "evidence_ids": [
+    5819
+   ]
+  },
+  {
+   "case": "riley/134",
+   "lane": 3,
+   "evidence_ids": [
+    15065
+   ]
+  },
+  {
+   "case": "alex/122",
+   "lane": 4,
+   "evidence_ids": [
+    5297,
+    6705
+   ]
+  },
+  {
+   "case": "morgan/066",
+   "lane": 0,
+   "evidence_ids": [
+    10774
+   ]
+  },
+  {
+   "case": "riley/111",
+   "lane": 1,
+   "evidence_ids": [
+    5089
+   ]
+  },
+  {
+   "case": "alex/042",
+   "lane": 2,
+   "evidence_ids": [
+    10174
+   ]
+  },
+  {
+   "case": "morgan/144",
+   "lane": 3,
+   "evidence_ids": [
+    4954
+   ]
+  },
+  {
+   "case": "riley/190",
+   "lane": 4,
+   "evidence_ids": [
+    4756,
+    15989
+   ]
+  },
+  {
+   "case": "alex/025",
+   "lane": 0,
+   "evidence_ids": [
+    13880
+   ]
+  },
+  {
+   "case": "morgan/113",
+   "lane": 1,
+   "evidence_ids": [
+    9549
+   ]
+  },
+  {
+   "case": "riley/141",
+   "lane": 2,
+   "evidence_ids": [
+    5103
+   ]
+  },
+  {
+   "case": "alex/185",
+   "lane": 3,
+   "evidence_ids": [
+    7995
+   ]
+  },
+  {
+   "case": "morgan/126",
+   "lane": 4,
+   "evidence_ids": [
+    8642,
+    11344
+   ]
+  },
+  {
+   "case": "riley/196",
+   "lane": 0,
+   "evidence_ids": [
+    14579
+   ]
+  },
+  {
+   "case": "alex/161",
+   "lane": 1,
+   "evidence_ids": [
+    17032
+   ]
+  },
+  {
+   "case": "morgan/101",
+   "lane": 2,
+   "evidence_ids": [
+    5412
+   ]
+  },
+  {
+   "case": "riley/088",
+   "lane": 3,
+   "evidence_ids": [
+    17554
+   ]
+  },
+  {
+   "case": "alex/022",
+   "lane": 4,
+   "evidence_ids": [
+    4779
+   ]
+  },
+  {
+   "case": "morgan/174",
+   "lane": 0,
+   "evidence_ids": [
+    4584
+   ]
+  },
+  {
+   "case": "riley/183",
+   "lane": 1,
+   "evidence_ids": [
+    15440
+   ]
+  },
+  {
+   "case": "alex/190",
+   "lane": 2,
+   "evidence_ids": [
+    17064
+   ]
+  },
+  {
+   "case": "morgan/191",
+   "lane": 3,
+   "evidence_ids": [
+    14037
+   ]
+  },
+  {
+   "case": "riley/144",
+   "lane": 4,
+   "evidence_ids": [
+    14865
+   ]
+  },
+  {
+   "case": "alex/157",
+   "lane": 0,
+   "evidence_ids": [
+    5313
+   ]
+  },
+  {
+   "case": "morgan/098",
+   "lane": 1,
+   "evidence_ids": [
+    7295
+   ]
+  },
+  {
+   "case": "riley/143",
+   "lane": 2,
+   "evidence_ids": [
+    8218,
+    8265,
+    8703
+   ]
+  },
+  {
+   "case": "alex/153",
+   "lane": 3,
+   "evidence_ids": [
+    4451
+   ]
+  },
+  {
+   "case": "morgan/135",
+   "lane": 4,
+   "evidence_ids": [
+    13971
+   ]
+  },
+  {
+   "case": "riley/101",
+   "lane": 0,
+   "evidence_ids": [
+    8786,
+    10066
+   ]
+  },
+  {
+   "case": "alex/142",
+   "lane": 1,
+   "evidence_ids": [
+    11121
+   ]
+  },
+  {
+   "case": "morgan/021",
+   "lane": 2,
+   "evidence_ids": [
+    6720
+   ]
+  },
+  {
+   "case": "riley/130",
+   "lane": 3,
+   "evidence_ids": [
+    13267,
+    14114
+   ]
+  },
+  {
+   "case": "alex/155",
+   "lane": 4,
+   "evidence_ids": [
+    4772
+   ]
+  },
+  {
+   "case": "morgan/114",
+   "lane": 0,
+   "evidence_ids": [
+    6336
+   ]
+  },
+  {
+   "case": "riley/093",
+   "lane": 1,
+   "evidence_ids": [
+    9207
+   ]
+  },
+  {
+   "case": "alex/045",
+   "lane": 2,
+   "evidence_ids": [
+    5804,
+    6677
+   ]
+  },
+  {
+   "case": "morgan/030",
+   "lane": 3,
+   "evidence_ids": [
+    7295
+   ]
+  },
+  {
+   "case": "riley/067",
+   "lane": 4,
+   "evidence_ids": [
+    14822
+   ]
+  },
+  {
+   "case": "alex/055",
+   "lane": 0,
+   "evidence_ids": [
+    11110
+   ]
+  },
+  {
+   "case": "morgan/200",
+   "lane": 1,
+   "evidence_ids": [
+    8635
+   ]
+  },
+  {
+   "case": "riley/065",
+   "lane": 2,
+   "evidence_ids": [
+    14153,
+    14154
+   ]
+  },
+  {
+   "case": "alex/033",
+   "lane": 3,
+   "evidence_ids": [
+    14310
+   ]
+  },
+  {
+   "case": "morgan/162",
+   "lane": 4,
+   "evidence_ids": [
+    5451
+   ]
+  },
+  {
+   "case": "riley/078",
+   "lane": 0,
+   "evidence_ids": [
+    4715,
+    4719
+   ]
+  },
+  {
+   "case": "alex/060",
+   "lane": 1,
+   "evidence_ids": [
+    4311
+   ]
+  },
+  {
+   "case": "morgan/185",
+   "lane": 2,
+   "evidence_ids": [
+    6848
+   ]
+  },
+  {
+   "case": "riley/191",
+   "lane": 3,
+   "evidence_ids": [
+    4702,
+    5073
+   ]
+  },
+  {
+   "case": "alex/038",
+   "lane": 4,
+   "evidence_ids": [
+    9283
+   ]
+  },
+  {
+   "case": "morgan/007",
+   "lane": 0,
+   "evidence_ids": [
+    14442
+   ]
+  },
+  {
+   "case": "riley/105",
+   "lane": 1,
+   "evidence_ids": [
+    16957,
+    16978
+   ]
+  },
+  {
+   "case": "alex/046",
+   "lane": 2,
+   "evidence_ids": [
+    6241
+   ]
+  },
+  {
+   "case": "morgan/044",
+   "lane": 3,
+   "evidence_ids": [
+    12237
+   ]
+  },
+  {
+   "case": "riley/080",
+   "lane": 4,
+   "evidence_ids": [
+    5188
+   ]
+  },
+  {
+   "case": "alex/086",
+   "lane": 0,
+   "evidence_ids": [
+    16515
+   ]
+  },
+  {
+   "case": "morgan/173",
+   "lane": 1,
+   "evidence_ids": [
+    4575
+   ]
+  },
+  {
+   "case": "riley/177",
+   "lane": 2,
+   "evidence_ids": [
+    14902,
+    15102
+   ]
+  },
+  {
+   "case": "alex/181",
+   "lane": 3,
+   "evidence_ids": [
+    11121
+   ]
+  },
+  {
+   "case": "morgan/038",
+   "lane": 4,
+   "evidence_ids": [
+    5476
+   ]
+  },
+  {
+   "case": "riley/162",
+   "lane": 0,
+   "evidence_ids": [
+    9115
+   ]
+  },
+  {
+   "case": "alex/030",
+   "lane": 1,
+   "evidence_ids": [
+    17335
+   ]
+  },
+  {
+   "case": "morgan/152",
+   "lane": 2,
+   "evidence_ids": [
+    6730,
+    7245
+   ]
+  },
+  {
+   "case": "riley/145",
+   "lane": 3,
+   "evidence_ids": [
+    16957
+   ]
+  },
+  {
+   "case": "alex/007",
+   "lane": 4,
+   "evidence_ids": [
+    15858
+   ]
+  },
+  {
+   "case": "morgan/067",
+   "lane": 0,
+   "evidence_ids": [
+    8592,
+    11339
+   ]
+  },
+  {
+   "case": "riley/148",
+   "lane": 1,
+   "evidence_ids": [
+    4358
+   ]
+  },
+  {
+   "case": "alex/091",
+   "lane": 2,
+   "evidence_ids": [
+    4769
+   ]
+  },
+  {
+   "case": "morgan/080",
+   "lane": 3,
+   "evidence_ids": [
+    6368
+   ]
+  },
+  {
+   "case": "riley/024",
+   "lane": 4,
+   "evidence_ids": [
+    15733,
+    16106
+   ]
+  },
+  {
+   "case": "alex/137",
+   "lane": 0,
+   "evidence_ids": [
+    13840,
+    17646
+   ]
+  },
+  {
+   "case": "morgan/137",
+   "lane": 1,
+   "evidence_ids": [
+    4627
+   ]
+  },
+  {
+   "case": "riley/140",
+   "lane": 2,
+   "evidence_ids": [
+    4757
+   ]
+  },
+  {
+   "case": "alex/079",
+   "lane": 3,
+   "evidence_ids": [
+    4399
+   ]
+  },
+  {
+   "case": "morgan/110",
+   "lane": 4,
+   "evidence_ids": [
+    9041
+   ]
+  },
+  {
+   "case": "riley/054",
+   "lane": 0,
+   "evidence_ids": [
+    5119
+   ]
+  },
+  {
+   "case": "alex/112",
+   "lane": 1,
+   "evidence_ids": [
+    10209
+   ]
+  },
+  {
+   "case": "morgan/002",
+   "lane": 2,
+   "evidence_ids": [
+    14047
+   ]
+  },
+  {
+   "case": "riley/030",
+   "lane": 3,
+   "evidence_ids": [
+    4706,
+    4707
+   ]
+  },
+  {
+   "case": "alex/118",
+   "lane": 4,
+   "evidence_ids": [
+    15046
+   ]
+  },
+  {
+   "case": "morgan/164",
+   "lane": 0,
+   "evidence_ids": [
+    5833,
+    5837
+   ]
+  },
+  {
+   "case": "riley/135",
+   "lane": 1,
+   "evidence_ids": [
+    7444
+   ]
+  },
+  {
+   "case": "alex/116",
+   "lane": 2,
+   "evidence_ids": [
+    14630,
+    14683
+   ]
+  },
+  {
+   "case": "morgan/057",
+   "lane": 3,
+   "evidence_ids": [
+    6400
+   ]
+  },
+  {
+   "case": "riley/193",
+   "lane": 4,
+   "evidence_ids": [
+    4659,
+    4660
+   ]
+  },
+  {
+   "case": "alex/166",
+   "lane": 0,
+   "evidence_ids": [
+    4425
+   ]
+  },
+  {
+   "case": "morgan/082",
+   "lane": 1,
+   "evidence_ids": [
+    12180
+   ]
+  },
+  {
+   "case": "riley/164",
+   "lane": 2,
+   "evidence_ids": [
+    10036
+   ]
+  },
+  {
+   "case": "alex/108",
+   "lane": 3,
+   "evidence_ids": [
+    5804
+   ]
+  },
+  {
+   "case": "morgan/103",
+   "lane": 4,
+   "evidence_ids": [
+    6264
+   ]
+  },
+  {
+   "case": "riley/081",
+   "lane": 0,
+   "evidence_ids": [
+    6962
+   ]
+  },
+  {
+   "case": "alex/114",
+   "lane": 1,
+   "evidence_ids": [
+    13782,
+    14252
+   ]
+  },
+  {
+   "case": "morgan/177",
+   "lane": 2,
+   "evidence_ids": [
+    4328
+   ]
+  },
+  {
+   "case": "riley/116",
+   "lane": 3,
+   "evidence_ids": [
+    14802,
+    14821
+   ]
+  },
+  {
+   "case": "alex/013",
+   "lane": 4,
+   "evidence_ids": [
+    15044,
+    15295
+   ]
+  },
+  {
+   "case": "morgan/163",
+   "lane": 0,
+   "evidence_ids": [
+    4990
+   ]
+  },
+  {
+   "case": "riley/064",
+   "lane": 1,
+   "evidence_ids": [
+    13617,
+    15989
+   ]
+  },
+  {
+   "case": "alex/115",
+   "lane": 2,
+   "evidence_ids": [
+    14307,
+    15551
+   ]
+  },
+  {
+   "case": "morgan/128",
+   "lane": 3,
+   "evidence_ids": [
+    5462,
+    5463
+   ]
+  },
+  {
+   "case": "riley/160",
+   "lane": 4,
+   "evidence_ids": [
+    13180,
+    13205,
+    13617
+   ]
+  },
+  {
+   "case": "alex/189",
+   "lane": 0,
+   "evidence_ids": [
+    14245
+   ]
+  },
+  {
+   "case": "morgan/059",
+   "lane": 1,
+   "evidence_ids": [
+    5483
+   ]
+  },
+  {
+   "case": "riley/087",
+   "lane": 2,
+   "evidence_ids": [
+    15668,
+    15799
+   ]
+  },
+  {
+   "case": "alex/131",
+   "lane": 3,
+   "evidence_ids": [
+    6651
+   ]
+  },
+  {
+   "case": "morgan/072",
+   "lane": 4,
+   "evidence_ids": [
+    7306,
+    7618,
+    7703
+   ]
+  },
+  {
+   "case": "riley/041",
+   "lane": 0,
+   "evidence_ids": [
+    10588
+   ]
+  },
+  {
+   "case": "alex/089",
+   "lane": 1,
+   "evidence_ids": [
+    4425
+   ]
+  },
+  {
+   "case": "morgan/075",
+   "lane": 2,
+   "evidence_ids": [
+    7611
+   ]
+  },
+  {
+   "case": "riley/127",
+   "lane": 3,
+   "evidence_ids": [
+    5586
+   ]
+  },
+  {
+   "case": "alex/171",
+   "lane": 4,
+   "evidence_ids": [
+    15610
+   ]
+  },
+  {
+   "case": "morgan/139",
+   "lane": 0,
+   "evidence_ids": [
+    9923,
+    10372,
+    11313
+   ]
+  },
+  {
+   "case": "riley/011",
+   "lane": 1,
+   "evidence_ids": [
+    5162,
+    5175
+   ]
+  },
+  {
+   "case": "alex/105",
+   "lane": 2,
+   "evidence_ids": [
+    4452
+   ]
+  },
+  {
+   "case": "morgan/158",
+   "lane": 3,
+   "evidence_ids": [
+    4991
+   ]
+  },
+  {
+   "case": "riley/114",
+   "lane": 4,
+   "evidence_ids": [
+    8786
+   ]
+  },
+  {
+   "case": "alex/103",
+   "lane": 0,
+   "evidence_ids": [
+    17319
+   ]
+  },
+  {
+   "case": "morgan/106",
+   "lane": 1,
+   "evidence_ids": [
+    7295
+   ]
+  },
+  {
+   "case": "riley/046",
+   "lane": 2,
+   "evidence_ids": [
+    16080
+   ]
+  },
+  {
+   "case": "alex/192",
+   "lane": 3,
+   "evidence_ids": [
+    15858
+   ]
+  },
+  {
+   "case": "morgan/060",
+   "lane": 4,
+   "evidence_ids": [
+    8593
+   ]
+  },
+  {
+   "case": "riley/076",
+   "lane": 0,
+   "evidence_ids": [
+    17574
+   ]
+  },
+  {
+   "case": "alex/092",
+   "lane": 1,
+   "evidence_ids": [
+    4788
+   ]
+  },
+  {
+   "case": "morgan/150",
+   "lane": 2,
+   "evidence_ids": [
+    9415,
+    9420,
+    9423
+   ]
+  },
+  {
+   "case": "riley/063",
+   "lane": 3,
+   "evidence_ids": [
+    12399
+   ]
+  },
+  {
+   "case": "alex/109",
+   "lane": 4,
+   "evidence_ids": [
+    7080
+   ]
+  },
+  {
+   "case": "morgan/145",
+   "lane": 0,
+   "evidence_ids": [
+    6799
+   ]
+  },
+  {
+   "case": "riley/146",
+   "lane": 1,
+   "evidence_ids": [
+    4675
+   ]
+  },
+  {
+   "case": "alex/145",
+   "lane": 2,
+   "evidence_ids": [
+    14689
+   ]
+  },
+  {
+   "case": "morgan/058",
+   "lane": 3,
+   "evidence_ids": [
+    5893
+   ]
+  },
+  {
+   "case": "riley/149",
+   "lane": 4,
+   "evidence_ids": [
+    9698
+   ]
+  },
+  {
+   "case": "alex/107",
+   "lane": 0,
+   "evidence_ids": [
+    4808
+   ]
+  },
+  {
+   "case": "morgan/009",
+   "lane": 1,
+   "evidence_ids": [
+    14436
+   ]
+  },
+  {
+   "case": "riley/166",
+   "lane": 2,
+   "evidence_ids": [
+    12768
+   ]
+  },
+  {
+   "case": "alex/044",
+   "lane": 3,
+   "evidence_ids": [
+    11092
+   ]
+  },
+  {
+   "case": "morgan/043",
+   "lane": 4,
+   "evidence_ids": [
+    14436
+   ]
+  },
+  {
+   "case": "riley/001",
+   "lane": 0,
+   "evidence_ids": [
+    17484,
+    17676
+   ]
+  },
+  {
+   "case": "alex/029",
+   "lane": 1,
+   "evidence_ids": [
+    17064
+   ]
+  },
+  {
+   "case": "morgan/055",
+   "lane": 2,
+   "evidence_ids": [
+    14436
+   ]
+  },
+  {
+   "case": "riley/151",
+   "lane": 3,
+   "evidence_ids": [
+    13180
+   ]
+  },
+  {
+   "case": "alex/113",
+   "lane": 4,
+   "evidence_ids": [
+    13385
+   ]
+  },
+  {
+   "case": "morgan/186",
+   "lane": 0,
+   "evidence_ids": [
+    5500
+   ]
+  },
+  {
+   "case": "riley/132",
+   "lane": 1,
+   "evidence_ids": [
+    14875
+   ]
+  },
+  {
+   "case": "alex/054",
+   "lane": 2,
+   "evidence_ids": [
+    10209
+   ]
+  },
+  {
+   "case": "morgan/077",
+   "lane": 3,
+   "evidence_ids": [
+    6316
+   ]
+  },
+  {
+   "case": "riley/090",
+   "lane": 4,
+   "evidence_ids": [
+    5081
+   ]
+  },
+  {
+   "case": "alex/111",
+   "lane": 0,
+   "evidence_ids": [
+    9781
+   ]
+  },
+  {
+   "case": "morgan/147",
+   "lane": 1,
+   "evidence_ids": [
+    6306
+   ]
+  },
+  {
+   "case": "riley/100",
+   "lane": 2,
+   "evidence_ids": [
+    16978
+   ]
+  },
+  {
+   "case": "alex/005",
+   "lane": 3,
+   "evidence_ids": [
+    15650
+   ]
+  },
+  {
+   "case": "morgan/155",
+   "lane": 4,
+   "evidence_ids": [
+    11345
+   ]
+  },
+  {
+   "case": "riley/045",
+   "lane": 0,
+   "evidence_ids": [
+    17685
+   ]
+  },
+  {
+   "case": "alex/165",
+   "lane": 1,
+   "evidence_ids": [
+    4452
+   ]
+  },
+  {
+   "case": "morgan/039",
+   "lane": 2,
+   "evidence_ids": [
+    7622
+   ]
+  },
+  {
+   "case": "riley/077",
+   "lane": 3,
+   "evidence_ids": [
+    4659,
+    4660
+   ]
+  },
+  {
+   "case": "alex/136",
+   "lane": 4,
+   "evidence_ids": [
+    12017
+   ]
+  },
+  {
+   "case": "morgan/153",
+   "lane": 0,
+   "evidence_ids": [
+    13945,
+    13993
+   ]
+  },
+  {
+   "case": "riley/005",
+   "lane": 1,
+   "evidence_ids": [
+    10519
+   ]
+  },
+  {
+   "case": "alex/125",
+   "lane": 2,
+   "evidence_ids": [
+    16228,
+    17076
+   ]
+  },
+  {
+   "case": "morgan/100",
+   "lane": 3,
+   "evidence_ids": [
+    5360,
+    5365,
+    5366,
+    5367
+   ]
+  },
+  {
+   "case": "riley/117",
+   "lane": 4,
+   "evidence_ids": [
+    4666,
+    4673,
+    4675
+   ]
+  },
+  {
+   "case": "alex/179",
+   "lane": 0,
+   "evidence_ids": [
+    5297,
+    6705
+   ]
+  },
+  {
+   "case": "morgan/027",
+   "lane": 1,
+   "evidence_ids": [
+    12249
+   ]
+  },
+  {
+   "case": "riley/172",
+   "lane": 2,
+   "evidence_ids": [
+    14797,
+    14822
+   ]
+  },
+  {
+   "case": "alex/008",
+   "lane": 3,
+   "evidence_ids": [
+    4402
+   ]
+  },
+  {
+   "case": "morgan/033",
+   "lane": 4,
+   "evidence_ids": [
+    5834
+   ]
+  },
+  {
+   "case": "riley/154",
+   "lane": 0,
+   "evidence_ids": [
+    17489,
+    17554
+   ]
+  },
+  {
+   "case": "alex/106",
+   "lane": 1,
+   "evidence_ids": [
+    4786
+   ]
+  },
+  {
+   "case": "morgan/018",
+   "lane": 2,
+   "evidence_ids": [
+    5496
+   ]
+  },
+  {
+   "case": "riley/053",
+   "lane": 3,
+   "evidence_ids": [
+    5159,
+    5182
+   ]
+  },
+  {
+   "case": "alex/156",
+   "lane": 4,
+   "evidence_ids": [
+    4845,
+    4846
+   ]
+  },
+  {
+   "case": "morgan/167",
+   "lane": 0,
+   "evidence_ids": [
+    6343
+   ]
+  },
+  {
+   "case": "riley/091",
+   "lane": 1,
+   "evidence_ids": [
+    5568
+   ]
+  },
+  {
+   "case": "alex/198",
+   "lane": 2,
+   "evidence_ids": [
+    7507
+   ]
+  },
+  {
+   "case": "morgan/111",
+   "lane": 3,
+   "evidence_ids": [
+    13111
+   ]
+  },
+  {
+   "case": "riley/142",
+   "lane": 4,
+   "evidence_ids": [
+    5121
+   ]
+  },
+  {
+   "case": "alex/093",
+   "lane": 0,
+   "evidence_ids": [
+    4876
+   ]
+  },
+  {
+   "case": "morgan/184",
+   "lane": 1,
+   "evidence_ids": [
+    14442
+   ]
+  },
+  {
+   "case": "riley/120",
+   "lane": 2,
+   "evidence_ids": [
+    5586
+   ]
+  },
+  {
+   "case": "alex/193",
+   "lane": 3,
+   "evidence_ids": [
+    16222,
+    16229
+   ]
+  },
+  {
+   "case": "morgan/004",
+   "lane": 4,
+   "evidence_ids": [
+    14421
+   ]
+  },
+  {
+   "case": "riley/186",
+   "lane": 0,
+   "evidence_ids": [
+    8218,
+    8265
+   ]
+  },
+  {
+   "case": "alex/146",
+   "lane": 1,
+   "evidence_ids": [
+    15293
+   ]
+  },
+  {
+   "case": "morgan/119",
+   "lane": 2,
+   "evidence_ids": [
+    13918
+   ]
+  },
+  {
+   "case": "riley/194",
+   "lane": 3,
+   "evidence_ids": [
+    16659
+   ]
+  },
+  {
+   "case": "alex/083",
+   "lane": 4,
+   "evidence_ids": [
+    9361
+   ]
+  },
+  {
+   "case": "morgan/026",
+   "lane": 0,
+   "evidence_ids": [
+    8588
+   ]
+  },
+  {
+   "case": "riley/125",
+   "lane": 1,
+   "evidence_ids": [
+    4704
+   ]
+  },
+  {
+   "case": "alex/158",
+   "lane": 2,
+   "evidence_ids": [
+    6117
+   ]
+  },
+  {
+   "case": "morgan/125",
+   "lane": 3,
+   "evidence_ids": [
+    9005,
+    9012
+   ]
+  },
+  {
+   "case": "riley/133",
+   "lane": 4,
+   "evidence_ids": [
+    17744
+   ]
+  },
+  {
+   "case": "alex/063",
+   "lane": 0,
+   "evidence_ids": [
+    15825,
+    16197
+   ]
+  },
+  {
+   "case": "morgan/064",
+   "lane": 1,
+   "evidence_ids": [
+    4913
+   ]
+  },
+  {
+   "case": "riley/094",
+   "lane": 2,
+   "evidence_ids": [
+    14589
+   ]
+  },
+  {
+   "case": "alex/002",
+   "lane": 3,
+   "evidence_ids": [
+    17064,
+    17136
+   ]
+  },
+  {
+   "case": "morgan/047",
+   "lane": 4,
+   "evidence_ids": [
+    14435
+   ]
+  },
+  {
+   "case": "riley/119",
+   "lane": 0,
+   "evidence_ids": [
+    5175,
+    15989
+   ]
+  },
+  {
+   "case": "alex/080",
+   "lane": 1,
+   "evidence_ids": [
+    4827
+   ]
+  },
+  {
+   "case": "morgan/102",
+   "lane": 2,
+   "evidence_ids": [
+    5362
+   ]
+  },
+  {
+   "case": "riley/158",
+   "lane": 3,
+   "evidence_ids": [
+    4743,
+    5537
+   ]
+  },
+  {
+   "case": "alex/010",
+   "lane": 4,
+   "evidence_ids": [
+    4797
+   ]
+  },
+  {
+   "case": "morgan/095",
+   "lane": 0,
+   "evidence_ids": [
+    7183
+   ]
+  },
+  {
+   "case": "riley/039",
+   "lane": 1,
+   "evidence_ids": [
+    5097
+   ]
+  },
+  {
+   "case": "alex/018",
+   "lane": 2,
+   "evidence_ids": [
+    9834
+   ]
+  },
+  {
+   "case": "morgan/056",
+   "lane": 3,
+   "evidence_ids": [
+    7289
+   ]
+  },
+  {
+   "case": "riley/016",
+   "lane": 4,
+   "evidence_ids": [
+    15689
+   ]
+  },
+  {
+   "case": "alex/004",
+   "lane": 0,
+   "evidence_ids": [
+    15004
+   ]
+  },
+  {
+   "case": "morgan/146",
+   "lane": 1,
+   "evidence_ids": [
+    6743
+   ]
+  },
+  {
+   "case": "riley/043",
+   "lane": 2,
+   "evidence_ids": [
+    14775
+   ]
+  },
+  {
+   "case": "alex/177",
+   "lane": 3,
+   "evidence_ids": [
+    17136
+   ]
+  },
+  {
+   "case": "morgan/127",
+   "lane": 4,
+   "evidence_ids": [
+    14459
+   ]
+  },
+  {
+   "case": "riley/110",
+   "lane": 0,
+   "evidence_ids": [
+    13759,
+    14060,
+    15368
+   ]
+  },
+  {
+   "case": "alex/087",
+   "lane": 1,
+   "evidence_ids": [
+    15650
+   ]
+  },
+  {
+   "case": "morgan/040",
+   "lane": 2,
+   "evidence_ids": [
+    5817
+   ]
+  },
+  {
+   "case": "riley/124",
+   "lane": 3,
+   "evidence_ids": [
+    5060
+   ]
+  },
+  {
+   "case": "alex/173",
+   "lane": 4,
+   "evidence_ids": [
+    12051
+   ]
+  },
+  {
+   "case": "morgan/199",
+   "lane": 0,
+   "evidence_ids": [
+    5949
+   ]
+  },
+  {
+   "case": "riley/052",
+   "lane": 1,
+   "evidence_ids": [
+    5121
+   ]
+  },
+  {
+   "case": "alex/120",
+   "lane": 2,
+   "evidence_ids": [
+    4494
+   ]
+  },
+  {
+   "case": "morgan/133",
+   "lane": 3,
+   "evidence_ids": [
+    5050,
+    5487,
+    8583
+   ]
+  },
+  {
+   "case": "riley/019",
+   "lane": 4,
+   "evidence_ids": [
+    14878
+   ]
+  },
+  {
+   "case": "alex/148",
+   "lane": 0,
+   "evidence_ids": [
+    17113
+   ]
+  },
+  {
+   "case": "morgan/175",
+   "lane": 1,
+   "evidence_ids": [
+    7616
+   ]
+  },
+  {
+   "case": "riley/048",
+   "lane": 2,
+   "evidence_ids": [
+    4633
+   ]
+  },
+  {
+   "case": "alex/057",
+   "lane": 3,
+   "evidence_ids": [
+    4846,
+    17650
+   ]
+  },
+  {
+   "case": "morgan/025",
+   "lane": 4,
+   "evidence_ids": [
+    13528
+   ]
+  },
+  {
+   "case": "riley/108",
+   "lane": 0,
+   "evidence_ids": [
+    10058
+   ]
+  },
+  {
+   "case": "alex/028",
+   "lane": 1,
+   "evidence_ids": [
+    15039
+   ]
+  },
+  {
+   "case": "morgan/156",
+   "lane": 2,
+   "evidence_ids": [
+    11678,
+    12210
+   ]
+  },
+  {
+   "case": "riley/174",
+   "lane": 3,
+   "evidence_ids": [
+    14869
+   ]
+  },
+  {
+   "case": "alex/090",
+   "lane": 4,
+   "evidence_ids": [
+    4484
+   ]
+  },
+  {
+   "case": "morgan/079",
+   "lane": 0,
+   "evidence_ids": [
+    7223
+   ]
+  },
+  {
+   "case": "riley/007",
+   "lane": 1,
+   "evidence_ids": [
+    14551
+   ]
+  },
+  {
+   "case": "alex/088",
+   "lane": 2,
+   "evidence_ids": [
+    4406,
+    4425
+   ]
+  },
+  {
+   "case": "morgan/024",
+   "lane": 3,
+   "evidence_ids": [
+    5395,
+    5396
+   ]
+  },
+  {
+   "case": "riley/165",
+   "lane": 4,
+   "evidence_ids": [
+    5154,
+    9183
+   ]
+  },
+  {
+   "case": "alex/168",
+   "lane": 0,
+   "evidence_ids": [
+    5328,
+    17650
+   ]
+  },
+  {
+   "case": "morgan/108",
+   "lane": 1,
+   "evidence_ids": [
+    7182
+   ]
+  },
+  {
+   "case": "riley/032",
+   "lane": 2,
+   "evidence_ids": [
+    12831
+   ]
+  },
+  {
+   "case": "alex/099",
+   "lane": 3,
+   "evidence_ids": [
+    13782
+   ]
+  },
+  {
+   "case": "morgan/085",
+   "lane": 4,
+   "evidence_ids": [
+    6819
+   ]
+  },
+  {
+   "case": "riley/066",
+   "lane": 0,
+   "evidence_ids": [
+    14779
+   ]
+  },
+  {
+   "case": "alex/187",
+   "lane": 1,
+   "evidence_ids": [
+    6651
+   ]
+  },
+  {
+   "case": "morgan/187",
+   "lane": 2,
+   "evidence_ids": [
+    6758
+   ]
+  },
+  {
+   "case": "riley/089",
+   "lane": 3,
+   "evidence_ids": [
+    4361,
+    4648,
+    4660,
+    9183
+   ]
+  },
+  {
+   "case": "alex/180",
+   "lane": 4,
+   "evidence_ids": [
+    9361
+   ]
+  },
+  {
+   "case": "morgan/165",
+   "lane": 0,
+   "evidence_ids": [
+    5929,
+    5934
+   ]
+  },
+  {
+   "case": "riley/106",
+   "lane": 1,
+   "evidence_ids": [
+    14869,
+    15083
+   ]
+  },
+  {
+   "case": "alex/182",
+   "lane": 2,
+   "evidence_ids": [
+    13866
+   ]
+  },
+  {
+   "case": "morgan/084",
+   "lane": 3,
+   "evidence_ids": [
+    11343
+   ]
+  },
+  {
+   "case": "riley/184",
+   "lane": 4,
+   "evidence_ids": [
+    16023
+   ]
+  },
+  {
+   "case": "alex/071",
+   "lane": 0,
+   "evidence_ids": [
+    6134
+   ]
+  },
+  {
+   "case": "morgan/083",
+   "lane": 1,
+   "evidence_ids": [
+    5823
+   ]
+  },
+  {
+   "case": "riley/197",
+   "lane": 2,
+   "evidence_ids": [
+    6048,
+    7381,
+    11862,
+    15989
+   ]
+  },
+  {
+   "case": "alex/169",
+   "lane": 3,
+   "evidence_ids": [
+    5753
+   ]
+  },
+  {
+   "case": "morgan/035",
+   "lane": 4,
+   "evidence_ids": [
+    4329,
+    9043
+   ]
+  },
+  {
+   "case": "riley/051",
+   "lane": 0,
+   "evidence_ids": [
+    5060
+   ]
+  },
+  {
+   "case": "alex/070",
+   "lane": 1,
+   "evidence_ids": [
+    4384
+   ]
+  },
+  {
+   "case": "morgan/022",
+   "lane": 2,
+   "evidence_ids": [
+    5381
+   ]
+  },
+  {
+   "case": "riley/168",
+   "lane": 3,
+   "evidence_ids": [
+    4724
+   ]
+  },
+  {
+   "case": "alex/141",
+   "lane": 4,
+   "evidence_ids": [
+    7482
+   ]
+  },
+  {
+   "case": "morgan/023",
+   "lane": 0,
+   "evidence_ids": [
+    4570
+   ]
+  },
+  {
+   "case": "riley/009",
+   "lane": 1,
+   "evidence_ids": [
+    16917
+   ]
+  },
+  {
+   "case": "alex/117",
+   "lane": 2,
+   "evidence_ids": [
+    14927
+   ]
+  },
+  {
+   "case": "morgan/176",
+   "lane": 3,
+   "evidence_ids": [
+    5415
+   ]
+  },
+  {
+   "case": "riley/095",
+   "lane": 4,
+   "evidence_ids": [
+    14851
+   ]
+  },
+  {
+   "case": "alex/127",
+   "lane": 0,
+   "evidence_ids": [
+    4416
+   ]
+  },
+  {
+   "case": "morgan/130",
+   "lane": 1,
+   "evidence_ids": [
+    11337
+   ]
+  },
+  {
+   "case": "riley/099",
+   "lane": 2,
+   "evidence_ids": [
+    10022,
+    15677,
+    16016
+   ]
+  },
+  {
+   "case": "alex/144",
+   "lane": 3,
+   "evidence_ids": [
+    14228
+   ]
+  },
+  {
+   "case": "morgan/015",
+   "lane": 4,
+   "evidence_ids": [
+    5810
+   ]
+  },
+  {
+   "case": "riley/027",
+   "lane": 0,
+   "evidence_ids": [
+    5565
+   ]
+  },
+  {
+   "case": "alex/032",
+   "lane": 1,
+   "evidence_ids": [
+    8880
+   ]
+  },
+  {
+   "case": "morgan/069",
+   "lane": 2,
+   "evidence_ids": [
+    5495
+   ]
+  },
+  {
+   "case": "riley/139",
+   "lane": 3,
+   "evidence_ids": [
+    4691
+   ]
+  },
+  {
+   "case": "alex/183",
+   "lane": 4,
+   "evidence_ids": [
+    17032
+   ]
+  },
+  {
+   "case": "morgan/037",
+   "lane": 0,
+   "evidence_ids": [
+    6361
+   ]
+  },
+  {
+   "case": "riley/113",
+   "lane": 1,
+   "evidence_ids": [
+    8326
+   ]
+  },
+  {
+   "case": "alex/128",
+   "lane": 2,
+   "evidence_ids": [
+    4452
+   ]
+  },
+  {
+   "case": "morgan/131",
+   "lane": 3,
+   "evidence_ids": [
+    9861
+   ]
+  },
+  {
+   "case": "riley/096",
+   "lane": 4,
+   "evidence_ids": [
+    15125
+   ]
+  },
+  {
+   "case": "alex/043",
+   "lane": 0,
+   "evidence_ids": [
+    14714
+   ]
+  },
+  {
+   "case": "morgan/161",
+   "lane": 1,
+   "evidence_ids": [
+    4999,
+    5002
+   ]
+  },
+  {
+   "case": "riley/175",
+   "lane": 2,
+   "evidence_ids": [
+    14875,
+    14902
+   ]
+  },
+  {
+   "case": "alex/098",
+   "lane": 3,
+   "evidence_ids": [
+    8931
+   ]
+  },
+  {
+   "case": "morgan/005",
+   "lane": 4,
+   "evidence_ids": [
+    5826
+   ]
+  },
+  {
+   "case": "riley/188",
+   "lane": 0,
+   "evidence_ids": [
+    15080
+   ]
+  },
+  {
+   "case": "alex/151",
+   "lane": 1,
+   "evidence_ids": [
+    4371
+   ]
+  },
+  {
+   "case": "morgan/011",
+   "lane": 2,
+   "evidence_ids": [
+    5050,
+    5816
+   ]
+  },
+  {
+   "case": "riley/122",
+   "lane": 3,
+   "evidence_ids": [
+    15060
+   ]
+  },
+  {
+   "case": "alex/001",
+   "lane": 4,
+   "evidence_ids": [
+    17637
+   ]
+  },
+  {
+   "case": "morgan/190",
+   "lane": 0,
+   "evidence_ids": [
+    9044,
+    9045,
+    9047
+   ]
+  },
+  {
+   "case": "riley/128",
+   "lane": 1,
+   "evidence_ids": [
+    6898
+   ]
+  },
+  {
+   "case": "alex/143",
+   "lane": 2,
+   "evidence_ids": [
+    13866
+   ]
+  },
+  {
+   "case": "morgan/054",
+   "lane": 3,
+   "evidence_ids": [
+    11783
+   ]
+  },
+  {
+   "case": "riley/163",
+   "lane": 4,
+   "evidence_ids": [
+    11370
+   ]
+  },
+  {
+   "case": "alex/130",
+   "lane": 0,
+   "evidence_ids": [
+    15563
+   ]
+  },
+  {
+   "case": "morgan/034",
+   "lane": 1,
+   "evidence_ids": [
+    6832
+   ]
+  },
+  {
+   "case": "riley/179",
+   "lane": 2,
+   "evidence_ids": [
+    9578,
+    10065
+   ]
+  },
+  {
+   "case": "alex/102",
+   "lane": 3,
+   "evidence_ids": [
+    14651
+   ]
+  },
+  {
+   "case": "morgan/012",
+   "lane": 4,
+   "evidence_ids": [
+    5829
+   ]
+  },
+  {
+   "case": "riley/200",
+   "lane": 0,
+   "evidence_ids": [
+    16023
+   ]
+  },
+  {
+   "case": "alex/191",
+   "lane": 1,
+   "evidence_ids": [
+    15039
+   ]
+  },
+  {
+   "case": "morgan/091",
+   "lane": 2,
+   "evidence_ids": [
+    8578
+   ]
+  },
+  {
+   "case": "riley/035",
+   "lane": 3,
+   "evidence_ids": [
+    5128
+   ]
+  },
+  {
+   "case": "alex/058",
+   "lane": 4,
+   "evidence_ids": [
+    6241
+   ]
+  },
+  {
+   "case": "morgan/020",
+   "lane": 0,
+   "evidence_ids": [
+    5822
+   ]
+  },
+  {
+   "case": "riley/102",
+   "lane": 1,
+   "evidence_ids": [
+    13225
+   ]
+  },
+  {
+   "case": "alex/176",
+   "lane": 2,
+   "evidence_ids": [
+    15039
+   ]
+  },
+  {
+   "case": "morgan/086",
+   "lane": 3,
+   "evidence_ids": [
+    7289
+   ]
+  },
+  {
+   "case": "riley/010",
+   "lane": 4,
+   "evidence_ids": [
+    5103
+   ]
+  },
+  {
+   "case": "alex/024",
+   "lane": 0,
+   "evidence_ids": [
+    10703,
+    14307
+   ]
+  },
+  {
+   "case": "morgan/092",
+   "lane": 1,
+   "evidence_ids": [
+    7213
+   ]
+  },
+  {
+   "case": "riley/079",
+   "lane": 2,
+   "evidence_ids": [
+    4728
+   ]
+  },
+  {
+   "case": "alex/027",
+   "lane": 3,
+   "evidence_ids": [
+    14697
+   ]
+  },
+  {
+   "case": "morgan/172",
+   "lane": 4,
+   "evidence_ids": [
+    4625
+   ]
+  },
+  {
+   "case": "riley/189",
+   "lane": 0,
+   "evidence_ids": [
+    17559
+   ]
+  },
+  {
+   "case": "alex/096",
+   "lane": 1,
+   "evidence_ids": [
+    5297
+   ]
+  },
+  {
+   "case": "morgan/118",
+   "lane": 2,
+   "evidence_ids": [
+    4952
+   ]
+  },
+  {
+   "case": "riley/069",
+   "lane": 3,
+   "evidence_ids": [
+    4654
+   ]
+  },
+  {
+   "case": "alex/048",
+   "lane": 4,
+   "evidence_ids": [
+    11110
+   ]
+  },
+  {
+   "case": "morgan/096",
+   "lane": 0,
+   "evidence_ids": [
+    7216
+   ]
+  },
+  {
+   "case": "riley/036",
+   "lane": 1,
+   "evidence_ids": [
+    5098
+   ]
+  },
+  {
+   "case": "alex/200",
+   "lane": 2,
+   "evidence_ids": [
+    14267
+   ]
+  },
+  {
+   "case": "morgan/138",
+   "lane": 3,
+   "evidence_ids": [
+    5050,
+    5812
+   ]
+  },
+  {
+   "case": "riley/152",
+   "lane": 4,
+   "evidence_ids": [
+    9183,
+    15368
+   ]
+  }
+ ],
+ "lobu_url": "http://127.0.0.1:18880",
+ "paired_with": "lobu-wide-recall-20261210",
+ "server_bundle_sha256": "1f8e816c864b9602332f7890a129dfd6295fa70663a56410e306f0b1edb35980"
+}

@@ -9,6 +9,8 @@ const SOL_REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/
 const EVIDENCE = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/";
 export const FEATURED_SUITE_ID = "dolphinbench-pilot-2026-12-03";
 export const DOLPHIN_FULL_SUITE_ID = "dolphinbench-raw-history-600";
+const DOLPHIN_AGENT_SUITE_ID = "dolphinbench-agent-600";
+const AGENT_REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/dolphinbench-agent-runs.md";
 const PRODUCT_SUITE_ID = "longmemeval-oracle-shared-replay-15";
 export const LIVE_PRODUCT_SUITE_ID = "longmemeval-oracle-live-50";
 const REPLAY_REPORT = "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/product-comparison-2026-12-04.md";
@@ -96,6 +98,44 @@ export function loadFullDolphinRun() {
     scope: "All 600 tests across Morgan, Alex, and Riley. Each system searched the same 13,539 raw history events. ChatGPT Sol applies the upstream rubrics as a substitute judge." + failureNote,
     reportUrl: SOL_REPORT + "#dolphinbench",
     reproduceUrl: SOL_REPORT + "#reproduce",
+    verdictsUrl: EVIDENCE + file,
+    caseIds,
+    systems,
+  };
+}
+
+export function loadAgentDolphinRun() {
+  const file = "dolphinbench-agent-runs.json";
+  if (!existsSync(new URL(`../docs/${file}`, import.meta.url))) return null;
+  const result = evidence(file);
+  const caseIds = result.caseIds;
+  if (result.expectedCases !== 600 || caseIds.length !== 600 || result.memory !== "Lobu") {
+    throw new Error("Unexpected DolphinBench agent runs");
+  }
+  const systems = Object.entries(result.arms).map(([id, row]) => {
+    if (Object.keys(row.verdicts).length !== 600) {
+      throw new Error(`Incomplete DolphinBench agent evidence for ${id}`);
+    }
+    const verdicts = caseIds.map((caseId) => row.verdicts[caseId]);
+    verifyVerdicts(verdicts, row.passed, 600);
+    return { ...system(id, "Lobu", row.passed, 600), method: `${row.agent} · ${row.setup}`, verdicts };
+  });
+  return {
+    suiteId: DOLPHIN_AGENT_SUITE_ID,
+    suiteLabel: "DolphinBench agent runs",
+    answererModel: result.actor,
+    judge: result.judge,
+    selfJudged: false,
+    questionCount: 600,
+    fullQuestionCount: 600,
+    generatedAt: result.created,
+    generatedAtMs: Date.parse(result.created),
+    trials: 1,
+    scope: "All 600 tests with an agent that acts in the mock apps and Lobu as its memory over the same 13,539 history events. Each row changes the agent or how much memory it is shown. "
+      + "Self-run, not an official DolphinBench result. The agent is GPT-5.6 Luna on a ChatGPT subscription (Codex backend, 272,000-token context), not the Azure route used for the published leaderboard, "
+      + "and ChatGPT GPT-5.6 Sol applies the upstream rubrics as a substitute judge. The memory setup was tuned on the same public 600 tests it is scored on. Each row is a single run.",
+    reportUrl: AGENT_REPORT,
+    reproduceUrl: AGENT_REPORT + "#reproduce",
     verdictsUrl: EVIDENCE + file,
     caseIds,
     systems,
