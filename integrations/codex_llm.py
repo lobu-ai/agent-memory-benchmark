@@ -82,7 +82,9 @@ async def _exec_once(prompt: str, schema: dict | None) -> str:
                         if event.get("type") == "turn.failed"), None)
         raise RuntimeError(f"codex exec failed ({process.returncode}): {failure or stderr.decode()[-300:]}")
     items = [event["item"] for event in events if event.get("type") == "item.completed"]
-    tools = sorted({item.get("type") for item in items} - {"reasoning", "agent_message"})
+    # An error item is a transport notice (a rate-limited WebSocket falling back to
+    # HTTPS, say), not a step of the model's: the reply that follows still counts.
+    tools = sorted({item.get("type") for item in items} - {"reasoning", "agent_message", "error"})
     if tools:
         debug = Path(os.environ.get("BEAM_CODEX_DEBUG_DIR", gettempdir()))
         path = debug / f"beam-codex-tool-{hashlib.sha256(prompt.encode()).hexdigest()[:12]}.json"

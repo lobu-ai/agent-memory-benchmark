@@ -664,6 +664,28 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(recalled, {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []})
         self.assertEqual(searches, [('search_memory', {'query': 'q', 'agent_id': 'beam-100k-t-7', **AGENT_RECALL})])
 
+    def test_codex_transport_keeps_replies_after_transport_notices_and_rejects_tool_steps(self):
+        import asyncio
+        from unittest.mock import patch
+        from integrations import codex_llm
+        notice = {'type': 'item.completed', 'item': {'type': 'error', 'message': 'Falling back to HTTPS: 429'}}
+        reply = {'type': 'item.completed', 'item': {'type': 'agent_message', 'text': '{"score": 1}'}}
+        tool = {'type': 'item.completed', 'item': {'type': 'command_execution', 'command': 'ls'}}
+        with tempfile.TemporaryDirectory() as raw:
+            def fake(events):
+                path = Path(raw) / 'codex'
+                lines = '\n'.join(f"echo '{json.dumps(e)}'" for e in [*events, {'type': 'turn.completed'}])
+                path.write_text(f'#!/bin/sh\ncat > /dev/null\n{lines}\n')
+                path.chmod(0o755)
+                return {'BENCH_CODEX_BIN': str(path), 'BEAM_CODEX_DEBUG_DIR': raw}
+            schema = {'properties': {'score': {'type': 'number'}}, 'required': ['score']}
+            with patch.dict(os.environ, fake([notice, reply])):
+                self.assertEqual(asyncio.run(codex_llm.complete_json('judge', schema)), {'score': 1})
+            with patch.dict(os.environ, fake([tool, reply])), patch.object(codex_llm, 'RETRY_DELAYS_SECONDS', (0,)):
+                with self.assertRaises(codex_llm.CodexToolUse) as caught:
+                    asyncio.run(codex_llm.complete_json('judge', schema))
+            self.assertFalse(codex_llm.stops_the_run(caught.exception))  # it fails one verdict, not the run
+
     def test_beam_fact_writer_resumes_a_cut_window_from_its_recorded_reply(self):
         import asyncio
         from datetime import datetime, timezone
