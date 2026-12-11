@@ -105,19 +105,20 @@ A Lobu agent gets memory from `@lobu/plugin-memory`. In 27.0.0, after each turn 
 
 `search_memory` has no date bound, so these rows ask every question at the end of the conversation. They run through the ChatGPT subscription. Compare them with each other.
 
-The rows marked "expanded" measure a proposed plugin recall, not shipped behavior. The same `search_memory` ranking is asked for 50 results, and an exact `read_knowledge` read expands the ranked ids. Whole records are added in rank order until the evidence reaches the budget.
+The rows marked "expanded" measure the recall that [lobu#5454](https://github.com/lobu-ai/lobu/pull/5454) adds to the plugin after 27.1.0. "As shipped" means 27.0.0. The same `search_memory` ranking is asked for 50 results, and an exact `read_knowledge` read expands the ranked ids. Whole records are added in rank order until the evidence reaches the budget.
 
 | Capture | Recall | Recalled tokens | Evidence text | Score | Against shipped | p |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | 800-character excerpts | As shipped | 1,177 | 344 | 79.18% | | |
 | Full turns | As shipped | 1,188 | 347 | 80.88% | +1.71 | 0.31 |
 | 800-character excerpts | Expanded, 2,000 tokens | 1,922 | 1,526 | 83.60% | +4.43 | 0.0002 |
+| Full turns | Expanded, 2,000 tokens | 1,964 | 1,512 | 84.03% | +4.85 | 0.0004 |
 | 800-character excerpts | Expanded, 8,000 tokens | 7,957 | 6,290 | 85.12% | +5.94 | 7e-6 |
 | Full turns | Expanded, 8,000 tokens | 7,962 | 6,478 | 86.65% | +7.48 | 2e-7 |
 
 Token counts are medians per question (o200k_base). "Evidence text" counts only the recalled memory text, without the JSON fields around it.
 
-The shipped recall is what limits built-in memory. Each `search_memory` result carries a snippet of about 500 characters, so a question gets about 350 tokens of evidence. Saving whole turns therefore changes little while recall stays the same (+1.71, not significant). Expanding the same ranked results is significant at both budgets. Going from 2,000 to 8,000 tokens adds 1.51 points (p = 0.14). With full turns and the 8,000-token budget, built-in memory reaches 86.65%. The careful client asked at the end of the conversation through OpenRouter scores 87.45%, but the transports differ.
+The shipped recall is what limits built-in memory. Each `search_memory` result carries a snippet of about 500 characters, so a question gets about 350 tokens of evidence. Saving whole turns therefore changes little while recall stays the same (+1.71, not significant). Expanding the same ranked results is significant at both budgets. With excerpts, going from 2,000 to 8,000 tokens adds 1.51 points (p = 0.14). Full turns with the 2,000-token budget score 84.03%, 0.42 points above excerpts at that budget (p = 0.65; higher on 53 questions, lower on 42). That row is the closest to lobu#5454, which captures whole turns of up to 16,000 characters per role and bounds the recall block at 8,000 characters, about 2,000 tokens. The plugin also lists matching entities, which these runs do not have. With full turns and the 8,000-token budget, built-in memory reaches 86.65%, 2.63 points above the 2,000-token budget (p = 0.011). The careful client asked at the end of the conversation through OpenRouter scores 87.45%, but the transports differ.
 
 | Category | As shipped | Full turns, expanded to 8,000 tokens |
 | --- | ---: | ---: |
@@ -178,11 +179,14 @@ python -I scripts/summarize-beam.py docs/beam-100k.json --reference pastdev \
   --pair facts:subscription --pair facts-guidance:facts \
   --pair agent-fullturns:agent --pair agent-expand2k:agent --pair agent-expand8k:agent \
   --pair agent-expand8k:agent-expand2k --pair agent-expand8k-fullturns:agent \
+  --pair agent-expand2k-fullturns:agent --pair agent-expand2k-fullturns:agent-expand2k \
+  --pair agent-expand8k-fullturns:agent-expand2k-fullturns \
   pastdev=/path/to/pastdev-benchmarks/beam/results/100k lobu=results/beam-lobu-100k-past \
   fts=results/beam-fts-100k-past lobu-end=results/beam-lobu-100k fts-end=results/beam-fts-100k \
   subscription=results/beam-lobu-100k-past-codex facts=results/beam-facts-100k \
   facts-guidance=results/beam-facts-guidance-100k-codex agent=results/beam-agent-100k-codex \
   agent-fullturns=results/beam-agentrecall-fullturns-100k-codex \
   agent-expand2k=results/beam-agentexpand2k-100k-codex agent-expand8k=results/beam-agentexpand8k-100k-codex \
-  agent-expand8k-fullturns=results/beam-agentexpand8k-fullturns-100k-codex
+  agent-expand8k-fullturns=results/beam-agentexpand8k-fullturns-100k-codex \
+  agent-expand2k-fullturns=results/beam-agentexpand2k-fullturns-100k-codex
 ```
