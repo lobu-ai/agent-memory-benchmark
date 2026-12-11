@@ -1,0 +1,116 @@
+{
+ "arm": "pi agent loop (pi-agent-core 0.73.1, set up as in Lobu agent turns) in place of Hermes; app tools plus lobu_search and lobu_read only; same wide recall plugin code (40-result, 32,000-character preview), rarity-weighted Lobu server, model, effort and judge; app tools receive the arguments the model wrote (pi converts an explicit null to an empty value)",
+ "baseline": "lobu-600-chunked-20261208 (427/600)",
+ "order": "baseline evaluation order, round-robin over lanes",
+ "plugin_sha256": "b79a45dc702bfacddf8302b90b041286837e4d565fd29ad3a719effdb239c342",
+ "lobu": {
+  "max_recall_results": 40,
+  "recall_chars": 2000,
+  "recall_budget_chars": 32000,
+  "search_results": 20
+ },
+ "cases": [
+  {
+   "case": "alex/128",
+   "lane": 0,
+   "evidence_ids": [
+    4452
+   ]
+  },
+  {
+   "case": "riley/175",
+   "lane": 1,
+   "evidence_ids": [
+    14875,
+    14902
+   ]
+  },
+  {
+   "case": "morgan/011",
+   "lane": 2,
+   "evidence_ids": [
+    5050,
+    5816
+   ]
+  },
+  {
+   "case": "alex/143",
+   "lane": 3,
+   "evidence_ids": [
+    13866
+   ]
+  },
+  {
+   "case": "riley/179",
+   "lane": 4,
+   "evidence_ids": [
+    9578,
+    10065
+   ]
+  },
+  {
+   "case": "morgan/091",
+   "lane": 0,
+   "evidence_ids": [
+    8578
+   ]
+  },
+  {
+   "case": "alex/176",
+   "lane": 1,
+   "evidence_ids": [
+    15039
+   ]
+  },
+  {
+   "case": "riley/079",
+   "lane": 2,
+   "evidence_ids": [
+    4728
+   ]
+  },
+  {
+   "case": "morgan/118",
+   "lane": 3,
+   "evidence_ids": [
+    4952
+   ]
+  },
+  {
+   "case": "alex/200",
+   "lane": 4,
+   "evidence_ids": [
+    14267
+   ]
+  },
+  {
+   "case": "riley/067",
+   "lane": 0,
+   "evidence_ids": [
+    14822
+   ]
+  },
+  {
+   "case": "morgan/100",
+   "lane": 1,
+   "evidence_ids": [
+    5360,
+    5365,
+    5366,
+    5367
+   ]
+  }
+ ],
+ "lobu_url": "http://127.0.0.1:18880",
+ "paired_with": "lobu-wide-idf-specifics-20261210",
+ "server_bundle_sha256": "1f8e816c864b9602332f7890a129dfd6295fa70663a56410e306f0b1edb35980",
+ "agent": {
+  "model": "gpt-5.6-luna",
+  "effort": "high",
+  "maxTurns": 60,
+  "contextWindow": 272000,
+  "maxTokens": 32000,
+  "timeout": 420,
+  "script": "pi_turn_args.mjs"
+ }
+}

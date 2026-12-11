@@ -28,7 +28,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DOLPHIN_FULL_SUITE_ID, FEATURED_SUITE_ID, LIVE_PRODUCT_SUITE_ID, loadFullDolphinRun, loadLiveProductRun, loadPilotRuns } from "./pilot-runs.mjs";
+import { DOLPHIN_FULL_SUITE_ID, FEATURED_SUITE_ID, LIVE_PRODUCT_SUITE_ID, loadAgentDolphinRun, loadFullDolphinRun, loadLiveProductRun, loadPilotRuns } from "./pilot-runs.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RESULTS_DIR = resolve(__dirname, "..", "results");
@@ -40,6 +40,9 @@ const OUT_FILE = join(OUT_DIR, "data.json");
 const JUDGE_META = {
   "codex/gpt-6.2-sol": {
     label: "ChatGPT GPT-6.2 Sol",
+  },
+  "codex/gpt-5.6-sol": {
+    label: "ChatGPT GPT-5.6 Sol",
   },
   "opencode-go/deepseek-v4.1-flash": {
     label: "DeepSeek V4.1 Flash (substitute)",
@@ -486,6 +489,8 @@ function main() {
   const liveProduct = loadLiveProductRun();
   if (fullDolphin) pilots.push(fullDolphin);
   if (liveProduct) pilots.push(liveProduct);
+  const agentDolphin = loadAgentDolphinRun();
+  if (agentDolphin) pilots.push(agentDolphin);
   const currentKeys = new Set([...runs, ...pilots].map(comboKey));
   if (existsSync(OUT_FILE)) {
     const previous = JSON.parse(readFileSync(OUT_FILE, "utf8"));
