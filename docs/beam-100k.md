@@ -69,6 +69,36 @@ Fact memories (`--facts`) are short typed notes that the same model extracts fro
 
 `--always-guidance` reads every current guidance memory with one `read_knowledge` listing and puts it ahead of the ranked evidence. Compared with fact memories alone, instruction following rose by 3.1 points, while summarization fell 5.7 and information extraction 4.7.
 
+## Built-in agent memory
+
+A Lobu agent gets memory from `@lobu/plugin-memory`. In 27.0.0, after each turn the plugin saves one observation: the user message and the reply as quoted excerpts of up to 800 characters each, under a fixed header. Before each turn it makes one `search_memory` call (6 content results) and puts the raw JSON result into the prompt. `--memory agent` makes the same calls through the same public tools for every answered turn, then asks each question with the plugin's recall as the only evidence.
+
+`search_memory` has no date bound, so these rows ask every question at the end of the conversation. They run through the ChatGPT subscription. Compare them with each other.
+
+The rows marked "expanded" measure a proposed plugin recall, not shipped behavior. The same `search_memory` ranking is asked for 50 results, and an exact `read_knowledge` read expands the ranked ids. Whole records are added in rank order until the evidence reaches the budget.
+
+| Capture | Recall | Recalled tokens | Evidence text | Score | Against shipped | p |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 800-character excerpts | As shipped | 1,177 | 344 | 79.18% | | |
+| Full turns | As shipped | 1,188 | 347 | 80.88% | +1.71 | 0.31 |
+| 800-character excerpts | Expanded, 2,000 tokens | 1,922 | 1,526 | 83.60% | +4.43 | 0.0002 |
+| 800-character excerpts | Expanded, 8,000 tokens | 7,957 | 6,290 | 85.12% | +5.94 | 7e-6 |
+| Full turns | Expanded, 8,000 tokens | 7,962 | 6,478 | 86.65% | +7.48 | 2e-7 |
+
+Token counts are medians per question (o200k_base). "Evidence text" counts only the recalled memory text, without the JSON fields around it.
+
+The shipped recall is what limits built-in memory. Each `search_memory` result carries a snippet of about 500 characters, so a question gets about 350 tokens of evidence. Saving whole turns therefore changes little while recall stays the same (+1.71, not significant). Expanding the same ranked results is significant at both budgets. Going from 2,000 to 8,000 tokens adds 1.51 points (p = 0.14). With full turns and the 8,000-token budget, built-in memory reaches 86.65%. The careful client asked at the end of the conversation through OpenRouter scores 87.45%, but the transports differ.
+
+| Category | As shipped | Full turns, expanded to 8,000 tokens |
+| --- | ---: | ---: |
+| Contradiction resolution | 56.87 | 66.56 |
+| Information extraction | 61.30 | 82.81 |
+| Instruction following | 87.50 | 95.63 |
+| Knowledge update | 51.88 | 74.38 |
+| Multi-session reasoning | 43.59 | 59.49 |
+
+The other five categories stay within 2.5 points. The [DolphinBench agent runs](dolphinbench-agent-runs.md) point the same way: showing an agent 40 recalled memories instead of 8 passed 42 more of 600 tests.
+
 ## Per-question data
 
 [beam-100k.json](beam-100k.json) holds every arm's per-question score, its category, and the run fingerprint from its `summary.json`. That includes the models, the Lobu version, the dataset revision, the upstream digests and the recall settings. It also holds the paired comparisons reported above. past.dev's rows come from its published `results/100k/results.jsonl`.
@@ -86,6 +116,7 @@ python integrations/beam_lobu.py --upstream /path/to/pastdev-benchmarks/beam \
 - Use `--memory fts` for the control.
 - Add `--llm codex` to answer and judge through a ChatGPT subscription.
 - Add `--facts` to write fact memories, and `--always-guidance` to read guidance first.
+- Use `--memory agent` for the built-in agent memory rows. Add `--agent-recall expand --recall-budget 2000` (or `8000`) for the expanded recall. To recall over full turns, copy the `ledger` directory of an existing `--memory lobu` load into the output directory and pass that load's `--scope-tag`.
 
 `OPENROUTER_API_KEY` must be set for the OpenRouter rows. A run resumes per conversation and per question.
 
@@ -95,8 +126,13 @@ Build the per-question file with:
 python -I scripts/summarize-beam.py docs/beam-100k.json --reference pastdev \
   --pair fts:lobu --pair lobu-end:lobu --pair subscription:lobu \
   --pair facts:subscription --pair facts-guidance:facts \
+  --pair agent-fullturns:agent --pair agent-expand2k:agent --pair agent-expand8k:agent \
+  --pair agent-expand8k:agent-expand2k --pair agent-expand8k-fullturns:agent \
   pastdev=/path/to/pastdev-benchmarks/beam/results/100k lobu=results/beam-lobu-100k-past \
   fts=results/beam-fts-100k-past lobu-end=results/beam-lobu-100k fts-end=results/beam-fts-100k \
   subscription=results/beam-lobu-100k-past-codex facts=results/beam-facts-100k \
-  facts-guidance=results/beam-facts-guidance-100k-codex
+  facts-guidance=results/beam-facts-guidance-100k-codex agent=results/beam-agent-100k-codex \
+  agent-fullturns=results/beam-agentrecall-fullturns-100k-codex \
+  agent-expand2k=results/beam-agentexpand2k-100k-codex agent-expand8k=results/beam-agentexpand8k-100k-codex \
+  agent-expand8k-fullturns=results/beam-agentexpand8k-fullturns-100k-codex
 ```
