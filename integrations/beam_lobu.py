@@ -22,7 +22,7 @@ differ:
   its own recall for.
 
 `--facts` adds short typed fact memories next to the turns (integrations/
-beam_facts: the answer model extracts them, public save_memory stores them in the
+beam_facts: the same model extracts them, public save_memory stores them in the
 same scope), so one search ranks memories and turns together.
 `--always-guidance` also puts every current guidance memory (a standing
 instruction from the user) at the head of the evidence, read with one
@@ -34,6 +34,11 @@ filled into the same budget with the same item shape. It is not a product.
 `--memory fusion` is an experiment: reciprocal-rank fusion (k=60) of Lobu's
 ranking and the control's BM25 ranking over existing loads (--scope-tag and
 --fts-dir), to measure what a stronger text arm in Lobu's own ranking could add.
+
+`--llm codex` sends the same model's answer and judge calls (and with
+`--facts`, its extraction calls) through an authenticated ChatGPT subscription
+instead (integrations/codex_llm). Scores from the two transports are comparable
+within a transport, not across them.
 
 By default every question is asked over the whole conversation (BEAM's own
 protocol). past.dev asks knowledge_update questions as of the update turn
@@ -66,6 +71,7 @@ sys.path.insert(0, str(ROOT))
 
 from adapters.lobu_ready import wait_indexed  # noqa: E402
 from integrations.beam_facts import FactWriter  # noqa: E402
+from integrations import codex_llm  # noqa: E402
 from integrations.event_store import EventStore  # noqa: E402
 
 HARNESS_VERSION = "beam-lobu-1"
@@ -153,6 +159,13 @@ class Run:
     def __init__(self, args, modules):
         self.args = args
         self.dataset, self.prompts, self.llm, self.scoring, self.digests = modules
+        if args.llm == "codex":
+            # Scoring reads its judge through the upstream module at call time, so
+            # answering and judging both move to the subscription.
+            for name in ("complete_text", "complete_json", "stops_the_run", "close", "MODEL", "REASONING_EFFORT"):
+                setattr(self.llm, name, getattr(codex_llm, name))
+            self.llm.MODEL = f"{codex_llm.MODEL} (ChatGPT subscription, codex exec)"
+        self.extract_llm = codex_llm if (args.extract_llm or args.llm) == "codex" else self.llm
         self.output = Path(args.output or ROOT / f"results/beam-{args.memory}-{args.split}")
         self.output.mkdir(parents=True, exist_ok=True)
         self.results = self.output / "results.jsonl"
@@ -403,6 +416,7 @@ async def finish(run: Run, conversations: list, writes: dict) -> dict:
         return facts
     finally:
         await run.llm.close()
+        await run.extract_llm.close()
 
 
 def main() -> None:
@@ -424,6 +438,10 @@ def main() -> None:
     parser.add_argument("--categories", type=lambda text: set(text.split(",")),
                         help="score only these categories (comma separated)")
     parser.add_argument("--scope-tag", help="reuse an earlier Lobu run's scopes (its scope-tag.txt) without writing")
+    parser.add_argument("--llm", choices=["openrouter", "codex"], default="openrouter",
+                        help="answer and judge through past.dev's OpenRouter calls or a ChatGPT subscription")
+    parser.add_argument("--extract-llm", choices=["openrouter", "codex"],
+                        help="the model transport that writes fact memories (default: --llm)")
     parser.add_argument("--facts", action="store_true", help="write fact memories next to the turns (--memory lobu)")
     parser.add_argument("--always-guidance", action="store_true",
                         help="put every current guidance memory first in the evidence (needs a --facts load)")
@@ -434,8 +452,10 @@ def main() -> None:
         raise SystemExit(f"--memory {args.memory} needs --base-url")
     if args.memory == "fusion" and not (args.scope_tag and args.fts_dir):
         raise SystemExit("--memory fusion reads existing loads: pass --scope-tag and --fts-dir")
-    if args.phase != "ingest" and not os.environ.get("OPENROUTER_API_KEY", "").strip():
-        raise SystemExit("Set OPENROUTER_API_KEY")
+    uses_openrouter = args.llm == "openrouter" if args.phase != "ingest" else False
+    uses_openrouter |= args.facts and (args.extract_llm or args.llm) == "openrouter"
+    if uses_openrouter and not os.environ.get("OPENROUTER_API_KEY", "").strip():
+        raise SystemExit("Set OPENROUTER_API_KEY, or pass --llm codex / --extract-llm codex")
 
     modules = load_upstream(args.upstream)
     run = Run(args, modules)
@@ -474,6 +494,8 @@ def main() -> None:
         "ftsDir": str(run.fts_dir) if args.memory != "lobu" else None,
         **run.scoring.summarize(rows_out),
         "answerModel": run.llm.MODEL, "judgeModel": run.llm.MODEL, "reasoningEffort": run.llm.REASONING_EFFORT,
+        "extractionModel": (f"{codex_llm.MODEL} (ChatGPT subscription, codex exec)" if run.extract_llm is codex_llm
+                            else run.llm.MODEL) if args.facts else None,
         "recall": {"tool": {"lobu": "read_knowledge search + exact expansion", "fts": "sqlite fts5 bm25",
                             "fusion": "rrf(k=60) of read_knowledge search and sqlite fts5 bm25"}[args.memory],
                    "searchLimit": SEARCH_LIMIT,

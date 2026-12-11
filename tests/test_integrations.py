@@ -652,7 +652,7 @@ class IntegrationTests(unittest.TestCase):
                 return replies[len(asked) - 1]
             run = SimpleNamespace(scope=lambda cid: f'scope-{cid}', output=Path(raw),
                                   encoding=SimpleNamespace(encode=str.split), lobu=SimpleNamespace(call=call),
-                                  llm=SimpleNamespace(complete_json=complete_json),
+                                  extract_llm=SimpleNamespace(complete_json=complete_json),
                                   dataset=SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z')))
             conversation = SimpleNamespace(id='9', messages=turns)
             events = {t.message_id: i + 1 for i, t in enumerate(turns)}

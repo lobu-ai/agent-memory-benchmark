@@ -1,7 +1,7 @@
 """Fact memories for BEAM: short typed memories written next to a conversation's turns.
 
 A writer reads one conversation's turns in order, a window at a time, and asks the
-answer model (upstream llm.complete_json: same model, reasoning off) for the durable
+extraction model (the run's --extract-llm transport: gpt-5.6-luna, reasoning off) for the durable
 memories in that window. Each memory is one public save_memory into the
 conversation's scope, next to the turns:
 
@@ -142,7 +142,7 @@ class FactWriter:
             reply = replies.get(index)
             if reply is None:
                 prompt = PROMPT.format(user=user, memories=self.context(), turns=self.render(window))
-                reply = await self.run.llm.complete_json(prompt, SCHEMA)
+                reply = await self.run.extract_llm.complete_json(prompt, SCHEMA)
                 with self.ledger.open("a") as stream:
                     stream.write(json.dumps({"window": index, "reply": reply}) + "\n")
             by_id = {m.message_id: m for m in window}
