@@ -13,10 +13,13 @@ Self-run, not an official DolphinBench result. The agent is GPT-5.6 Luna on a Ch
 | Hermes | 40-memory preview, rarity-weighted keyword rank | 491 / 600 |
 | Hermes | Same, plus guidance to carry over specifics | 494 / 600 |
 | pi agent loop | 40-memory preview, rarity-weighted keyword rank | 510 / 600 |
+| pi agent loop | Same, second run | 502 / 600 |
+| pi agent loop | Same, with a checklist written before the turn | 485 / 600 |
+| pi agent loop | 6-memory preview, rarity-weighted keyword rank | 496 / 600 |
 
 The [case-by-case verdicts](dolphinbench-agent-runs.json) include each run's plan, the fingerprint of the memory plugin and server build it used, and per-test diagnostics.
 
-Each step compared with the row above it, on the tests whose verdict changed (exact two-sided test):
+Paired comparisons on the tests whose verdict changed (exact two-sided test). The first four rows compare a change with the row above it in the results table:
 
 | Change | Newly passed | Newly failed | p |
 | --- | ---: | ---: | ---: |
@@ -24,8 +27,14 @@ Each step compared with the row above it, on the tests whose verdict changed (ex
 | Rarity-weighted keyword rank | 55 | 33 | 0.025 |
 | Guidance to carry over specifics | 33 | 30 | 0.80 |
 | pi agent loop in place of Hermes | 47 | 31 | 0.089 |
+| pi agent loop, second run, against the same Hermes row | 45 | 37 | 0.44 |
+| pi agent loop, second run against the first | 29 | 37 | 0.39 |
+| Checklist, against the first pi run | 39 | 64 | 0.018 |
+| Checklist, against the second pi run | 48 | 65 | 0.13 |
+| 6-memory preview, against the first pi run | 35 | 49 | 0.16 |
+| 6-memory preview, against the second pi run | 39 | 45 | 0.59 |
 
-The guidance line had no measurable effect, so 491 and 494 read as two runs of the same setup. The pi result is one run and its gain over Hermes is not yet established.
+The two pi runs are the same setup. They agree on 534 tests and differ on 66: 37 passed only in the first run and 29 only in the second. That is how much one setup varies from run to run, and it is as large as the difference the guidance line made (63 tests changed), so 491 and 494 read as two runs of the same setup. It is also about the size of the gap between pi and Hermes. The pi loop passed more tests than Hermes in both runs, but the second run's margin is within that variation, so its gain is not established.
 
 ## What changed in each row
 
@@ -35,6 +44,25 @@ The guidance line had no measurable effect, so 491 and 494 read as two runs of t
 
 **pi agent loop.** The agent loop is [pi-agent-core](https://www.npmjs.com/package/@mariozechner/pi-agent-core) 0.73.1, set up the way Lobu's own agent turns set it up, in place of Hermes. It sees only the mock app tools plus `lobu_search` and `lobu_read`, with the same memory plugin code, server, model, effort and judge. Twelve of its 600 tests come from a rerun that passes the app the arguments the model wrote: pi 0.73.1 turned an explicit `null` into an empty value, which the grader rejects as a mismatch between the app log and the transcript. That is fixed in Lobu by [lobu#5439](https://github.com/lobu-ai/lobu/pull/5439).
 
+**Checklist.** Before the agent's turn, one model call with no tools (the same model at low effort, about 10 seconds) reads the request and the same 40-memory preview and writes a checklist: which memories the request is about, the specifics the result has to carry, any standing rule the user set, what to leave out and what is missing. The agent sees the checklist after the memories. This passed fewer tests than either plain pi run. The agent skipped the expected app action in 13 tests, against 5 and 6 without the checklist, and had every source message before acting in 471 tests, against 480 and 484.
+
+**6-memory preview.** The preview holds 6 memories in place of 40, a median of 4,600 characters against 30,200. Every source message was in the preview in 291 tests, against 432, but the agent searched more (1.7 searches per test against about 1) and had every source message before acting in 462. It passed 496 tests, 6 and 14 fewer than the two 40-memory runs, and neither gap is established. With Hermes, going from 8 to 40 memories was worth 42 tests.
+
+## Evidence in the first results
+
+This check makes no model calls. Each test's request is sent to Lobu once, the way the memory preview sends it, to the server before the rarity-weighted keyword rank and to the server with it. A test is complete at a cutoff when every source message behind it is within that many results.
+
+| Results kept | Before | Rarity-weighted rank | Newly complete | No longer complete |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 273 | 320 | 57 | 10 |
+| 20 | 345 | 391 | 57 | 11 |
+| 40 | 399 | 436 | 46 | 9 |
+| 50 | 412 | 446 | 42 | 8 |
+
+At 8 results the mean share of source messages found rises from 50.5% to 58.7%. The [ranks for each test](dolphinbench-agent-runs-retrieval.json) come from `rank_at_k.py`.
+
+The [earlier retrieval replay](dolphinbench-retrieval-followup.md) counted 276 tests complete at 8 for Lobu's ranking at the time, 305 for SQLite FTS5 and 322 to 326 for PostgreSQL BM25. It used its own request text and scoring script, so the figures here sit beside those and are not a paired comparison with them.
+
 ## Where the remaining failures are
 
 | Row | All evidence in the preview | All evidence before the agent acted | Expected app action made | Median agent time |
@@ -43,15 +71,19 @@ The guidance line had no measurable effect, so 491 and 494 read as two runs of t
 | Hermes, ranked | 432 | 483 | 576 | 45 s |
 | Hermes, ranked, with guidance | 432 | 478 | 570 | 46 s |
 | pi agent loop, ranked | 432 | 480 | 594 | 15 s |
+| pi agent loop, ranked, second run | 432 | 484 | 595 | 15 s |
+| pi agent loop, ranked, checklist | 432 | 471 | 587 | 15 s, plus 10 s for the checklist |
+| pi agent loop, 6-memory preview | 291 | 462 | 596 | 16 s |
 
-In the pi run, 480 tests had every source message in front of the agent before it acted and 88% of those passed. The other 120 passed 72% of the time. Of its 90 failures, 56 had complete evidence and 34 did not. Most of the gain over Hermes comes from making the expected app action (594 against 570 to 576): Hermes sometimes scheduled the action for later or made no app call.
+In the first pi run, 480 tests had every source message in front of the agent before it acted and 88% of those passed. The other 120 passed 72% of the time: 82% of the 66 where the agent did not search, and 59% of the 54 where it searched and still did not surface every source message. Of its 90 failures, 56 had complete evidence, 22 came after a search that missed, and 12 came with no search. Where pi is ahead of Hermes, it is in making the expected app action (594 against 570 to 576): Hermes sometimes scheduled the action for later or made no app call.
+
+We read the 56 failures of the first pi run that had complete evidence. In 31 the result left out one detail the test requires, and in 27 of those the detail was in the preview. In 11 the agent used a different instance from the one the request names, or added facts the test excludes. In 3 it did not apply a standing rule the user had set. In 4 it made no call of the expected tool, twice because the test does not offer that tool. One had its evidence cut off by the 2,000-character limit, and 6 look like grading variation. The checklist row was built to address the first three groups and did not.
 
 ## Open items
 
-- A second full pi run, to settle whether its gain over Hermes holds.
-- Searching once per fact the task needs, for the 120 tests where evidence is incomplete.
-- A short brief written for the request on top of the raw evidence, for failures where the evidence was present and one specific was left out of the answer.
-- The 40-memory preview is the benchmark plugin's setting. Lobu's own agent recalls fewer memories per turn.
+- Better results for the agent's own follow-up searches. In 54 tests it searched, three times on average, and still acted without every source message.
+- Lobu's own agent recalls 6 memories before a turn. The 6-memory row suggests that costs little when the agent can search, but it ran the benchmark plugin and not Lobu's own recall code.
+- Three Morgan tests (085, 130 and 136) expect a tool that their runtime config does not offer, reported as [mem0ai/dolphinbench#17](https://github.com/mem0ai/dolphinbench/issues/17). They count as failures here.
 
 ## Reproduce
 
@@ -62,6 +94,8 @@ The scripts that produced these rows are in [integrations/dolphinbench-agent-run
 - `seed.py` loads the three histories into Lobu, one scope per persona.
 - `mkplan-wide.py`, `mkplan-ranked.py` and `mkplan-specifics.py` write the plan for each Hermes row, and `plans/` holds the plans that ran.
 - `wide.py` runs one lane of a Hermes row with `plugin.py` as the memory plugin (`plugin-specifics.py` for the guidance row, `wide-first-run.py` for the first 40-memory run).
-- `pi.py` runs one lane of the pi row. It starts `pi_turn_args.mjs` once per test (`pi_turn.mjs` for the first pi run).
+- `pi.py` runs one lane of the pi row. It starts `pi_turn_args.mjs` once per test (`pi_turn.mjs` for most of the first pi run).
+- `rank_at_k.py` records where each source message ranks in one search, before and with the rarity-weighted rank.
+- `pi-checklist.py` is `pi.py` with the checklist call added.
 - `launch-hermes.sh` and `launch-pi.sh` start a lane, `supervise.sh` restarts a lane that stops on a rate limit, and `report.py` prints a row's summary.
 - `scripts/summarize-dolphin-agent-runs.py <directory of run directories>` writes the verdict file from the lanes' `results.json`.

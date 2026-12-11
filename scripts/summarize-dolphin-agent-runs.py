@@ -23,19 +23,25 @@ HERMES = 'Hermes'
 PI = 'pi agent loop'
 WIDE = '40-memory preview'
 RANKED = WIDE + ', rarity-weighted keyword rank'
-# (id, agent, setup, run directory, the arm it is compared with)
+# (id, agent, setup, run directory, the arms it is compared with)
 ARMS = [
-    ('hermes-8', HERMES, '8-memory preview', None, None),
-    ('hermes-40', HERMES, WIDE, 'lobu-wide-recall-20261210', 'hermes-8'),
-    ('hermes-40-ranked', HERMES, RANKED, 'lobu-wide-idf-20261210', 'hermes-40'),
+    ('hermes-8', HERMES, '8-memory preview', None, ()),
+    ('hermes-40', HERMES, WIDE, 'lobu-wide-recall-20261210', ('hermes-8',)),
+    ('hermes-40-ranked', HERMES, RANKED, 'lobu-wide-idf-20261210', ('hermes-40',)),
     ('hermes-40-ranked-specifics', HERMES, RANKED + ', guidance to carry over specifics',
-     'lobu-wide-idf-specifics-20261210', 'hermes-40-ranked'),
-    ('pi-40-ranked', PI, RANKED, 'lobu-pi-agent-merged-20261211', 'hermes-40-ranked-specifics'),
-    ('pi-40-ranked-run-2', PI, RANKED + ', second run', 'lobu-pi-agent-r2-20261211', 'hermes-40-ranked-specifics'),
+     'lobu-wide-idf-specifics-20261210', ('hermes-40-ranked',)),
+    ('pi-40-ranked', PI, RANKED, 'lobu-pi-agent-merged-20261211', ('hermes-40-ranked-specifics',)),
+    ('pi-40-ranked-run-2', PI, RANKED + ', second run', 'lobu-pi-agent-r2-20261211',
+     ('hermes-40-ranked-specifics', 'pi-40-ranked')),
+    ('pi-40-ranked-checklist', PI, RANKED + ', checklist written before the turn', 'lobu-pi-brief-20261211',
+     ('pi-40-ranked', 'pi-40-ranked-run-2')),
+    ('pi-6-ranked', PI, '6-memory preview, rarity-weighted keyword rank', 'lobu-pi-recall6-20261211',
+     ('pi-40-ranked', 'pi-40-ranked-run-2')),
 ]
 BASELINE_RUN = 'lobu-600-chunked-20261208'
-DETAIL = ('all_source_ids_in_preview', 'all_source_ids_before_action', 'expected_action_made',
-          'app_calls', 'search_calls', 'read_calls', 'model_turns', 'attempts', 'actor_seconds')
+DETAIL = ('all_source_ids_in_preview', 'all_source_ids_before_action', 'expected_action_made', 'preview_items',
+          'preview_chars', 'app_calls', 'search_calls', 'read_calls', 'model_turns', 'attempts', 'actor_seconds',
+          'brief_seconds')
 
 
 def rows_of(directory):
@@ -99,14 +105,15 @@ def main():
     if order is None:
         raise SystemExit('no run directories found')
     comparisons = []
-    for arm, _, _, _, against in ARMS:
-        if against is None or arm not in arms:
-            continue
-        new, old = arms[arm]['verdicts'], arms[against]['verdicts']
-        gained = sum(new[case] and not old[case] for case in order)
-        lost = sum(old[case] and not new[case] for case in order)
-        comparisons.append({'arm': arm, 'against': against, 'gained': gained, 'lost': lost,
-                            'pTwoSided': round(exact_p(gained, lost), 4)})
+    for arm, _, _, _, others in ARMS:
+        for against in others:
+            if arm not in arms or against not in arms:
+                continue
+            new, old = arms[arm]['verdicts'], arms[against]['verdicts']
+            gained = sum(new[case] and not old[case] for case in order)
+            lost = sum(old[case] and not new[case] for case in order)
+            comparisons.append({'arm': arm, 'against': against, 'gained': gained, 'lost': lost,
+                                'pTwoSided': round(exact_p(gained, lost), 4)})
     OUT.write_text(json.dumps({
         'created': datetime.now(timezone.utc).isoformat(),
         'memory': 'Lobu',
