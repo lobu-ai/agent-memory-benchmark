@@ -52,7 +52,10 @@ author and time, parent_event_id set to the turn and metadata.passage_of naming
 it. A search hit on a passage stands for its turn at the passage's best rank, and
 the turns are read and filled into the budget whole, as without the flag. A
 passages load lives in its own scopes (`beam-<split>-<tag>-passages-<id>`), so it
-never adds passages to a turns-only load.
+never adds passages to a turns-only load. `--passage-fusion TAG` changes the recall:
+the ranking is a reciprocal-rank fusion (k=60) of the turns-only load at scope tag
+TAG and the passages load, one item per turn, and a turn whose best hit in the
+passages load is a passage enters the evidence as that passage, not whole.
 
 `--memory fts` is the reference control: the same turns in one SQLite FTS5 file
 per conversation (integrations/event_store, BM25 over the question's words),
@@ -494,6 +497,8 @@ class Run:
         if self.until(question):
             search["until"] = self.until(question)
         ids = [hit["id"] for hit in self.lobu.call("read_knowledge", search).get("content", [])]
+        if self.passages and self.args.passage_fusion:
+            return self.fused_passage_items(conversation, question, ids)
         return self.passage_turns(scope, ids) if self.passages else self.expanded(scope, ids)
 
     def agent_items(self, conversation, question) -> list[dict]:
@@ -536,6 +541,34 @@ class Run:
         if missing:
             rows.update(self.exact_rows(scope, missing))
         return [self.item(rows[turn], scope) for turn in turns]
+
+    def fused_passage_items(self, conversation, question, passage_ids: list[int]) -> list[dict]:
+        """--passage-fusion: RRF of the turns-only load's ranking and this load's, one item per turn.
+
+        A turn whose best hit in this load is a passage enters as that passage, so a long turn
+        costs the budget one passage instead of its whole text.
+        """
+        turns_scope = f"beam-{self.args.split}-{self.args.passage_fusion}-{conversation.id}"
+        search = {"query": question.text, "agent_id": turns_scope, "limit": SEARCH_LIMIT, "min_similarity": 0.3}
+        if self.until(question):
+            search["until"] = self.until(question)
+        turn_ids = [hit["id"] for hit in self.lobu.call("read_knowledge", search).get("content", [])]
+        scores, chosen = {}, {}
+        for scope, ids in ((turns_scope, turn_ids), (self.scope(conversation.id), passage_ids)):
+            if len(set(ids)) != len(ids):
+                raise RuntimeError("Lobu search returned duplicate event ids")
+            rows = self.exact_rows(scope, ids) if ids else {}
+            best = {}
+            for event_id in ids:
+                row = rows[event_id]
+                if (row.get("metadata") or {}).get("agent_id") != scope:
+                    raise RuntimeError("Lobu returned an event outside the conversation scope")
+                best.setdefault(row["metadata"].get("source_id"), row)
+            for rank, (source_id, row) in enumerate(best.items(), start=1):
+                scores[source_id] = scores.get(source_id, 0.0) + 1.0 / (60 + rank)
+                if source_id not in chosen or "passage" in row["metadata"]:
+                    chosen[source_id] = (row, scope)
+        return [self.item(*chosen[source_id]) for source_id in sorted(scores, key=lambda key: -scores[key])]
 
     @staticmethod
     def item(row: dict, scope: str) -> dict:
@@ -710,11 +743,15 @@ def main() -> None:
                         help="--passages: split turns longer than this many characters")
     parser.add_argument("--passage-chars", type=int, default=PASSAGE_CHARS,
                         help="--passages: the longest passage, in characters")
+    parser.add_argument("--passage-fusion", metavar="TAG",
+                        help="--passages: fuse with the turns-only load at this scope tag; passage hits enter as passages")
     args = parser.parse_args()
     if (args.facts or args.always_guidance) and args.memory != "lobu":
         raise SystemExit("--facts and --always-guidance need --memory lobu")
     if args.passages and args.memory != "lobu":
         raise SystemExit("--passages needs --memory lobu")
+    if args.passage_fusion and not args.passages:
+        raise SystemExit("--passage-fusion needs --passages")
     if args.passages and not PASSAGE_OVERLAP_CHARS < args.passage_chars <= args.passage_threshold:
         raise SystemExit(f"--passage-chars must exceed the {PASSAGE_OVERLAP_CHARS}-character overlap "
                          "and be at most --passage-threshold")
@@ -780,6 +817,7 @@ def main() -> None:
                    "searchLimit": AGENT_RECALL["content_limit"] if injects else SEARCH_LIMIT,
                    "maxEvidenceTokens": None if injects else args.recall_budget, "tokenizer": "o200k_base",
                    "asOf": args.as_of, "categories": sorted(args.categories) if args.categories else "all",
+                   **({"passageFusion": args.passage_fusion} if args.passage_fusion else {}),
                    "questionsPastDevAsksEarlier": sum(1 for c in conversations for q in c.questions
                                                       if q.as_of != end_times[c.id])},
         "upstream": {"repository": "https://github.com/pastdotdev/benchmarks", "path": "beam",

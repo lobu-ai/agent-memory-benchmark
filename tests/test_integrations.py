@@ -655,7 +655,7 @@ class IntegrationTests(unittest.TestCase):
                  for i, (role, content) in enumerate([('user', 'How do I configure it?'),
                                                       ('assistant', long_text), ('user', 'Thanks.')])]
         conversation = SimpleNamespace(id='7', title='Setup', messages=turns)
-        events, calls, cut = {}, [], [3]
+        events, calls, cut, searches = {}, [], [3], {}
         def call(tool, args):
             calls.append((tool, args))
             if tool == 'save_memory':
@@ -666,13 +666,16 @@ class IntegrationTests(unittest.TestCase):
                     events[args['idempotency_key']] = (100 + len(events), args)
                 return {'id': events[args['idempotency_key']][0]}
             if 'query' in args:
-                return {'content': [{'id': i} for i in ranked]}
+                return {'content': [{'id': i} for i in searches.get(args['agent_id'], ranked)]}
             rows = {event_id: saved for event_id, saved in events.values()}
             return {'content': [{'id': i, 'payload_text': rows[i]['content'], 'occurred_at': rows[i]['occurred_at'],
-                                 'metadata': {**rows[i]['metadata'], **foreign}} for i in args['content_ids']]}
+                                 'metadata': {**rows[i]['metadata'], **scoped.get(args['agent_id'], {}), **foreign}}
+                                for i in args['content_ids']]}
+        scoped = {}  # the agent_id a fused read sees for the turns-only load's events
         def make_run(raw, passages):
             run = Run.__new__(Run)
-            run.args, run.tag, run.passages = SimpleNamespace(split='100k', memory='lobu', as_of='end'), 't', passages
+            run.args, run.tag, run.passages = (SimpleNamespace(split='100k', memory='lobu', as_of='end',
+                                                               passage_fusion=None), 't', passages)
             run.lobu, run.ledger_dir = SimpleNamespace(call=call), Path(raw)
             run.dataset = SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z'))
             return run
@@ -709,6 +712,26 @@ class IntegrationTests(unittest.TestCase):
         foreign = {'agent_id': 'beam-100k-t-7'}
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             run.lobu_items(conversation, SimpleNamespace(text='q'))
+
+        # --passage-fusion: RRF of the turns-only load (tag 'base': t0, t2, t1) and this load (t1 as a
+        # passage, then t0). Summed, t0 leads, then t1, then t2; t1's best hit here is a passage, so it
+        # enters as that passage even though the turns-only load ranked the whole turn.
+        foreign, run.args.passage_fusion = {}, 'base'
+        scoped['beam-100k-base-7'] = {'agent_id': 'beam-100k-base-7'}
+        searches['beam-100k-base-7'] = [writes[0][1], writes[-1][1], turn]
+        ranked = [passages[2][1], writes[0][1], passages[0][1]]
+        items = run.lobu_items(conversation, SimpleNamespace(text='q'))
+        self.assertEqual([item['sourceId'] for item in items], ['t0', 't1', 't2'])
+        self.assertEqual(items[1]['content'], passages[2][0]['content'])
+        self.assertEqual((items[0]['content'], items[2]['content']), ('How do I configure it?', 'Thanks.'))
+        searches['beam-100k-base-7'] = [writes[0][1], writes[0][1]]
+        with self.assertRaisesRegex(RuntimeError, 'duplicate'):
+            run.lobu_items(conversation, SimpleNamespace(text='q'))
+        del scoped['beam-100k-base-7']
+        searches['beam-100k-base-7'] = [writes[0][1]]
+        with self.assertRaisesRegex(RuntimeError, 'outside'):
+            run.lobu_items(conversation, SimpleNamespace(text='q'))
+        run.args.passage_fusion = None
 
         # Without the flag a load is turns only, in the turns-only scope.
         events.clear()
