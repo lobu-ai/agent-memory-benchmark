@@ -44,12 +44,12 @@ The guidance line had no measurable effect, so 491 and 494 read as two runs of t
 | Hermes, ranked, with guidance | 432 | 478 | 570 | 46 s |
 | pi agent loop, ranked | 432 | 480 | 594 | 15 s |
 
-In the pi run, 480 tests had every source message in front of the agent before it acted and 88% of those passed. The other 120 passed 72% of the time. Of its 90 failures, 56 had complete evidence and 34 did not. Most of the gain over Hermes comes from making the expected app action (594 against 570 to 576): Hermes sometimes scheduled the action for later or made no app call.
+In the pi run, 480 tests had every source message in front of the agent before it acted and 88% of those passed. The other 120 passed 72% of the time: 82% of the 66 where the agent did not search, and 59% of the 54 where it searched and still did not surface every source message. Of its 90 failures, 56 had complete evidence, 22 came after a search that missed, and 12 came with no search. Most of the gain over Hermes comes from making the expected app action (594 against 570 to 576): Hermes sometimes scheduled the action for later or made no app call.
 
 ## Open items
 
 - A second full pi run, to settle whether its gain over Hermes holds.
-- Searching once per fact the task needs, for the 120 tests where evidence is incomplete.
+- Better results for the agent's own follow-up searches. In 54 tests it searched, three times on average, and still acted without every source message.
 - A short brief written for the request on top of the raw evidence, for failures where the evidence was present and one specific was left out of the answer.
 - The 40-memory preview is the benchmark plugin's setting. Lobu's own agent recalls fewer memories per turn.
 
