@@ -626,6 +626,44 @@ class IntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
 
+    def test_beam_agent_replay_captures_answered_turns_and_recalls_with_the_plugin_search(self):
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from integrations.beam_lobu import AGENT_RECALL, Run
+        def turn(i, role, content):
+            return SimpleNamespace(message_id=f't{i}', role=role, content=content,
+                                   timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc))
+        # Two prompts before one reply, a reply with no new prompt, and an unanswered prompt.
+        turns = [turn(0, 'user', 'first'), turn(1, 'user', 'second ' * 300), turn(2, 'assistant', 'reply'),
+                 turn(3, 'assistant', 'again'), turn(4, 'user', 'unanswered')]
+        saves, searches = [], []
+        def call(tool, args):
+            if tool == 'save_memory':
+                saves.append(args)
+                return {'id': 100 + len(saves)}
+            searches.append((tool, args))
+            return {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []}
+        with tempfile.TemporaryDirectory() as raw:
+            run = Run.__new__(Run)
+            run.args, run.tag = SimpleNamespace(split='100k', memory='agent'), 't'
+            run.lobu, run.ledger_dir = SimpleNamespace(call=call), Path(raw)
+            run.dataset = SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z'))
+            conversation = SimpleNamespace(id='7', messages=turns)
+            writes = run.ingest(conversation)
+            self.assertEqual([event for _, event in writes], [101])
+            content = saves[0]['content']
+            self.assertIn('User (verbatim excerpt): "second', content)
+            self.assertIn('[... excerpt truncated ...]', content)
+            self.assertNotIn('first', content)
+            self.assertIn('Assistant (generated response, not user assertions): "reply"', content)
+            self.assertEqual((saves[0]['semantic_type'], saves[0]['metadata']['agent_id'], saves[0]['occurred_at']),
+                             ('observation', 'beam-100k-t-7', '2024-03-03T00:00:00Z'))
+            self.assertEqual([event for _, event in run.ingest(conversation)], [101])
+            self.assertEqual(len(saves), 1)  # a resumed replay reads the ledger instead of writing again
+            recalled = run.recall(conversation, SimpleNamespace(text='q'))
+        self.assertEqual(recalled, {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []})
+        self.assertEqual(searches, [('search_memory', {'query': 'q', 'agent_id': 'beam-100k-t-7', **AGENT_RECALL})])
+
     def test_beam_fact_writer_resumes_a_cut_window_from_its_recorded_reply(self):
         import asyncio
         from datetime import datetime, timezone

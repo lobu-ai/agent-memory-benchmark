@@ -28,6 +28,16 @@ same scope), so one search ranks memories and turns together.
 instruction from the user) at the head of the evidence, read with one
 read_knowledge listing by semantic_type.
 
+`--memory agent` measures what a Lobu agent's built-in memory gets, by making
+@lobu/plugin-memory's own calls (27.0.0, packages/plugin-memory/src/index.ts)
+through the same public tools: after each user turn and its reply, one
+`observation` holding both as quoted 800-character excerpts under the plugin's
+header; before each question, one search_memory with the plugin's parameters,
+whose JSON result is the whole evidence, as the agent's prompt receives it.
+Two replay differences are unavoidable: occurred_at is the turn's time (the
+plugin's save is stamped when it happens), and an idempotency key makes the
+replay resumable. search_memory has no date bound, so this mode asks at the end.
+
 `--memory fts` is the reference control: the same turns in one SQLite FTS5 file
 per conversation (integrations/event_store, BM25 over the question's words),
 filled into the same budget with the same item shape. It is not a product.
@@ -79,6 +89,42 @@ UPSTREAM_MODULES = ("dataset.py", "exabase_prompts.py", "llm.py", "scoring.py", 
 EVIDENCE_TOKENS = 8_000  # past_api.RECALL_MAX_TOKENS
 SEARCH_LIMIT = 50  # search_memory's content_limit ceiling (past.dev asks for up to 100)
 MIN_TRUNCATED_TOKENS = 200
+
+# @lobu/plugin-memory 27.0.0, replayed by --memory agent.
+AGENT_CAPTURE_HEADER = ("Conversation excerpts, not a full transcript. "
+                        "Use the original conversation transcript as primary evidence.")
+AGENT_EXCERPT_CHARS = 800
+AGENT_RECALL = {"include_content": True, "content_limit": 6, "include_connections": False, "limit": 3}
+AGENT_RECALL_QUERY_CHARS = 2_000
+
+
+def quoted_excerpt(text: str, budget: int) -> str:
+    """plugin-memory's quotedExcerpt: the JSON-quoted text, or its head and tail around a marker.
+
+    Lengths count code points where JavaScript counts UTF-16 units; they differ only
+    for characters outside the Basic Multilingual Plane.
+    """
+    quoted = json.dumps(text, ensure_ascii=False)
+    if len(quoted) <= budget:
+        return quoted
+    marker = "\n[... excerpt truncated ...]\n"
+    keep = budget - len(json.dumps(marker, ensure_ascii=False)) - 2
+    while keep > 0:
+        head = keep // 3
+        excerpt = json.dumps(text[:head] + marker + text[-(keep - head):], ensure_ascii=False)
+        if len(excerpt) <= budget:
+            return excerpt
+        keep -= max(1, -(-(len(excerpt) - budget) // 6))
+    return json.dumps(marker, ensure_ascii=False)
+
+
+def bounded_recall_query(query: str) -> str:
+    """plugin-memory's boundedRecallQuery: at most 2,000 characters, ending on a whole word."""
+    if len(query) <= AGENT_RECALL_QUERY_CHARS:
+        return query
+    head = query[:AGENT_RECALL_QUERY_CHARS + 1]
+    end = max(head.rfind(" "), head.rfind("\n"))
+    return (head[:end] if end > 0 else head[:-1]).strip()
 
 
 # --- upstream (past.dev) modules -------------------------------------------------------------
@@ -177,7 +223,7 @@ class Run:
         if not tag_file.exists():
             tag_file.write_text(datetime.now(timezone.utc).strftime("%m%d-%H%M%S"))
         self.tag = tag_file.read_text().strip()
-        self.lobu = Lobu(args.base_url) if args.memory in ("lobu", "fusion") else None
+        self.lobu = Lobu(args.base_url) if args.memory in ("lobu", "fusion", "agent") else None
         self.fts_dir = Path(args.fts_dir) if args.fts_dir else self.output / "fts"
         import tiktoken
         self.encoding = tiktoken.get_encoding("o200k_base")
@@ -211,6 +257,8 @@ class Run:
         """Every turn of one conversation, in order; resumable through the ledger."""
         if self.args.memory == "fts":
             return self.ingest_fts(conversation)
+        if self.args.memory == "agent":
+            return self.ingest_agent(conversation)
         ledger = self.ledger(conversation.id)
         done = {}
         if ledger.exists():
@@ -242,6 +290,52 @@ class Run:
                 stream.flush()
                 writes.append((args, saved["id"]))
         log(f"{len(writes)} turns written ({len(done)} already in the ledger)", conversation.id)
+        return writes
+
+    def ingest_agent(self, conversation) -> list:
+        """The plugin's capture: one observation per answered user turn, in order; resumable."""
+        ledger = self.ledger(conversation.id)
+        done = {}
+        if ledger.exists():
+            for line in ledger.read_text().splitlines():
+                row = json.loads(line)
+                done[row["args"]["metadata"]["source_id"]] = row
+        scope = self.scope(conversation.id)
+        writes, user = [], None
+        with ledger.open("a") as stream:
+            for message in conversation.messages:
+                if message.role == "user":
+                    user = message  # a turn's prompt is its latest user message
+                    continue
+                if user is None:
+                    continue  # agentEnd captures only a reply that follows a user message
+                prompt, user = user, None
+                if message.message_id in done:
+                    row = done[message.message_id]
+                    writes.append((row["args"], row["event_id"]))
+                    continue
+                args = {
+                    "content": "\n".join([
+                        AGENT_CAPTURE_HEADER,
+                        f"User (verbatim excerpt): {quoted_excerpt(prompt.content, AGENT_EXCERPT_CHARS)}",
+                        "Assistant (generated response, not user assertions): "
+                        f"{quoted_excerpt(message.content, AGENT_EXCERPT_CHARS)}",
+                    ]),
+                    "semantic_type": "observation",
+                    "payload_data": {"agent_id": scope, "conversation_id": conversation.id},
+                    # The server sets metadata.agent_id from the agent's session; this replay
+                    # has none, so it names the scope the same way.
+                    "metadata": {"agent_id": scope, "source_id": message.message_id},
+                    "occurred_at": self.dataset.utc_iso(message.timestamp),
+                    "idempotency_key": hashlib.sha256(f"{scope}:agent:{message.message_id}".encode()).hexdigest(),
+                }
+                saved = self.lobu.call("save_memory", args)
+                if not isinstance(saved, dict) or not isinstance(saved.get("id"), int):
+                    raise RuntimeError(f"save_memory returned no event id: {str(saved)[:300]}")
+                stream.write(json.dumps({"event_id": saved["id"], "args": args}) + "\n")
+                stream.flush()
+                writes.append((args, saved["id"]))
+        log(f"{len(writes)} turn observations written ({len(done)} already in the ledger)", conversation.id)
         return writes
 
     # --- recall -----------------------------------------------------------------------------
@@ -314,6 +408,9 @@ class Run:
         return [self.item(row, scope) for row in self.lobu.call("read_knowledge", listing).get("content", [])]
 
     def recall(self, conversation, question) -> dict:
+        if self.args.memory == "agent":  # the plugin injects search_memory's JSON result as is
+            return self.lobu.call("search_memory", {"query": bounded_recall_query(question.text),
+                                                    "agent_id": self.scope(conversation.id), **AGENT_RECALL})
         rows = self.ranked_items(conversation, question)
         if self.args.always_guidance:
             head = self.guidance_items(conversation, question)
@@ -422,7 +519,7 @@ async def finish(run: Run, conversations: list, writes: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--upstream", required=True, type=Path, help="pastdotdev/benchmarks/beam checkout")
-    parser.add_argument("--memory", choices=["lobu", "fts", "fusion"], default="lobu")
+    parser.add_argument("--memory", choices=["lobu", "agent", "fts", "fusion"], default="lobu")
     parser.add_argument("--fts-dir", help="existing FTS control files (required for --memory fusion)")
     parser.add_argument("--base-url", help="disposable loopback Lobu install (--memory lobu)")
     parser.add_argument("--split", choices=["100k", "500k", "1m", "10m"], default="100k")
@@ -448,7 +545,9 @@ def main() -> None:
     args = parser.parse_args()
     if (args.facts or args.always_guidance) and args.memory != "lobu":
         raise SystemExit("--facts and --always-guidance need --memory lobu")
-    if args.memory in ("lobu", "fusion") and not args.base_url:
+    if args.memory == "agent" and args.as_of == "past":
+        raise SystemExit("--memory agent asks at the end: search_memory has no date bound")
+    if args.memory in ("lobu", "fusion", "agent") and not args.base_url:
         raise SystemExit(f"--memory {args.memory} needs --base-url")
     if args.memory == "fusion" and not (args.scope_tag and args.fts_dir):
         raise SystemExit("--memory fusion reads existing loads: pass --scope-tag and --fts-dir")
@@ -475,7 +574,7 @@ def main() -> None:
             writes = dict(zip([c.id for c in pending], pool.map(run.ingest, pending)))
         log(f"phase 1: {sum(len(w) for w in writes.values())} turns written in {time.monotonic() - started:.0f}s")
         started = time.monotonic()
-        for conversation in pending if args.memory in ("lobu", "fusion") else []:
+        for conversation in pending if args.memory in ("lobu", "fusion", "agent") else []:
             receipt = wait_indexed(run.lobu.call, writes[conversation.id], args.index_wait_seconds, recheck_seconds=10)
             log(f"indexed: {receipt['events']} events certified after {time.monotonic() - started:.0f}s",
                 conversation.id)
@@ -491,15 +590,16 @@ def main() -> None:
         "dataset": "BEAM", "split": args.split, "datasetRevision": revision,
         "conversations": len(conversations), "memorySystem": args.memory,
         "lobuVersion": run.lobu.version() if run.lobu else None,
-        "ftsDir": str(run.fts_dir) if args.memory != "lobu" else None,
+        "ftsDir": str(run.fts_dir) if args.memory in ("fts", "fusion") else None,
         **run.scoring.summarize(rows_out),
         "answerModel": run.llm.MODEL, "judgeModel": run.llm.MODEL, "reasoningEffort": run.llm.REASONING_EFFORT,
         "extractionModel": (f"{codex_llm.MODEL} (ChatGPT subscription, codex exec)" if run.extract_llm is codex_llm
                             else run.llm.MODEL) if args.facts else None,
         "recall": {"tool": {"lobu": "read_knowledge search + exact expansion", "fts": "sqlite fts5 bm25",
-                            "fusion": "rrf(k=60) of read_knowledge search and sqlite fts5 bm25"}[args.memory],
-                   "searchLimit": SEARCH_LIMIT,
-                   "maxEvidenceTokens": EVIDENCE_TOKENS, "tokenizer": "o200k_base",
+                            "fusion": "rrf(k=60) of read_knowledge search and sqlite fts5 bm25",
+                            "agent": "plugin-memory 27.0.0 replay: search_memory " + json.dumps(AGENT_RECALL)}[args.memory],
+                   "searchLimit": AGENT_RECALL["content_limit"] if args.memory == "agent" else SEARCH_LIMIT,
+                   "maxEvidenceTokens": None if args.memory == "agent" else EVIDENCE_TOKENS, "tokenizer": "o200k_base",
                    "asOf": args.as_of, "categories": sorted(args.categories) if args.categories else "all",
                    "questionsPastDevAsksEarlier": sum(1 for c in conversations for q in c.questions
                                                       if q.as_of != end_times[c.id])},
