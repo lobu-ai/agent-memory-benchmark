@@ -140,9 +140,6 @@ jobs:
           SUPERMEMORY_API_KEY: ${{ secrets.SUPERMEMORY_API_KEY }}
         run: bun run scripts/run.ts --config "$RUNNER_TEMP/benchmark-config.json"
 
-      - name: Regenerate leaderboard data
-        run: bun website/build-data.mjs
-
       - name: Upload result artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -151,13 +148,12 @@ jobs:
           path: |
             results/*.json
             results/*.md
-            website/public/data.json
 
-      - name: Commit results + leaderboard data
+      - name: Commit results
         if: ${{ inputs.commit_results != false }}
         run: |
           git config user.name "lobu-benchmark-bot"
           git config user.email "bot@lobu.ai"
-          git add -f results/*.json results/*.md website/public/data.json
+          git add -f results/*.json results/*.md
           git commit -m "benchmark run ${{ github.run_id }} (versions captured)" || { echo "no changes"; exit 0; }
           git push

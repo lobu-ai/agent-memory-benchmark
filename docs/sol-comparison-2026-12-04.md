@@ -17,7 +17,7 @@ See the [per-test verdicts](dolphinbench-sol-pilot-2026-12-04.json) and [origina
 
 ### Full test set (600)
 
-The full raw-history comparison uses all 13,539 history events across Morgan, Alex, and Riley and all 600 tests per arm. DeepSeek answers from the top eight results of one search; Sol grades with the upstream rubrics.
+The full raw-history comparison uses all 13,539 history events across Morgan, Alex, and Riley and all 600 tests per arm. DeepSeek answers from the top eight results of one search; Sol grades with the upstream rubrics. No agent acts in the mock apps here, and Lobu's row predates its rarity-weighted keyword rank, which the [DolphinBench agent runs](dolphinbench-agent-runs.md) include.
 
 | System | Retrieval | Passed | Alex | Morgan | Riley |
 | --- | --- | ---: | ---: | ---: | ---: |

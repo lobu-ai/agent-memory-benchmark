@@ -108,8 +108,8 @@ for (const sys of data.systems) {
       (catOld[q.category] ??= []).push(ov);
       (catNew[q.category] ??= []).push(nv);
     }
-    // Recompute this trial's answerAccuracy from the judge so build-data /
-    // aggregates read the proper number.
+    // Recompute this trial's answerAccuracy from the judge so aggregates read
+    // the proper number.
     t.summary.answerAccuracy = newS.reduce((a, b) => a + b, 0) / newS.length;
     oldByTrial.push(pct(oldS));
     newByTrial.push(pct(newS));
