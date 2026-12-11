@@ -55,6 +55,10 @@ ranking and the control's BM25 ranking over existing loads (--scope-tag and
 instead (integrations/codex_llm). Scores from the two transports are comparable
 within a transport, not across them.
 
+Every model call's token use, as its transport reports it, is appended to
+usage.jsonl in the output directory, and summary.json totals it per call kind
+(integrations/beam_usage). A resumed run counts each call once.
+
 By default every question is asked over the whole conversation (BEAM's own
 protocol). past.dev asks knowledge_update questions as of the update turn
 instead; the summary counts those questions. `--as-of past` asks each question
@@ -86,7 +90,7 @@ sys.path.insert(0, str(ROOT))
 
 from adapters.lobu_ready import wait_indexed  # noqa: E402
 from integrations.beam_facts import FactWriter  # noqa: E402
-from integrations import codex_llm  # noqa: E402
+from integrations import beam_usage, codex_llm  # noqa: E402
 from integrations.event_store import EventStore  # noqa: E402
 
 HARNESS_VERSION = "beam-lobu-1"
@@ -210,6 +214,7 @@ class Run:
     def __init__(self, args, modules):
         self.args = args
         self.dataset, self.prompts, self.llm, self.scoring, self.digests = modules
+        beam_usage.watch_openrouter(self.llm)
         if args.llm == "codex":
             # Scoring reads its judge through the upstream module at call time, so
             # answering and judging both move to the subscription.
@@ -220,6 +225,7 @@ class Run:
         self.output = Path(args.output or ROOT / f"results/beam-{args.memory}-{args.split}")
         self.output.mkdir(parents=True, exist_ok=True)
         self.results = self.output / "results.jsonl"
+        self.usage = beam_usage.open_log(self.output / "usage.jsonl")
         self.ledger_dir = self.output / "ledger"
         self.ledger_dir.mkdir(exist_ok=True)
         tag_file = self.output / "scope-tag.txt"
@@ -457,6 +463,7 @@ class Run:
                 recalled = await asyncio.to_thread(self.recall, conversation, question)
             context = json.dumps(recalled, ensure_ascii=False, separators=(",", ":"))
             prompt = self.prompts.answer_prompt(question.text, context, question.category, question.annotations)
+            beam_usage.calling("answer", conversation.id, question.id)
             answer = (await self.llm.complete_text(prompt)).strip()
         except Exception as error:  # noqa: BLE001 - scored 0 and counted, as upstream does
             if self.llm.stops_the_run(error):
@@ -465,6 +472,7 @@ class Run:
             return {"questionId": question.id, "conversationId": conversation.id, "category": question.category,
                     "question": question.text, "asOf": question.as_of, "goldAnswers": question.gold_answers,
                     "error": str(error)[:500], "judge": {"method": "failed"}, "score": 0.0}
+        beam_usage.calling("judge", conversation.id, question.id)
         score, verdicts = await self.scoring.score_question(question, answer)
         return {"questionId": question.id, "conversationId": conversation.id, "category": question.category,
                 "question": question.text, "asOf": question.as_of, "goldAnswers": question.gold_answers,
@@ -636,6 +644,8 @@ def main() -> None:
         "facts": {"written": args.facts, "alwaysGuidance": args.always_guidance,
                   "perConversation": json.loads((run.output / "facts-stats.json").read_text())
                   if (run.output / "facts-stats.json").exists() else None},
+        "usage": beam_usage.totals(run.usage.path, {c.id for c in conversations},
+                                   {row["conversationId"] for row in rows_out}),
         "scopeTag": run.tag, "lobuCalls": run.lobu.calls if run.lobu else 0, "harnessVersion": HARNESS_VERSION,
         "finishedAt": dataset.utc_iso(datetime.now(timezone.utc)),
     }

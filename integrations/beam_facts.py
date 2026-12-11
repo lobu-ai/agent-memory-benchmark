@@ -23,6 +23,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from integrations import beam_usage
+
 KINDS = ("fact", "event", "preference", "decision", "guidance")
 WINDOW_TOKENS = 6_000
 WINDOW_TURNS = 16
@@ -142,6 +144,7 @@ class FactWriter:
             reply = replies.get(index)
             if reply is None:
                 prompt = PROMPT.format(user=user, memories=self.context(), turns=self.render(window))
+                beam_usage.calling("extract", self.conversation.id, window=index)
                 reply = await self.run.extract_llm.complete_json(prompt, SCHEMA)
                 with self.ledger.open("a") as stream:
                     stream.write(json.dumps({"window": index, "reply": reply}) + "\n")

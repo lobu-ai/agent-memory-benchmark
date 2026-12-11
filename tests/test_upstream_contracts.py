@@ -1,6 +1,7 @@
 """Run in separate processes against actual pinned upstream modules.
 
-Set DOLPHINBENCH_ROOT and LONGMEMEVAL_V2_ROOT. Never calls models or graders.
+Set DOLPHINBENCH_ROOT, LONGMEMEVAL_V2_ROOT and PASTDEV_BEAM_ROOT (pastdotdev/benchmarks/beam).
+Never calls models or graders.
 """
 import os
 from pathlib import Path
@@ -671,6 +672,52 @@ with tempfile.TemporaryDirectory() as raw:
             raise AssertionError('a failed refresh was accepted')
         except RuntimeError as exc:
             assert 'revoked' in str(exc)
+''')
+
+    def test_beam_openrouter_usage_is_read_from_upstream_llm_responses(self):
+        self.run_contract('PASTDEV_BEAM_ROOT', r'''
+import asyncio, json, tempfile
+from pathlib import Path
+import httpx
+import llm  # past.dev's OpenRouter client, unedited
+from integrations import beam_usage
+# A chat-completions body in the shape of OpenRouter's usage accounting.
+usage = {'prompt_tokens': 1200, 'completion_tokens': 12, 'total_tokens': 1212, 'cost': 0.000255, 'is_byok': False,
+         'prompt_tokens_details': {'cached_tokens': 1024, 'cache_write_tokens': 0, 'audio_tokens': 0},
+         'completion_tokens_details': {'reasoning_tokens': 0}}
+def body(content, usage):
+    return {'id': 'gen-1', 'model': 'openai/gpt-5.6-luna', 'usage': usage,
+            'choices': [{'message': {'role': 'assistant', 'content': content}}]}
+responses = iter([httpx.Response(429, json={'error': {'message': 'rate limited'}}),
+                  httpx.Response(200, json=body('{"score": 1, "reason": "ok"}', usage)),
+                  httpx.Response(200, json=body('An answer.', None))])
+sent = []
+def handler(request):
+    sent.append(json.loads(request.content))
+    return next(responses)
+llm.RETRY_DELAYS_SECONDS = (0, 0, 0)
+llm._http = httpx.AsyncClient(base_url=llm.BASE_URL, transport=httpx.MockTransport(handler))
+beam_usage.watch_openrouter(llm)
+beam_usage.watch_openrouter(llm)  # a second Run in the process must not record twice
+with tempfile.TemporaryDirectory() as raw:
+    path = Path(raw) / 'usage.jsonl'
+    beam_usage.open_log(path)
+    async def calls():
+        beam_usage.calling('judge', '3', '3_abstention_0')
+        assert await llm.complete_json('judge', {'properties': {'score': {'type': 'number'}, 'reason': {'type': 'string'}},
+                                                 'required': ['score', 'reason']}) == {'score': 1, 'reason': 'ok'}
+        beam_usage.calling('answer', '3', '3_abstention_1')
+        assert await llm.complete_text('answer') == 'An answer.'
+    asyncio.run(calls())
+    records = [json.loads(line) for line in path.read_text().splitlines()]
+assert all(payload['usage'] == {'include': True} for payload in sent), sent
+fields = ('kind', 'transport', 'model', 'conversationId', 'questionId', 'inputTokens', 'cachedInputTokens',
+          'cacheWriteInputTokens', 'outputTokens', 'reasoningTokens', 'reportedCostUsd', 'usageMissing')
+# The rate-limited request carried no usage and left no record; a reply without usage is marked missing.
+assert [tuple(r[f] for f in fields) for r in records] == [
+    ('judge', 'openrouter', 'openai/gpt-5.6-luna', '3', '3_abstention_0', 1200, 1024, 0, 12, 0, 0.000255, False),
+    ('answer', 'openrouter', 'openai/gpt-5.6-luna', '3', '3_abstention_1', None, None, None, None, None, None, True),
+], records
 ''')
 
 
