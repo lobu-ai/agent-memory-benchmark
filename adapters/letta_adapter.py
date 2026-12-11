@@ -51,7 +51,7 @@ def request_json(method: str, path: str, body: Dict[str, Any] | None = None) -> 
         method=method,
     )
     try:
-        with urllib.request.urlopen(req, timeout=60) as response:
+        with urllib.request.urlopen(req, timeout=float(os.environ.get('LETTA_TIMEOUT', '60'))) as response:
             return json.loads(response.read().decode('utf-8'))
     except urllib.error.HTTPError as exc:
         body_text = exc.read().decode('utf-8', 'ignore')
@@ -132,6 +132,10 @@ def action_reset(payload: Dict[str, Any]) -> Any:
 
 def action_setup(payload: Dict[str, Any]) -> Any:
     run_id = str(payload.get('runId') or 'benchmark-run')
+    if state_path(run_id).exists():
+        # Idempotent: a resumed run keeps its archive. Callers that want a
+        # fresh archive call reset first, which deletes this state.
+        return {'archive_id': read_state(run_id)['archive_id']}
     archive = request_json(
         'POST',
         '/v1/archives/',
@@ -175,14 +179,17 @@ def action_retrieve(payload: Dict[str, Any]) -> Any:
     top_k = int(payload.get('topK') or 8)
 
     if not state.get('flushed'):
-        passages = state.get('passages') or []
-        if passages:
+        # Upload in chunks and save progress after each, so a large archive
+        # neither exceeds one request nor restarts from scratch after a failure.
+        chunk = int(os.environ.get('LETTA_UPLOAD_CHUNK', '200'))
+        while state.get('passages'):
             request_json(
                 'POST',
                 f'/v1/archives/{archive_id}/passages/batch',
-                {'passages': passages},
+                {'passages': state['passages'][:chunk]},
             )
-        state['passages'] = []
+            state['passages'] = state['passages'][chunk:]
+            write_state(run_id, state)
         state['flushed'] = True
         write_state(run_id, state)
 

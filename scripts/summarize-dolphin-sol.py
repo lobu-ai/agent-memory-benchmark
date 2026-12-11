@@ -12,6 +12,9 @@ from pathlib import Path
 MODEL = 'codex/gpt-6.2-sol'
 FULL_RELEASE = '6da84edd86670a2c91476ac732bcaf07e4e7f210c3fee3aed225c54b104a82df'
 FULL_HISTORY_COUNTS = {'alex': 5011, 'morgan': 3400, 'riley': 5128}
+# --pilot-prefix 600: the first 600 history messages per persona and the 201
+# tests that depend only on them.
+SLICE_HISTORY_COUNTS = {'alex': 600, 'morgan': 600, 'riley': 600}
 
 
 def read_json(path):
@@ -24,10 +27,14 @@ def digest(value):
 
 def summarize(capture, grade_root):
     run = read_json(capture / 'run.json')
-    grade_run = read_json(grade_root / 'grade-run.json')
-    if (grade_run['model'] != MODEL or run['release'] != grade_run['release']
-            or digest(run) != grade_run['runSha256']):
-        raise ValueError('Judge evidence belongs to a different model or answer run')
+    # Grades are either a separate judge run over saved answers (grade-run.json
+    # names the judge and answer run) or written by the answer run itself, in
+    # which case every modeled verdict below must name the judge.
+    if grade_root.resolve() != capture.resolve():
+        grade_run = read_json(grade_root / 'grade-run.json')
+        if (grade_run['model'] != MODEL or run['release'] != grade_run['release']
+                or digest(run) != grade_run['runSha256']):
+            raise ValueError('Judge evidence belongs to a different model or answer run')
     adapter = run['configuration']['adapter']
     if adapter['runtime']['model'] != 'opencode-go/deepseek-v4.1-flash':
         raise ValueError('The answerer was not DeepSeek V4.1 Flash')
@@ -47,15 +54,19 @@ def summarize(capture, grade_root):
         verdicts[f'{persona}/{case_id}'] = all(check['passed'] for check in checks)
 
     # A test the agent never completed fails, as in upstream's official runs.
-    # Only an adapter usage record of repeated failed attempts qualifies; any
-    # other missing answer still leaves coverage incomplete.
+    # Only adapter records of at least three failed attempts qualify, counting
+    # attempts archived by scripts/reconcile-dolphin-attempts.py; any other
+    # missing answer still leaves coverage incomplete.
     agent_failures = []
     for path in sorted(capture.glob('*/usage/tests/*/*.json')):
         persona, case_id = path.parent.name, path.stem
         key = f'{persona}/{case_id}'
         usage = read_json(path)
+        archived = path.parents[3] / 'reconciled/tests' / persona
+        failed = len(usage.get('failed_attempts') or []) + sum(
+            len(read_json(item)['record'].get('failed_attempts') or []) for item in archived.glob(f'{case_id}-*.json'))
         if (key in verdicts or (capture / 'tests' / persona / path.name).exists()
-                or usage.get('status') != 'failed' or len(usage.get('failed_attempts') or []) < 3):
+                or usage.get('status') not in ('failed', 'inflight') or failed < 3):
             continue
         verdicts[key] = False
         agent_failures.append(key)
@@ -63,11 +74,14 @@ def summarize(capture, grade_root):
     checkpoints = {}
     for path in sorted((capture / 'checkpoints').glob('*.json')):
         saved = read_json(path)
-        checkpoints[path.stem] = saved.get('events', saved.get('count'))
+        # SQLite FTS: events; Lobu: count; products: delivered messages.
+        checkpoints[path.stem] = saved.get('events', saved.get('count', saved.get('messages')))
     return {
         'releaseSha256': run['release'],
         'runSha256': digest(run),
         'adapter': adapter['adapter'],
+        'product': adapter.get('product'),
+        'productVersion': adapter.get('product_version'),
         'runtimeVersion': adapter.get('lobu_runtime'),
         'topK': adapter['top_k'],
         'answered': len(list((capture / 'tests').glob('*/*.json'))),
@@ -81,7 +95,7 @@ def summarize(capture, grade_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--case-count', type=int, choices=[40, 600], required=True)
+    parser.add_argument('--case-count', type=int, choices=[40, 201, 600], required=True)
     parser.add_argument('--arm', action='append', nargs=3, required=True, metavar=('ID', 'CAPTURE', 'GRADES'))
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
@@ -98,6 +112,8 @@ def main():
         if args.case_count == 600 and (row['releaseSha256'] != FULL_RELEASE
                                      or row['historiesByPersona'] != FULL_HISTORY_COUNTS):
             parser.error(f'Unexpected release or incomplete raw history for {identifier}')
+        if args.case_count == 201 and row['historiesByPersona'] != SLICE_HISTORY_COUNTS:
+            parser.error(f'Incomplete 600-message history for {identifier}')
         if shared is not None and shared != fingerprint:
             parser.error('Arms must use the same release and case IDs')
         shared = fingerprint

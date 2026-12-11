@@ -303,6 +303,100 @@ else:
     raise AssertionError('A different document was credited to the original tool call')
 ''')
 
+    def test_dolphin_grading_pairs_parallel_calls_logged_out_of_order(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+import runpy
+from harness.submission import grading_calls
+
+align_app_calls = runpy.run_path('scripts/run-dolphin-full.py')['align_app_calls']
+name = 'mcp_dolphinbench_apps_list_open_prs'
+settings = {'model': 'fixture', 'tools': [{'type': 'function', 'function': {'name': name, 'parameters': {
+    'type': 'object', 'properties': {'repo': {'default': None}, 'status': {'default': 'open'}}}}}]}
+usage = {'input_tokens': 1, 'output_tokens': 1}
+# The model omits status in one call (the app applies "open") and sends an
+# explicit null in the other; the app logs them in the opposite order.
+messages = [
+    {'role': 'user', 'content': 'List the PRs.'},
+    {'role': 'assistant', 'usage': usage, 'settings': settings, 'tool_calls': [
+        {'id': 'a', 'name': name, 'arguments': {'repo': 'docs'}},
+        {'id': 'b', 'name': name, 'arguments': {'repo': 'docs', 'status': None}}]},
+    {'role': 'tool', 'tool_call_id': 'a', 'content': '[]'},
+    {'role': 'tool', 'tool_call_id': 'b', 'content': '[]'},
+    {'role': 'assistant', 'usage': usage, 'content': 'None open.'},
+]
+logs = [{'tool': 'list_open_prs', 'args': {'repo': 'docs', 'status': None}, 'result': []},
+        {'tool': 'list_open_prs', 'args': {'repo': 'docs', 'status': 'open'}, 'result': []}]
+aligned = align_app_calls({'settings': settings, 'row': {'messages': messages, 'app_calls': logs}})['row']
+assert [call['args'] for call in aligned['app_calls']] == [{'repo': 'docs', 'status': None}, {'repo': 'docs'}]
+grading_calls(aligned, 'fixture')
+''')
+
+    def test_lobu_checkpoint_digest_retries_a_timed_out_query(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+from unittest.mock import patch
+from integrations.dolphin_lobu import LobuMemoryHarness
+harness = LobuMemoryHarness.__new__(LobuMemoryHarness)
+harness.tag = 'tag'
+replies = [TimeoutError('timed out'), {'error': 'Query exceeded the 5 second timeout.'},
+           {'rows': [{'events': 3, 'max_id': 9, 'digest': 'abc'}]}]
+
+class Client:
+    org = 'org'
+    def post(self, path, body):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+harness.client = lambda: Client()
+with patch('integrations.dolphin_lobu.time.sleep'):
+    assert harness._digest('alex') == {'scope': 'dolphin-tag-alex', 'events': 3, 'max_id': 9, 'provider_digest': 'abc'}
+replies[:] = [{'error': 'permission denied'}]
+try:
+    harness._digest('alex')
+except RuntimeError:
+    pass
+else:
+    raise AssertionError('A non-timeout query error was accepted')
+''')
+
+    def test_dolphin_grading_matches_parsed_strings_and_ignores_undeclared_keys(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+import runpy
+from harness.submission import grading_calls, SubmissionError
+
+align_app_calls = runpy.run_path('scripts/run-dolphin-full.py')['align_app_calls']
+name = 'mcp_dolphinbench_apps_list_inbox'
+settings = {'model': 'fixture', 'tools': [{'type': 'function', 'function': {'name': name, 'parameters': {
+    'type': 'object', 'properties': {'folder': {}, 'limit': {}, 'author': {'default': None}}}}}]}
+usage = {'input_tokens': 1, 'output_tokens': 1}
+
+def capture(arguments, logged):
+    messages = [
+        {'role': 'user', 'content': 'Check mail.'},
+        {'role': 'assistant', 'usage': usage, 'settings': settings,
+         'tool_calls': [{'id': 'a', 'name': name, 'arguments': arguments}]},
+        {'role': 'tool', 'tool_call_id': 'a', 'content': '[]'},
+        {'role': 'assistant', 'usage': usage, 'content': 'Nothing new.'},
+    ]
+    return {'settings': settings, 'row': {'messages': messages, 'app_calls': [
+        {'tool': 'list_inbox', 'args': logged, 'result': []}]}}
+
+# FastMCP parses "null" and "20" and drops include_body, which list_inbox does not declare.
+sent = {'folder': 'inbox', 'limit': '20', 'author': 'null', 'include_body': 'true'}
+aligned = align_app_calls(capture(sent, {'folder': 'inbox', 'limit': 20, 'author': None}))['row']
+assert aligned['app_calls'][0]['args'] == {'folder': 'inbox', 'limit': '20', 'author': 'null'}
+grading_calls(aligned, 'fixture')
+# A string the app did not parse into the logged value still does not match.
+try:
+    grading_calls(align_app_calls(capture({'folder': 'inbox', 'limit': '20'},
+                                           {'folder': 'archive', 'limit': 20}))['row'], 'fixture')
+except SubmissionError:
+    pass
+else:
+    raise AssertionError('A different folder was credited to the sent call')
+''')
+
     def test_isolated_opencode_env_never_writes_the_key_to_config(self):
         self.run_contract('DOLPHINBENCH_ROOT', r'''
 from pathlib import Path
@@ -403,6 +497,180 @@ with tempfile.TemporaryDirectory() as temp:
  try: harness.verify_checkpoint('morgan', checkpoint)
  except ValueError: pass
  else: raise AssertionError('Changed frozen state accepted')
+''')
+
+    def test_dolphin_product_arm_batches_resumes_freezes_and_retrieves(self):
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+import json, sys, tempfile
+from pathlib import Path
+from harness.adapter import Interaction
+from integrations.dolphin_products import ProductMemoryHarness
+
+FAKE = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, %r)
+from adapters._bench_protocol import serve
+state = Path(%r)
+def load(): return json.loads(state.read_text()) if state.exists() else {}
+def save(value): state.write_text(json.dumps(value))
+def setup(payload): data = load(); data.setdefault(payload['runId'], []); save(data)
+def ingest(payload):
+    data = load(); data[payload['runId']] += [[s['id'], s['content']] for s in payload['scenario']['steps']]; save(data)
+    return {'created': len(payload['scenario']['steps'])}
+def retrieve(payload):
+    rows = load().get(payload['runId'], [])
+    hits = [r for r in rows if set(payload['prompt'].lower().split()) & set(r[1].lower().split())]
+    return {'items': [{'id': i, 'text': t} for i, t in hits][:payload['topK']]}
+raise SystemExit(serve({'setup': setup, 'ingest': ingest, 'retrieve': retrieve, 'reset': lambda p: None}))
+"""
+
+with tempfile.TemporaryDirectory() as raw:
+    root = Path(raw)
+    adapter = root / 'fake_adapter.py'
+    adapter.write_text(FAKE % (str(Path.cwd()), str(root / 'product.json')))
+    options = {'product': 'letta', 'runtime_argv': [sys.executable], 'runtime_identity': {'model': 'none'},
+               'top_k': 2, 'ingest_batch': 2, 'adapter_argv': [sys.executable, str(adapter)]}
+    def request(item, message):
+        return Interaction('morgan', 'ingestion', item, message, '2023-01-0' + item[-1], {}, root)
+    history = [('000001', 'launch moved to March'), ('000002', 'offsite in Porto'), ('000003', 'launch party in Lisbon')]
+
+    first = ProductMemoryHarness(options, root / 'run')
+    for item, text in history:
+        first._append(request(item, text), text, {})
+    assert first.delivered('morgan') == {'000001', '000002'}
+
+    # A restart loses the unsent batch but never re-sends a delivered one.
+    second = ProductMemoryHarness(options, root / 'run')
+    assert second.tag == first.tag
+    for item, text in history:
+        second._append(request(item, text), text, {})
+    checkpoint = second.freeze('morgan')
+    stored = json.loads((root / 'product.json').read_text())[second.run_id('morgan')]
+    assert [row[0] for row in stored] == ['000001', '000002', '000003'], stored
+    assert checkpoint['messages'] == 3 and checkpoint['product'] == 'letta'
+    second.verify_checkpoint('morgan', checkpoint)
+    try:
+        second._append(request('000004', 'late'), 'late', {})
+        raise AssertionError('append after freeze was accepted')
+    except PermissionError:
+        pass
+
+    test = Interaction('morgan', 'tests', '001', 'launch plans', '2026-09-14', {}, root)
+    context = second._search(test, readonly=True)
+    assert [c['id'] for c in context] == ['000001', '000003'], context
+    assert context[0]['metadata'] == {'source_interaction_id': '000001'}
+
+    with (root / 'run/benchmark-letta/morgan/ledger.jsonl').open('a') as stream:
+        stream.write(json.dumps({'status': 'delivered', 'ids': ['000009'], 'sha256': 'x'}) + '\n')
+    third = ProductMemoryHarness(options, root / 'run')
+    try:
+        third.verify_checkpoint('morgan', checkpoint)
+        raise AssertionError('a changed ledger passed verification')
+    except ValueError:
+        pass
+    for client in (*first._clients.values(), *second._clients.values(), *third._clients.values()):
+        client.close()
+''')
+
+    def test_hermes_chatgpt_profile_login_staging_and_refresh(self):
+        # Needs the Lobu Hermes patch (integrations/upstream-patches) applied to DOLPHINBENCH_ROOT.
+        upstream = os.environ.get('DOLPHINBENCH_ROOT', '')
+        if upstream and not (Path(upstream) / 'harness/adapters/hermes_lobu.py').is_file():
+            self.skipTest('DOLPHINBENCH_ROOT lacks the Lobu Hermes patch')
+        self.run_contract('DOLPHINBENCH_ROOT', r'''
+import base64, json, os, stat, sys, tempfile, time
+from pathlib import Path
+from unittest.mock import patch
+import yaml
+
+def token(expires_in):
+    claims = base64.urlsafe_b64encode(json.dumps({'exp': int(time.time() + expires_in)}).encode()).decode().rstrip('=')
+    return f'h.{claims}.s'
+
+def store(home, expires_in):
+    (home / 'auth.json').write_text(json.dumps({'providers': {'openai-codex': {
+        'tokens': {'access_token': token(expires_in), 'refresh_token': 'r'}}}}))
+
+with tempfile.TemporaryDirectory() as raw:
+    root = Path(raw)
+    auth = root / 'auth'
+    auth.mkdir()
+    store(auth, 10 * 3600)
+    python = root / 'python'
+    python.touch()
+    (root / 'hermes').write_text(f'#!{python}\n')
+    os.environ.update({'DOLPHIN_HERMES_AUTH_HOME': str(auth), 'TEST_SOURCE': raw, 'TEST_PYTHON': str(python),
+                       'TEST_APPS': str(python), 'TEST_BASE': 'https://chatgpt.com/backend-api/codex'})
+    import integrations.hermes_chatgpt as chatgpt
+    from reference.execution import hermes_agent
+    options = {'reference': 'hermes-builtin-luna', 'source_env': 'TEST_SOURCE', 'python_env': 'TEST_PYTHON',
+               'app_python_env': 'TEST_APPS', 'base_url_env': 'TEST_BASE'}
+    with patch('harness.adapters.hermes_reference.verify_source', return_value={}), \
+            patch('harness.adapters.hermes_reference.interpreter_identity', return_value={}), \
+            patch('harness.adapters.hermes_reference.verify_dependencies'):
+        adapter = chatgpt.HermesChatGPTAdapter(options, root / 'run')
+    model = yaml.safe_load(adapter.generated_templates['morgan']['config.yaml'])['model']
+    assert (model['provider'], model['base_url'], model['context_length'], model['default']) == (
+        'openai-codex', chatgpt.CODEX_BASE_URL, 272000, 'gpt-5.6-luna'), model
+    identity = adapter.identity()
+    assert identity['chatgpt_subscription']['official'] is False
+    assert 'access_token' not in json.dumps(identity)
+
+    # The login goes only into a turn's container profile, private to the owner.
+    assert hermes_agent.copy_regular_tree is chatgpt.copy_with_login
+    profile = root / 'profile'
+    profile.mkdir()
+    (profile / 'config.yaml').write_text('model: {}\n')
+    staged = root / 'tmp/payload/output/home/profiles/morgan'
+    hermes_agent.copy_regular_tree(profile, staged)
+    assert json.loads((staged / 'auth.json').read_text()) == json.loads((auth / 'auth.json').read_text())
+    assert stat.S_IMODE((staged / 'auth.json').stat().st_mode) == 0o600
+    workspace = root / 'tmp/payload/work'
+    hermes_agent.copy_regular_tree(profile, workspace)
+    assert not (workspace / 'auth.json').exists() and not (profile / 'auth.json').exists()
+
+    # A token valid for two more hours is used as is; Hermes is not started.
+    with patch('subprocess.run') as run:
+        assert chatgpt.refresh_login('unused') == {'token': True, 'refreshed': False}
+        run.assert_not_called()
+
+    # A token close to expiry is refreshed through Hermes, which must leave a fresh one.
+    fake = root / 'fake_hermes.py'
+    fake.write_text('import base64, json, os, sys, time\n'
+        'from pathlib import Path\n'
+        'home = Path(os.environ["HERMES_HOME"])\n'
+        'assert os.environ["CODEX_HOME"].startswith(str(home))\n'
+        'mode = Path(__file__).with_name("mode").read_text()\n'
+        'if mode == "fail": sys.exit("refresh token revoked")\n'
+        'hours = float(mode)\n'
+        'claims = base64.urlsafe_b64encode(json.dumps({"exp": int(time.time() + hours * 3600)}).encode()).decode().rstrip("=")\n'
+        'data = json.loads((home / "auth.json").read_text())\n'
+        'data["providers"]["openai-codex"]["tokens"]["access_token"] = "h." + claims + ".s"\n'
+        '(home / "auth.json").write_text(json.dumps(data))\n'
+        'print(json.dumps({"token": True, "source": "fixture"}))\n')
+    real_run = chatgpt.subprocess.run
+    def fake_run(argv, **kwargs):
+        return real_run([sys.executable, str(fake)], **kwargs)
+    mode = root / 'mode'
+    with patch.object(chatgpt.subprocess, 'run', side_effect=fake_run):
+        store(auth, 600)
+        mode.write_text('10')
+        assert chatgpt.refresh_login('unused')['refreshed'] is True
+        assert chatgpt.access_token_expiry(auth) > time.time() + 9 * 3600
+        store(auth, 600)
+        mode.write_text('1')
+        try:
+            chatgpt.refresh_login('unused')
+            raise AssertionError('a token expiring within two hours was accepted')
+        except RuntimeError as exc:
+            assert 'two hours' in str(exc)
+        mode.write_text('fail')
+        try:
+            chatgpt.refresh_login('unused')
+            raise AssertionError('a failed refresh was accepted')
+        except RuntimeError as exc:
+            assert 'revoked' in str(exc)
 ''')
 
 

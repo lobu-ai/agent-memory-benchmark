@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 from integrations.event_store import EventStore
 from integrations.command_client import CommandClient
@@ -15,6 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_finished_run_cost_comes_from_its_printed_steps(self):
+        from integrations.opencode_dolphin_runtime import _step_cost
+        step = lambda cost: json.dumps({'type': 'step_finish', 'part': {'cost': cost}})
+        self.assertAlmostEqual(_step_cost('\n'.join([step(0.002), '{"type":"text"}', 'not json', step(0.001)])), 0.003)
+        self.assertEqual(_step_cost(''), 0.0)
+        self.assertIsNone(_step_cost(step(None)))
+
     def test_codex_judge_requires_complete_verdict_without_tool_calls(self):
         from integrations.codex_judge import run_codex_judge
         from unittest.mock import patch
@@ -317,6 +325,256 @@ class IntegrationTests(unittest.TestCase):
         sample['info']['outcome'] = 'error'
         with self.assertRaises(ValueError):
             parse_export(sample)
+
+    def test_letta_adapter_keeps_its_archive_and_uploads_in_saved_chunks(self):
+        import http.server
+        import importlib.util
+        import threading
+        calls = []
+
+        class Letta(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                calls.append((self.path, body))
+                if self.path == '/v1/archives/':
+                    reply = {'id': f'archive-{sum(1 for p, _ in calls if p == "/v1/archives/")}'}
+                elif self.path.endswith('/passages/batch'):
+                    reply = {}
+                else:
+                    reply = [{'passage': {'text': '[[benchmark_id:000001]]\nlaunch moved'}, 'score': 1}]
+                data = json.dumps(reply).encode()
+                self.send_response(200)
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_DELETE(self):
+                calls.append((self.path, None))
+                self.send_response(200)
+                self.send_header('Content-Length', '2')
+                self.end_headers()
+                self.wfile.write(b'{}')
+
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Letta)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        with tempfile.TemporaryDirectory() as raw, unittest.mock.patch.dict(os.environ, {
+                'LETTA_BASE_URL': f'http://127.0.0.1:{server.server_port}', 'LETTA_BENCHMARK_STATE_DIR': raw,
+                'LETTA_UPLOAD_CHUNK': '2'}):
+            spec = importlib.util.spec_from_file_location('letta_adapter', ROOT / 'adapters/letta_adapter.py')
+            letta = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(letta)
+            run = {'runId': 'dolphin-x-morgan'}
+            first = letta.action_setup(run)
+            self.assertEqual(letta.action_setup(run), first)
+            steps = [{'id': f'00000{i}', 'content': f'message {i}'} for i in range(1, 6)]
+            letta.action_ingest({**run, 'scenario': {'steps': steps}})
+            result = letta.action_retrieve({**run, 'prompt': 'launch', 'topK': 8})
+            uploads = [len(body['passages']) for path, body in calls if path.endswith('/passages/batch')]
+            self.assertEqual(uploads, [2, 2, 1])
+            self.assertEqual([item['id'] for item in result['items']], ['000001'])
+            self.assertEqual(letta.read_state('dolphin-x-morgan')['passages'], [])
+            letta.action_reset(run)
+            self.assertNotEqual(letta.action_setup(run), first)
+        server.shutdown()
+
+    def test_dolphin_retrieval_replay_scores_rankings_by_complete_retrieval(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('replay', ROOT / 'scripts/replay-dolphin-retrieval.py')
+        replay = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(replay)
+        self.assertEqual(replay.rrf([['a', 'b', 'c'], ['c', 'd']], limit=3), ['c', 'a', 'b'])  # b and d tie; first seen wins
+        self.assertEqual(replay.interleave(['a', 'b', 'c'], ['b', 'x', 'y'], 2, 4), ['a', 'b', 'x', 'y'])
+        rows = {'alex/001': {'need': ['000001', '000002'], 'fts': ['000001', '000002'], 'lobu': ['000002', '000009']},
+                'alex/002': {'need': ['000003'], 'fts': ['000004'], 'lobu': ['000003']},
+                'alex/003': {'need': [], 'fts': [], 'lobu': []}}
+        result = replay.score(rows)
+        self.assertEqual(result['fts top 8'], {'all_needed_retrieved': 1, 'tests': 2, 'mean_recall': 0.5})
+        self.assertEqual(result['lobu top 8'], {'all_needed_retrieved': 1, 'tests': 2, 'mean_recall': 0.75})
+        self.assertEqual(result['fts 8 + lobu 8']['all_needed_retrieved'], 2)
+
+    def test_dolphin_comparison_pools_runs_and_matches_tests(self):
+        script = ROOT / 'scripts/compare-dolphin-published.py'
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+
+            def run(name, persona, results):
+                grades = root / name / 'grades' / persona
+                grades.mkdir(parents=True)
+                for test_id, passed in results.items():
+                    (grades / f'{test_id}.json').write_text(json.dumps({'checks': [{'passed': passed}]}))
+                return str(root / name)
+
+            published = root / 'up/results/hermes/x/builtin'
+            for persona, tests in {'morgan': {'001': False, '019': True}, 'alex': {'005': True}}.items():
+                (published / persona).mkdir(parents=True)
+                (published / persona / 'tests.json').write_text(
+                    json.dumps({'tests': [{'id': k, 'passed': v} for k, v in tests.items()]}))
+            morgan, alex = run('bm', 'morgan', {'001': True, '019': True}), run('ba', 'alex', {'005': False})
+            lobu = run('lm', 'morgan', {'001': True, '019': False})
+            result = json.loads(subprocess.check_output([sys.executable, str(script), '--run', morgan, '--run', alex,
+                '--upstream', str(root / 'up'), '--published', 'hermes/x/builtin']))
+            self.assertEqual((result['tests'], result['local_passed'], result['published_passed']), (3, 2, 2))
+            self.assertEqual((result['only_local'], result['only_published']), (['morgan/001'], ['alex/005']))
+            result = json.loads(subprocess.check_output([sys.executable, str(script), '--run', lobu,
+                '--against-run', morgan, '--against-run', alex]))
+            self.assertEqual((result['tests'], result['run_passed'], result['only_against']), (2, 1, ['morgan/019']))
+
+    def test_dolphin_summary_counts_only_repeated_agent_failures_as_failed(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('summarize', ROOT / 'scripts/summarize-dolphin-sol.py')
+        summary = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(summary)
+        with tempfile.TemporaryDirectory() as raw:
+            capture, grades = Path(raw) / 'capture', Path(raw) / 'grades'
+            run = {'release': 'r', 'configuration': {'adapter': {
+                'adapter': 'fts', 'top_k': 8, 'runtime': {'model': 'opencode-go/deepseek-v4.1-flash'}}}}
+            for path, value in {
+                capture / 'run.json': run,
+                grades / 'grade-run.json': {'model': summary.MODEL, 'release': 'r', 'runSha256': summary.digest(run)},
+                capture / 'tests/alex/001.json': {'row': {'persona': 'alex', 'test_id': '001'}},
+                grades / 'grades/alex/001.json': {'checks': [{'passed': True}], 'settings': {}},
+                capture / 'store/usage/tests/alex/002.json': {'status': 'failed', 'failed_attempts': [{}, {}, {}]},
+                capture / 'store/usage/tests/alex/003.json': {'status': 'failed', 'failed_attempts': [{}, {}]},
+                capture / 'store/usage/tests/alex/001.json': {'status': 'completed'},
+            }.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(value))
+            row = summary.summarize(capture, grades)
+            self.assertEqual(row['verdicts'], {'alex/001': True, 'alex/002': False})
+            self.assertEqual((row['answered'], row['agentFailures'], row['passed']), (1, ['alex/002'], 1))
+            # Attempts archived by a reconciliation count toward the three.
+            (capture / 'store/usage/tests/alex/003.json').write_text(json.dumps(
+                {'status': 'inflight', 'failed_attempts': [{}]}))
+            (capture / 'store/reconciled/tests/alex').mkdir(parents=True)
+            (capture / 'store/reconciled/tests/alex/003-1.json').write_text(json.dumps(
+                {'record': {'status': 'inflight', 'failed_attempts': [{}, {}]}}))
+            self.assertEqual(summary.summarize(capture, grades)['agentFailures'], ['alex/002', 'alex/003'])
+
+    def test_dolphin_reconcile_retries_only_uncertain_attempts(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('reconcile', ROOT / 'scripts/reconcile-dolphin-attempts.py')
+        reconcile = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reconcile)
+        with tempfile.TemporaryDirectory() as raw:
+            run = Path(raw)
+            files = {
+                'run.json': {},
+                'tests/alex/001.inflight': {}, 'tests/alex/002.inflight': {}, 'tests/alex/003.inflight': {},
+                'store/usage/tests/alex/002.json': {'status': 'failed', 'failed_attempts': [{}, {}, {}]},
+                'store/usage/tests/alex/003.json': {'status': 'inflight', 'failed_attempts': [
+                    {'cost_usd': 0.002, 'capture_dir': 'a'}, {'cost_usd': None, 'capture_dir': 'b'}]},
+            }
+            for name, value in files.items():
+                (run / name).parent.mkdir(parents=True, exist_ok=True)
+                (run / name).write_text(json.dumps(value))
+            actions = reconcile.plan(run)
+            self.assertEqual([(a['test'], a['action']) for a in actions],
+                             [('alex/001', 'retry'), ('alex/002', 'keep-failed'), ('alex/003', 'retry')])
+            reconcile.apply(actions, 'now')
+            self.assertEqual(sorted(p.name for p in (run / 'tests/alex').iterdir()), ['002.inflight'])
+            self.assertFalse((run / 'store/usage/tests/alex/003.json').exists())
+            archived = json.loads((run / 'store/reconciled/tests/alex/003-1.json').read_text())
+            self.assertEqual((archived['known_cost_usd'], archived['unknown_cost_attempts']), (0.002, ['b']))
+
+    def test_dolphin_summary_reads_grades_written_by_a_product_answer_run(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('summarize', ROOT / 'scripts/summarize-dolphin-sol.py')
+        summary = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(summary)
+        with tempfile.TemporaryDirectory() as raw:
+            capture = Path(raw)
+            run = {'release': 'r', 'configuration': {'adapter': {
+                'adapter': 'benchmark-letta-v1', 'product': 'letta', 'product_version': '0.16.8', 'top_k': 8,
+                'runtime': {'model': 'opencode-go/deepseek-v4.1-flash'}}}}
+            judged = {'passed': True, 'messages': [{'role': 'user', 'content': 'grade'}]}
+            for path, value in {
+                capture / 'run.json': run,
+                capture / 'checkpoints/alex.json': {'run_id': 'x', 'product': 'letta', 'messages': 5011},
+                capture / 'tests/alex/001.json': {'row': {'persona': 'alex', 'test_id': '001'}},
+                capture / 'grades/alex/001.json': {'checks': [judged], 'settings': {'model': summary.MODEL}},
+            }.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(value))
+            row = summary.summarize(capture, capture)
+            self.assertEqual((row['product'], row['historiesByPersona'], row['verdicts']),
+                             ('letta', {'alex': 5011}, {'alex/001': True}))
+            (capture / 'grades/alex/001.json').write_text(json.dumps(
+                {'checks': [judged], 'settings': {'model': 'another-judge'}}))
+            with self.assertRaises(ValueError):
+                summary.summarize(capture, capture)
+
+    def test_dolphin_launcher_process_workers_isolate_global_state_and_report_failures(self):
+        import importlib.util
+        import time
+        spec = importlib.util.spec_from_file_location('run_dolphin_full', ROOT / 'scripts/run-dolphin-full.py')
+        launcher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(launcher)
+        with tempfile.TemporaryDirectory() as raw:
+            out = Path(raw)
+
+            def job(name):
+                # Like upstream's Hermes adapter: set process-wide state, wait, then read it back.
+                os.environ['BENCH_TEST_HOME'] = name
+                time.sleep(0.3)
+                (out / name).write_text(os.environ['BENCH_TEST_HOME'])
+
+            launcher.run_parallel([(job, f'job{i}') for i in range(6)], workers=3, processes=True)
+            self.assertEqual({p.name: p.read_text() for p in out.iterdir()}, {f'job{i}': f'job{i}' for i in range(6)})
+            self.assertNotIn('BENCH_TEST_HOME', os.environ)
+
+            def failing(name):
+                if name == 'bad':
+                    raise RuntimeError('turn failed')
+                (out / name).write_text('ok')
+
+            with self.assertRaisesRegex(ValueError, r"1 job\(s\) failed; first: RuntimeError\('turn failed'\)"):
+                launcher.run_parallel([(failing, 'bad'), (failing, 'good')], workers=2, processes=True)
+            self.assertEqual((out / 'good').read_text(), 'ok')
+
+    def test_dolphin_launcher_accepts_only_the_recorded_upstream_patch(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('run_dolphin_full', ROOT / 'scripts/run-dolphin-full.py')
+        launcher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(launcher)
+
+        def git(*args):
+            return subprocess.run(['git', '-C', str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+        with tempfile.TemporaryDirectory() as raw:
+            repo = Path(raw) / 'upstream'
+            repo.mkdir()
+            git('init', '-q')
+            git('config', 'user.email', 'test@example.invalid')
+            git('config', 'user.name', 'Test')
+            (repo / 'runner.py').write_text('print("upstream")\n')
+            git('add', '.')
+            git('commit', '-qm', 'pinned')
+            launcher.PIN = git('rev-parse', 'HEAD')
+            launcher.check_upstream(repo)
+            (repo / 'runner.py').write_text('print("patched")\n')
+            (repo / 'adapter.py').write_text('ADAPTER = 1\n')
+            git('add', '-N', 'adapter.py')
+            patch = Path(raw) / 'recorded.patch'
+            patch.write_text(git('diff', 'HEAD') + '\n')
+            with self.assertRaisesRegex(ValueError, 'uncommitted'):
+                launcher.check_upstream(repo, patch)
+            git('add', '.')
+            git('commit', '-qm', 'recorded patch')
+            launcher.check_upstream(repo, patch)
+            with self.assertRaisesRegex(ValueError, 'tested revision'):
+                launcher.check_upstream(repo)
+            other = Path(raw) / 'other.patch'
+            other.write_text(patch.read_text().replace('ADAPTER = 1', 'ADAPTER = 2'))
+            with self.assertRaisesRegex(ValueError, 'does not match'):
+                launcher.check_upstream(repo, other)
+            (repo / 'extra.py').write_text('EXTRA = 1\n')
+            git('add', '.')
+            git('commit', '-qm', 'unrecorded change')
+            with self.assertRaisesRegex(ValueError, 'on top of the pinned'):
+                launcher.check_upstream(repo, patch)
 
 
     def test_dolphin_summary_counts_only_repeated_agent_failures_as_failed(self):

@@ -1,0 +1,67 @@
+# DolphinBench Hermes runs on the ChatGPT subscription (local reproduction, not
+# an official submission). One pod holds the controller, the run data and its
+# own Docker daemon, so upstream's per-turn agent containers work unchanged:
+# the agent never sees the controller's files, test answers or credentials.
+# Setup and commands: deploy/dolphinbench-hermes/README.md.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: memory-benchmark
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dolphinbench-data
+  namespace: memory-benchmark
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: lobu-local-retain
+  resources:
+    requests:
+      storage: 80Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dolphinbench-runner
+  namespace: memory-benchmark
+  labels:
+    app.kubernetes.io/name: dolphinbench-runner
+spec:
+  restartPolicy: Always
+  terminationGracePeriodSeconds: 60
+  containers:
+    - name: runner
+      image: python:3.11-bookworm
+      # dockerd runs inside this container, which needs privileged mode.
+      securityContext:
+        privileged: true
+      command: ["/bin/bash", "-c"]
+      args:
+        - |
+          set -e
+          apt-get -qq update >/dev/null
+          DEBIAN_FRONTEND=noninteractive apt-get -qq install -y --no-install-recommends \
+            docker.io git curl ca-certificates xz-utils tini >/dev/null
+          mkdir -p /data/docker
+          dockerd --data-root /data/docker --host unix:///var/run/docker.sock >/data/dockerd.log 2>&1 &
+          exec tini -- sleep infinity
+      env:
+        - name: TMPDIR
+          value: /data/tmp
+      resources:
+        # Agent turns mostly wait on the model; keep the request small so this
+        # pod never displaces production workloads on the node.
+        requests:
+          cpu: 500m
+          memory: 3Gi
+        limits:
+          cpu: "6"
+          memory: 24Gi
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: dolphinbench-data
