@@ -57,7 +57,7 @@ In Lobu 27.0.0, `until` extends a datetime to the end of that day. For each of t
 
 The 500K and 1M tiers each have 35 conversations and 700 questions, 70 per category. Lobu's loads hold 38,058 turns at 500K and 74,630 at 1M. The install, the recall (50 results, 8,000 tokens) and past.dev's question times are the same as above. past.dev asks 66 of the 500K knowledge-update questions and 65 of the 1M ones before the end of the conversation, and the `until` bound in Lobu 27.0.0 has the same end-of-day widening for them.
 
-These rows answer and judge through the ChatGPT subscription (`--llm codex`), while past.dev's published runs use OpenRouter. At 100K, the subscription scored 1.00 point below OpenRouter with the same recall (p = 0.16). That is about a fifth of the gaps below, so the transport alone does not explain them.
+These rows answer and judge through the ChatGPT subscription (`--llm codex`), while past.dev's published runs use OpenRouter. At 100K, the subscription scored 1.00 point below OpenRouter with the same recall (p = 0.16). That effect was not measured at 500K or 1M, so this section cannot say how much of the gap below comes from the transport.
 
 | Tier | past.dev (published) | Lobu 27.0.0 | Difference | past.dev higher | Lobu higher | p |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -164,7 +164,7 @@ python integrations/beam_lobu.py --upstream /path/to/pastdev-benchmarks/beam \
 - Omit `--as-of past` to ask every question at the end of its conversation.
 - Use `--memory fts` for the control.
 - Add `--llm codex` to answer and judge through a ChatGPT subscription.
-- Use `--split 500k` or `--split 1m` for the larger tiers, with past.dev's `results/500k` or `results/1m` as the reference when building their per-question files.
+- Use `--split 500k` or `--split 1m` for the larger tiers, each with its own `--output` directory (a directory keeps its load's ledger and scope tag), and past.dev's `results/500k` or `results/1m` as the reference when building their per-question files.
 - Add `--facts` to write fact memories, and `--always-guidance` to read guidance first.
 - Use `--memory agent` for the built-in agent memory rows. Add `--agent-recall expand --recall-budget 2000` (or `8000`) for the expanded recall. To recall over full turns, copy the `ledger` directory of an existing `--memory lobu` load into the output directory and pass that load's `--scope-tag`.
 
