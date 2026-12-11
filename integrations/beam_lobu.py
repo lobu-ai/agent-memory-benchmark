@@ -14,7 +14,9 @@ differ:
 
 - write: each turn is one append-only Lobu event (public save_memory) in a
   conversation-private agent scope, with an idempotency key, its author, and the
-  turn's timestamp as occurred_at;
+  turn's time as occurred_at (stored_time: past.dev spaces a conversation's turns
+  one microsecond apart, Lobu keeps milliseconds, so they are one millisecond
+  apart here, in the same order and on the same day);
 - wait: every event has a completed public indexing receipt (adapters/lobu_ready);
 - recall: one public read_knowledge search with the question (the same hybrid
   ranking search_memory returns), then exact read_knowledge expansion by id,
@@ -63,7 +65,8 @@ By default every question is asked over the whole conversation (BEAM's own
 protocol). past.dev asks knowledge_update questions as of the update turn
 instead; the summary counts those questions. `--as-of past` asks each question
 at past.dev's moment through the memory's own date bound: read_knowledge
-`until` for Lobu, an occurred_at bound for the control.
+`until` for Lobu, an occurred_at bound for the control. The moment is the time of
+the turn past.dev asks at, mapped by stored_time like every turn.
 
     python integrations/beam_lobu.py --upstream ../pastdev-benchmarks/beam \
         --base-url http://localhost:8941 --split 100k
@@ -90,10 +93,11 @@ sys.path.insert(0, str(ROOT))
 
 from adapters.lobu_ready import wait_indexed  # noqa: E402
 from integrations.beam_facts import FactWriter  # noqa: E402
+from integrations.beam_time import stored_iso, stored_time  # noqa: E402
 from integrations import beam_usage, codex_llm  # noqa: E402
 from integrations.event_store import EventStore  # noqa: E402
 
-HARNESS_VERSION = "beam-lobu-1"
+HARNESS_VERSION = "beam-lobu-2"
 UPSTREAM_MODULES = ("dataset.py", "exabase_prompts.py", "llm.py", "scoring.py", "log.py")
 EVIDENCE_TOKENS = 8_000  # past_api.RECALL_MAX_TOKENS
 SEARCH_LIMIT = 50  # search_memory's content_limit ceiling (past.dev asks for up to 100)
@@ -205,6 +209,13 @@ class Lobu:
 
 # --- the run ----------------------------------------------------------------------------------
 
+def resumed_at(row: dict, message) -> None:
+    """A ledger row is resumed only if it stored the turn at the time this harness stores it."""
+    if row["args"]["occurred_at"] != stored_iso(message.timestamp):
+        raise RuntimeError(f"ledger row for {message.message_id} stores occurred_at {row['args']['occurred_at']}, "
+                           f"not {stored_iso(message.timestamp)}: it is an older load; ingest a fresh one")
+
+
 def log(message: str, conversation: str | None = None) -> None:
     stamp = datetime.now().strftime("%H:%M:%S")
     print(f"{stamp} {'[' + conversation + '] ' if conversation else ''}{message}", flush=True)
@@ -256,10 +267,9 @@ class Run:
             path.unlink()  # a cut-off control load is rebuilt, never appended to
         store = self.fts_store(conversation.id, readonly=False)
         for message in conversation.messages:
-            # Millisecond precision, as Lobu returns occurred_at, so only ranking differs.
-            occurred = message.timestamp.astimezone(timezone.utc).isoformat(timespec="milliseconds")
+            # The time Lobu stores, so only ranking differs.
             store.append(message.message_id, message.content, {
-                "occurred_at": occurred.replace("+00:00", "Z"), "source_id": message.message_id,
+                "occurred_at": stored_iso(message.timestamp), "source_id": message.message_id,
                 "role": message.role, "author": message.author})
         log(f"{len(conversation.messages)} turns written to the FTS control", conversation.id)
         return []
@@ -282,13 +292,14 @@ class Run:
             for message in conversation.messages:
                 if message.message_id in done:
                     row = done[message.message_id]
+                    resumed_at(row, message)
                     writes.append((row["args"], row["event_id"]))
                     continue
                 args = {
                     "content": message.content,
                     "author": message.author,
                     "semantic_type": "note",
-                    "occurred_at": self.dataset.utc_iso(message.timestamp),
+                    "occurred_at": stored_iso(message.timestamp),
                     "metadata": {"agent_id": scope, "source_id": message.message_id, "role": message.role,
                                  "author": message.author, "speaker": message.author,
                                  "session_id": message.session_id, "label": conversation.title},
@@ -323,6 +334,7 @@ class Run:
                 prompt, user = user, None
                 if message.message_id in done:
                     row = done[message.message_id]
+                    resumed_at(row, message)
                     writes.append((row["args"], row["event_id"]))
                     continue
                 args = {
@@ -337,7 +349,7 @@ class Run:
                     # The server sets metadata.agent_id from the agent's session; this replay
                     # has none, so it names the scope the same way.
                     "metadata": {"agent_id": scope, "source_id": message.message_id},
-                    "occurred_at": self.dataset.utc_iso(message.timestamp),
+                    "occurred_at": stored_iso(message.timestamp),
                     "idempotency_key": hashlib.sha256(f"{scope}:agent:{message.message_id}".encode()).hexdigest(),
                 }
                 saved = self.lobu.call("save_memory", args)
@@ -366,7 +378,7 @@ class Run:
         return [items[key] for key in sorted(scores, key=lambda key: -scores[key])]
 
     def until(self, question) -> str | None:
-        return question.as_of if self.args.as_of == "past" else None
+        return stored_iso(question.as_of) if self.args.as_of == "past" else None
 
     def fts_items(self, conversation, question) -> list[dict]:
         rows = self.fts_store(conversation.id).search(question.text, 1000, mode="fts")
@@ -596,6 +608,12 @@ def main() -> None:
     if args.conversations:
         rows = rows[:args.conversations]
     conversations = [dataset.build_conversation(row) for row in rows]
+    for conversation in conversations:
+        turns = conversation.messages
+        if ([m.message_id for m in sorted(turns, key=lambda m: m.timestamp)]
+                != [m.message_id for m in sorted(turns, key=lambda m: stored_time(m.timestamp))]
+                or any(stored_time(m.timestamp).date() != m.timestamp.date() for m in turns)):
+            raise SystemExit(f"conversation {conversation.id}: millisecond turn times would reorder it or move a day")
     scored = {row["conversationId"] for row in run.saved_rows()}
     pending = [c for c in conversations if c.id not in scored]
     log(f"BEAM {args.split} (revision {revision[:12]}), scope tag {run.tag}: {len(conversations)} conversations, "
