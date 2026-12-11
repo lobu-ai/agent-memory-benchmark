@@ -620,11 +620,43 @@ class IntegrationTests(unittest.TestCase):
         items = run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
         self.assertEqual([i['eventId'] for i in items], [5, 3])
         self.assertEqual((items[0]['kind'], items[1]['role']), ('fact', 'user'))
-        self.assertEqual((calls[0]['until'], calls[0]['agent_id']), ('2024-04-05T12:00:00Z', 'beam-100k-t-7'))
+        self.assertEqual((calls[0]['until'], calls[0]['agent_id']), ('2024-04-05T12:00:00.000Z', 'beam-100k-t-7'))
         self.assertEqual(calls[1]['content_ids'], [5, 3])
         foreign = True
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
+
+    def test_beam_turns_are_stored_a_millisecond_apart_and_asked_at_their_turn(self):
+        from datetime import datetime, timedelta, timezone
+        from types import SimpleNamespace
+        from integrations.beam_lobu import Run
+        # past.dev's dataset: the n-th turn is n microseconds after its day.
+        day = datetime(2024, 4, 5, 12, tzinfo=timezone.utc)
+        turns = [SimpleNamespace(message_id=f't{n}', role='user', author='Ann', content=f'budget turn {n}',
+                                 session_id='s0', timestamp=day + timedelta(microseconds=n)) for n in range(3)]
+        conversation = SimpleNamespace(id='7', title='c', messages=turns)
+        asked = SimpleNamespace(text='budget', as_of='2024-04-05T12:00:00.000001Z')  # right after t1
+        saves = []
+        def call(tool, args):
+            saves.append(args)
+            return {'id': len(saves)}
+        with tempfile.TemporaryDirectory() as raw:
+            run = Run.__new__(Run)
+            run.args, run.tag = SimpleNamespace(split='100k', memory='lobu', as_of='past'), 't'
+            run.lobu, run.ledger_dir, run.fts_dir = SimpleNamespace(call=call), Path(raw), Path(raw)
+            run.ingest(conversation)
+            self.assertEqual([a['occurred_at'] for a in saves],
+                             ['2024-04-05T12:00:00.000Z', '2024-04-05T12:00:00.001Z', '2024-04-05T12:00:00.002Z'])
+            self.assertEqual(run.until(asked), '2024-04-05T12:00:00.001Z')
+            run.ingest_fts(conversation)
+            self.assertEqual(sorted(i['sourceId'] for i in run.fts_items(conversation, asked)), ['t0', 't1'])
+            # A ledger from a load that stored other times is not resumed into this one.
+            ledger = run.ledger('7')
+            rows = [json.loads(line) for line in ledger.read_text().splitlines()]
+            rows[2]['args']['occurred_at'] = '2024-04-05T12:00:00.000Z'
+            ledger.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+            with self.assertRaisesRegex(RuntimeError, 'older load'):
+                run.ingest(conversation)
 
     def test_beam_agent_replay_captures_answered_turns_and_recalls_with_the_plugin_search(self):
         from datetime import datetime, timezone
@@ -661,7 +693,7 @@ class IntegrationTests(unittest.TestCase):
             self.assertNotIn('first', content)
             self.assertIn('Assistant (generated response, not user assertions): "reply"', content)
             self.assertEqual((saves[0]['semantic_type'], saves[0]['metadata']['agent_id'], saves[0]['occurred_at']),
-                             ('observation', 'beam-100k-t-7', '2024-03-03T00:00:00Z'))
+                             ('observation', 'beam-100k-t-7', '2024-03-03T00:00:00.000Z'))
             self.assertEqual([event for _, event in run.ingest(conversation)], [101])
             self.assertEqual(len(saves), 1)  # a resumed replay reads the ledger instead of writing again
             recalled = run.recall(conversation, SimpleNamespace(text='q'))

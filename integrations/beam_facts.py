@@ -24,6 +24,7 @@ import json
 from pathlib import Path
 
 from integrations import beam_usage
+from integrations.beam_time import stored_iso
 
 KINDS = ("fact", "event", "preference", "decision", "guidance")
 WINDOW_TOKENS = 6_000
@@ -164,7 +165,7 @@ class FactWriter:
                     "content": text,
                     "author": source.author,
                     "semantic_type": memory["kind"],
-                    "occurred_at": self.run.dataset.utc_iso(source.timestamp),
+                    "occurred_at": stored_iso(source.timestamp),
                     "parent_event_id": self.turn_events[source.message_id],
                     "metadata": {"agent_id": self.scope, "source_id": source.message_id, "memory_id": memory_id,
                                  "kind": memory["kind"], "author": source.author},
