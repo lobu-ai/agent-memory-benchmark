@@ -134,7 +134,7 @@ run_container locomo-ollama "$OLLAMA_IMAGE" \
 wait_http "http://127.0.0.1:$OLLAMA_PORT/api/version" 60
 if ! docker exec locomo-ollama ollama list | grep -q "^$LETTA_EMBEDDING"; then
   log "pulling $LETTA_EMBEDDING into Ollama"
-  docker exec locomo-ollama ollama pull "$LETTA_EMBEDDING" >/dev/null
+  docker exec locomo-ollama ollama pull "$LETTA_EMBEDDING" >/dev/null 2>&1
 fi
 
 run_container locomo-hindsight "$HINDSIGHT_IMAGE" \

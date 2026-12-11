@@ -70,6 +70,11 @@ product a user actually gets.
   (`adapters/mem0_local_adapter.py`); recall jumped from ~0% to ~67% on the first
   oracle-10 scenario. Lesson: a near-0 score for an established system is a
   red flag for an integration bug, not a measurement — trace before publishing.
+  mem0 2.x reversed this: its Chroma store reports a similarity,
+  `1 / (1 + distance)`, and its ranker returns hits best-first, so the
+  ascending sort would again keep the least relevant memories. For 2.2.1 the
+  adapter keeps mem0's own order. With Chroma, mem0 2.x scores semantically
+  only: its BM25 keyword boost needs a store with keyword search.
 - **Letta — hard-blocked on this machine**: self-host is a Docker image and no
   container runtime (Docker/OrbStack/Colima) is installed. (Zep is excluded
   entirely: it is cloud-only and can't be run locally, so it is out of scope for
