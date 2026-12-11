@@ -9,15 +9,18 @@ call, so scores from this transport are comparable with each other, not with
 past.dev's direct OpenRouter calls.
 
 A call that keeps failing (a usage limit, a lost login) stops the run instead of
-scoring the question 0; a stopped run resumes per conversation.
+scoring the question 0; a stopped run resumes per conversation. A reply that keeps
+reaching for a tool fails only its own question, which upstream scores 0 and
+counts; its events are kept under $BEAM_CODEX_DEBUG_DIR (default: the temp dir).
 """
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, gettempdir
 
 MODEL = "gpt-5.6-luna"
 REASONING_EFFORT = "none"
@@ -34,6 +37,10 @@ _slots: dict[int, asyncio.Semaphore] = {}  # one per event loop
 class CodexStop(RuntimeError):
     """The subscription refused repeatedly: the setup is wrong or exhausted, not this question."""
     status = 402
+
+
+class CodexToolUse(RuntimeError):
+    """The model answered this prompt with a tool call instead of text: a failure of this call only."""
 
 
 def stops_the_run(error: BaseException) -> bool:
@@ -63,18 +70,24 @@ async def _exec_once(prompt: str, schema: dict | None) -> str:
             stderr=asyncio.subprocess.PIPE)
         try:
             stdout, stderr = await asyncio.wait_for(process.communicate(prompt.encode()), TIMEOUT_SECONDS)
-        except asyncio.TimeoutError:
-            process.kill()
-            await process.wait()
-            raise RuntimeError("codex exec timed out")
+        except BaseException as error:  # a timeout, or a sibling's failure cancelling this call
+            if process.returncode is None:
+                process.kill()
+            if isinstance(error, asyncio.TimeoutError):
+                raise RuntimeError("codex exec timed out") from None
+            raise
     events = [json.loads(line) for line in stdout.decode().splitlines() if line.strip().startswith("{")]
     if process.returncode or not any(event.get("type") == "turn.completed" for event in events):
         failure = next((event.get("error", {}).get("message") for event in reversed(events)
                         if event.get("type") == "turn.failed"), None)
         raise RuntimeError(f"codex exec failed ({process.returncode}): {failure or stderr.decode()[-300:]}")
     items = [event["item"] for event in events if event.get("type") == "item.completed"]
-    if any(item.get("type") not in ("reasoning", "agent_message") for item in items):
-        raise RuntimeError("codex exec used a tool")
+    tools = sorted({item.get("type") for item in items} - {"reasoning", "agent_message"})
+    if tools:
+        debug = Path(os.environ.get("BEAM_CODEX_DEBUG_DIR", gettempdir()))
+        path = debug / f"beam-codex-tool-{hashlib.sha256(prompt.encode()).hexdigest()[:12]}.json"
+        path.write_text(json.dumps({"prompt": prompt, "schema": schema, "events": events}, indent=1))
+        raise CodexToolUse(f"codex exec used a tool ({', '.join(map(str, tools))}); events in {path}")
     messages = [item["text"] for item in items if item.get("type") == "agent_message"]
     if len(messages) != 1 or not messages[0].strip():
         raise RuntimeError("codex exec did not return exactly one reply")
@@ -92,6 +105,8 @@ async def _exec(prompt: str, schema: dict | None) -> str:
                 last = error
                 if delay is not None:
                     await asyncio.sleep(delay)
+        if isinstance(last, CodexToolUse):
+            raise last
         raise CodexStop(str(last)[:500])
 
 

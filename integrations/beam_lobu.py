@@ -490,7 +490,10 @@ async def score_all(run: Run, conversations: list) -> None:
             started = time.monotonic()
             questions = [q for q in conversation.questions
                          if not run.args.categories or q.category in run.args.categories]
-            rows = await asyncio.gather(*(run.answer(conversation, q, recall_slots) for q in questions))
+            # A task group, not gather: a run-stopping failure cancels the other questions too.
+            async with asyncio.TaskGroup() as group:
+                tasks = [group.create_task(run.answer(conversation, q, recall_slots)) for q in questions]
+            rows = [task.result() for task in tasks]
             async with lock:
                 with run.results.open("a", encoding="utf-8") as stream:
                     stream.write("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
