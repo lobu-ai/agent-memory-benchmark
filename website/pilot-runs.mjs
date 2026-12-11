@@ -85,7 +85,7 @@ export function loadFullDolphinRun() {
     : "";
   return {
     suiteId: DOLPHIN_FULL_SUITE_ID,
-    suiteLabel: "DolphinBench full test set",
+    suiteLabel: "DolphinBench one-search replay",
     answererModel: ANSWERER,
     judge: SOL,
     selfJudged: false,
@@ -95,7 +95,7 @@ export function loadFullDolphinRun() {
     generatedAtMs: Date.parse(result.created),
     trials: 1,
     topK: 8,
-    scope: "All 600 tests across Morgan, Alex, and Riley. Each system searched the same 13,539 raw history events. ChatGPT Sol applies the upstream rubrics as a substitute judge." + failureNote,
+    scope: "All 600 tests across Morgan, Alex, and Riley, answered from one search with no agent loop: each system searched the same 13,539 raw history events once and the answering model saw the top 8 results. Lobu's row predates its rarity-weighted keyword rank, which the DolphinBench agent runs include. ChatGPT Sol applies the upstream rubrics as a substitute judge." + failureNote,
     reportUrl: SOL_REPORT + "#dolphinbench",
     reproduceUrl: SOL_REPORT + "#reproduce",
     verdictsUrl: EVIDENCE + file,
