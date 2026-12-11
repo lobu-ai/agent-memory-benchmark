@@ -1,6 +1,6 @@
 # BEAM 100K: Lobu 27 against past.dev
 
-[BEAM](https://huggingface.co/datasets/Mohammadta/BEAM) tests long-term memory over long chats between a user and an assistant. This report covers its 100K tier: 20 conversations of about 100,000 tokens each, 5,732 turns, and 400 questions in ten categories. Larger tiers (500K, 1M and 10M tokens per conversation) are not covered here.
+[BEAM](https://huggingface.co/datasets/Mohammadta/BEAM) tests long-term memory over long chats between a user and an assistant. This report covers its 100K tier: 20 conversations of about 100,000 tokens each, 5,732 turns, and 400 questions in ten categories. [Larger tiers](#larger-tiers-500k-and-1m) adds past.dev's comparison at 500K and 1M tokens per conversation. The 10M tier is not covered.
 
 past.dev publishes its BEAM harness and per-question results in [pastdotdev/benchmarks](https://github.com/pastdotdev/benchmarks/tree/main/beam). These runs import that harness unchanged from commit `b3971de` (dataset loading, ExaBase's answer and judge prompts, the model client and the scoring) and replace only the memory system. The runner is [integrations/beam_lobu.py](../integrations/beam_lobu.py). Each `summary.json` records the SHA-256 digest of every imported file, so a reader can check that the scoring matched past.dev's.
 
@@ -53,6 +53,36 @@ The question time matters most for knowledge updates. Asked at the end of the co
 
 In Lobu 27.0.0, `until` extends a datetime to the end of that day. For each of the 39 questions, the read could include between 1 and 12 later turns from the same day. [lobu#5438](https://github.com/lobu-ai/lobu/pull/5438) makes the bound exact. These 39 questions will be rerun on a release that includes it.
 
+## Larger tiers: 500K and 1M
+
+The 500K and 1M tiers each have 35 conversations and 700 questions, 70 per category. Lobu's loads hold 38,058 turns at 500K and 74,630 at 1M. The install, the recall (50 results, 8,000 tokens) and past.dev's question times are the same as above. past.dev asks 66 of the 500K knowledge-update questions and 65 of the 1M ones before the end of the conversation, and the `until` bound in Lobu 27.0.0 has the same end-of-day widening for them.
+
+These rows answer and judge through the ChatGPT subscription (`--llm codex`), while past.dev's published runs use OpenRouter. At 100K, the subscription scored 1.00 point below OpenRouter with the same recall (p = 0.16). That effect was not measured at 500K or 1M, so this section cannot say how much of the gap below comes from the transport.
+
+| Tier | past.dev (published) | Lobu 27.0.0 | Difference | past.dev higher | Lobu higher | p |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 500K | 89.63% | 84.95% | -4.68 | 119 | 26 | 2e-9 |
+| 1M | 90.65% | 85.17% | -5.48 | 151 | 32 | 9e-14 |
+
+"past.dev higher" and "Lobu higher" count questions; p is the same two-sided Wilcoxon signed-rank test as above. No answer or verdict failed in either run.
+
+| Category | past.dev 500K | Lobu 500K | past.dev 1M | Lobu 1M |
+| --- | ---: | ---: | ---: | ---: |
+| Abstention | 92.14 | 93.57 | 97.14 | 95.71 |
+| Contradiction resolution | 78.57 | 69.64 | 75.36 | 64.82 |
+| Event ordering | 100.00 | 100.00 | 99.81 | 99.07 |
+| Information extraction | 86.32 | 73.23 | 83.98 | 69.89 |
+| Instruction following | 92.02 | 85.36 | 96.43 | 86.01 |
+| Knowledge update | 86.07 | 85.83 | 85.71 | 85.71 |
+| Multi-session reasoning | 71.39 | 56.75 | 72.82 | 65.62 |
+| Preference following | 99.05 | 98.10 | 98.87 | 97.02 |
+| Summarization | 97.25 | 94.12 | 99.60 | 96.80 |
+| Temporal reasoning | 93.45 | 92.86 | 96.79 | 91.07 |
+
+The gap sits where it does at 100K: information extraction (13.1 points at 500K, 14.1 at 1M) and contradiction resolution (8.9 and 10.5). Multi-session reasoning (14.6 and 7.2) and instruction following (6.7 and 10.4) widen at the larger tiers. Knowledge update matches past.dev at both.
+
+The per-question scores are in [beam-500k.json](beam-500k.json) and [beam-1m.json](beam-1m.json).
+
 ## Fact memories and standing guidance
 
 These rows send the same model's answer, judge and extraction calls through a ChatGPT subscription (`codex exec`, `--llm codex`) rather than OpenRouter. Compare them with each other, not with the table above.
@@ -101,7 +131,7 @@ The other five categories stay within 2.5 points. The [DolphinBench agent runs](
 
 ## Token use and cost
 
-Every row in this report was run before the runner recorded token use. Their token use and cost are not recorded, and this report does not estimate them.
+Every row in this report, including the 500K and 1M rows, was run before the runner recorded token use. Their token use and cost are not recorded, and this report does not estimate them.
 
 Runs from now on write one line per model call to `usage.jsonl` in the run's directory. Each line has the call's kind (answer, judge or fact extraction), its transport, the model, the conversation and question (or extraction window), and the input, cached input, output and reasoning tokens the transport reported. A call that came back without usage is marked as missing, not guessed. `summary.json` totals the calls per kind.
 
@@ -134,6 +164,7 @@ python integrations/beam_lobu.py --upstream /path/to/pastdev-benchmarks/beam \
 - Omit `--as-of past` to ask every question at the end of its conversation.
 - Use `--memory fts` for the control.
 - Add `--llm codex` to answer and judge through a ChatGPT subscription.
+- Use `--split 500k` or `--split 1m` for the larger tiers, each with its own `--output` directory (a directory keeps its load's ledger and scope tag), and past.dev's `results/500k` or `results/1m` as the reference when building their per-question files.
 - Add `--facts` to write fact memories, and `--always-guidance` to read guidance first.
 - Use `--memory agent` for the built-in agent memory rows. Add `--agent-recall expand --recall-budget 2000` (or `8000`) for the expanded recall. To recall over full turns, copy the `ledger` directory of an existing `--memory lobu` load into the output directory and pass that load's `--scope-tag`.
 
