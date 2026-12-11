@@ -146,10 +146,13 @@ run_container locomo-hindsight "$HINDSIGHT_IMAGE" \
   -e HINDSIGHT_API_LLM_API_KEY="$PLACEHOLDER_KEY" \
   -e HINDSIGHT_API_LLM_MODEL="$MODEL"
 
+# Letta embeds through Ollama's OpenAI-compatible API, at OLLAMA_BASE_URL plus
+# /embeddings, and strips a trailing /v1 for its native /api calls. Without the
+# /v1, each embedding request gets a 404.
 run_container locomo-letta "$LETTA_IMAGE" \
   --memory 4g --cpus 2 -p "127.0.0.1:$LETTA_PORT:8283" \
   -v locomo-letta-pgdata:/var/lib/postgresql/data \
-  -e OLLAMA_BASE_URL=http://locomo-ollama:11434 \
+  -e OLLAMA_BASE_URL=http://locomo-ollama:11434/v1 \
   -e OPENAI_API_KEY="$PLACEHOLDER_KEY" \
   -e OPENAI_BASE_URL="$LLM_FOR_CONTAINERS"
 
