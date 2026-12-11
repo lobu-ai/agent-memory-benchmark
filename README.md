@@ -157,7 +157,7 @@ and failure accounting. Report task success, unsafe writes, attribution, API
 calls, latency and recorded input/output tokens. A graph advantage needs to be
 measured across held-out generated cases; 20 scripted checks do not establish it.
 
-## Continuous benchmarking (GitHub Actions)
+## Running the benchmark with GitHub Actions
 
 `.github/workflows/benchmark.yml` runs the whole thing in CI — it stands up the
 self-hosted systems (Hindsight via `pip`, Lobu via `lobu run` with embedded
@@ -166,8 +166,7 @@ under test**, runs the benchmark and uploads/commits
 the result artifacts. This keeps results reproducible and version-tracked over
 time (`systems[].version` in every report).
 
-Trigger it from the **Actions → benchmark → Run workflow** button, or let the
-weekly schedule run it.
+Start a run manually from **Actions → benchmark → Run workflow**.
 
 Required repository secrets (Settings → Secrets and variables → Actions):
 
