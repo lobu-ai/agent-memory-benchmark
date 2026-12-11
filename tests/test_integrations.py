@@ -626,6 +626,100 @@ class IntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
 
+    def test_beam_passages_cover_a_long_turn_at_sentence_ends_with_overlap(self):
+        from integrations.beam_lobu import split_passages
+        sentences = [f'Sentence {i} is about topic {i}.' for i in range(12)]
+        run_on = ' '.join(f'word{i}' for i in range(40))  # no sentence end: cut at spaces
+        text = ' '.join(sentences) + '\n' + ' /' * 60 + '\n' + run_on
+        passages = split_passages(text, size=100, overlap=40)
+        self.assertTrue(all(len(p) <= 100 and p in text for p in passages))
+        self.assertTrue(all(any(c.isalnum() for c in p) for p in passages))  # the padding line is left out
+        sentence_passages = [p for p in passages if p.startswith('Sentence')]
+        self.assertTrue(all(p.endswith('.') for p in sentence_passages))
+        for sentence in sentences:
+            self.assertTrue(any(sentence in p for p in sentence_passages))
+        # Each later passage opens with the sentence that closed the one before it.
+        for before, after in zip(sentence_passages, sentence_passages[1:]):
+            self.assertTrue(after.startswith(before.rsplit('. ', 1)[-1]))
+        words = ' '.join(p for p in passages if p.startswith('word')).split()
+        self.assertEqual(list(dict.fromkeys(words)), run_on.split())
+        self.assertEqual(split_passages(' ' * 300 + '|' * 50), [])
+
+    def test_beam_passages_resume_their_ledger_and_recall_maps_passages_to_their_turns(self):
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from integrations.beam_lobu import Run
+        long_text = ' '.join(f'Step {i}: configure item {i}.' for i in range(30))
+        turns = [SimpleNamespace(message_id=f't{i}', role=role, author=role, content=content, session_id='s0',
+                                 timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc))
+                 for i, (role, content) in enumerate([('user', 'How do I configure it?'),
+                                                      ('assistant', long_text), ('user', 'Thanks.')])]
+        conversation = SimpleNamespace(id='7', title='Setup', messages=turns)
+        events, calls, cut = {}, [], [3]
+        def call(tool, args):
+            calls.append((tool, args))
+            if tool == 'save_memory':
+                if args['idempotency_key'] not in events:
+                    if cut and len(events) == cut[0]:
+                        cut.clear()
+                        raise RuntimeError('cut off')
+                    events[args['idempotency_key']] = (100 + len(events), args)
+                return {'id': events[args['idempotency_key']][0]}
+            if 'query' in args:
+                return {'content': [{'id': i} for i in ranked]}
+            rows = {event_id: saved for event_id, saved in events.values()}
+            return {'content': [{'id': i, 'payload_text': rows[i]['content'], 'occurred_at': rows[i]['occurred_at'],
+                                 'metadata': {**rows[i]['metadata'], **foreign}} for i in args['content_ids']]}
+        def make_run(raw, passages):
+            run = Run.__new__(Run)
+            run.args, run.tag, run.passages = SimpleNamespace(split='100k', memory='lobu', as_of='end'), 't', passages
+            run.lobu, run.ledger_dir = SimpleNamespace(call=call), Path(raw)
+            run.dataset = SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z'))
+            return run
+        with tempfile.TemporaryDirectory() as raw:
+            run = make_run(raw, {'thresholdChars': 200, 'maxChars': 120, 'overlapChars': 40})
+            with self.assertRaisesRegex(RuntimeError, 'cut off'):
+                run.ingest(conversation)
+            writes = run.ingest(conversation)
+            self.assertEqual(run.ingest(conversation), writes)  # a finished ledger writes nothing again
+        saved = [args for args, _ in writes]
+        self.assertEqual(len(events), len(saved))
+        self.assertEqual([args['metadata']['source_id'] for args in saved if 'passage' not in args['metadata']],
+                         ['t0', 't1', 't2'])
+        self.assertEqual({args['metadata']['agent_id'] for args in saved}, {'beam-100k-t-passages-7'})
+        turn = writes[1][1]
+        passages = [(args, event_id) for args, event_id in writes if 'passage' in args['metadata']]
+        self.assertGreater(len(passages), 2)
+        self.assertEqual([args['metadata']['passage'] for args, _ in passages], list(range(len(passages))))
+        for args, _ in passages:
+            self.assertEqual((args['parent_event_id'], args['metadata']['passage_of'], args['metadata']['passages'],
+                              args['metadata']['source_id'], args['occurred_at']),
+                             (turn, turn, len(passages), 't1', '2024-03-02T00:00:00Z'))
+            self.assertIn(args['content'], long_text)
+            self.assertLessEqual(len(args['content']), 120)
+        self.assertEqual(saved[-1]['metadata']['source_id'], 't2')
+
+        # A passage hit stands for its turn at the passage's best rank; the turn is read whole.
+        ranked, foreign = [passages[2][1], writes[-1][1], passages[0][1], writes[0][1]], {}
+        calls.clear()
+        items = run.lobu_items(conversation, SimpleNamespace(text='q'))
+        self.assertEqual([item['eventId'] for item in items], [turn, writes[-1][1], writes[0][1]])
+        self.assertEqual(items[0]['content'], long_text)
+        self.assertEqual([args.get('content_ids') for _, args in calls], [None, ranked, [turn]])
+        foreign = {'agent_id': 'beam-100k-t-7'}
+        with self.assertRaisesRegex(RuntimeError, 'outside'):
+            run.lobu_items(conversation, SimpleNamespace(text='q'))
+
+        # Without the flag a load is turns only, in the turns-only scope.
+        events.clear()
+        with tempfile.TemporaryDirectory() as raw:
+            plain = make_run(raw, None)
+            plain.ingest(conversation)
+        self.assertEqual([(args['metadata']['source_id'], args['metadata']['agent_id'], 'parent_event_id' in args)
+                          for _, args in events.values()],
+                         [('t0', 'beam-100k-t-7', False), ('t1', 'beam-100k-t-7', False),
+                          ('t2', 'beam-100k-t-7', False)])
+
     def test_beam_agent_replay_captures_answered_turns_and_recalls_with_the_plugin_search(self):
         from datetime import datetime, timezone
         from types import SimpleNamespace

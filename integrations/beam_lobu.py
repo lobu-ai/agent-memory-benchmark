@@ -43,6 +43,17 @@ read_knowledge expansion of the ranked ids, filled in rank order into the
 evidence budget with the item shape every other mode uses. `--recall-budget`
 sets that budget in tokens for every mode that fills one.
 
+`--passages` is an experiment on long turns. Lobu 27.0.0 embeds each event as one
+vector of its first 512 model tokens, so the rest of a long turn reaches only the
+text arm of the ranking. With the flag, each turn longer than --passage-threshold
+characters is also written as passage events of at most --passage-chars, cut at
+sentence and line ends with a short overlap, in the same scope with the same
+author and time, parent_event_id set to the turn and metadata.passage_of naming
+it. A search hit on a passage stands for its turn at the passage's best rank, and
+the turns are read and filled into the budget whole, as without the flag. A
+passages load lives in its own scopes (`beam-<split>-<tag>-passages-<id>`), so it
+never adds passages to a turns-only load.
+
 `--memory fts` is the reference control: the same turns in one SQLite FTS5 file
 per conversation (integrations/event_store, BM25 over the question's words),
 filled into the same budget with the same item shape. It is not a product.
@@ -105,6 +116,74 @@ AGENT_CAPTURE_HEADER = ("Conversation excerpts, not a full transcript. "
 AGENT_EXCERPT_CHARS = 800
 AGENT_RECALL = {"include_content": True, "content_limit": 6, "include_connections": False, "limit": 3}
 AGENT_RECALL_QUERY_CHARS = 2_000
+
+# --passages. Lobu 27.0.0 embeds an event's title and text with bge-base-en-v1.5, which
+# reads 512 WordPiece tokens. In BEAM 100K that cut falls after 1,728 characters for the
+# densest tenth of the turns it truncates, and all but 4 of those 2,653 turns are longer
+# than 1,500 characters. Passages of at most 1,200 characters stay inside the window.
+PASSAGE_THRESHOLD_CHARS = 1_500
+PASSAGE_CHARS = 1_200
+PASSAGE_OVERLAP_CHARS = 200
+
+
+def text_segments(text: str) -> list[tuple[int, int]]:
+    """Contiguous spans of `text` that end at a line end or a sentence end."""
+    spans, start = [], 0
+    for index, char in enumerate(text):
+        ends_sentence = char in ".!?" and index + 1 < len(text) and text[index + 1].isspace()
+        if char == "\n" or ends_sentence:
+            spans.append((start, index + 1))
+            start = index + 1
+    if start < len(text):
+        spans.append((start, len(text)))
+    return spans
+
+
+def bounded_segments(text: str, size: int) -> list[tuple[int, int]]:
+    """text_segments, with any segment longer than `size` cut at its last space before the limit."""
+    spans = []
+    for start, end in text_segments(text):
+        while end - start > size:
+            cut = text.rfind(" ", start + 1, start + size + 1)
+            cut = cut if cut > start else start + size
+            spans.append((start, cut))
+            start = cut
+        spans.append((start, end))
+    return spans
+
+
+def split_passages(text: str, size: int = PASSAGE_CHARS, overlap: int = PASSAGE_OVERLAP_CHARS) -> list[str]:
+    """Verbatim passages of at most `size` characters that cover `text`, aligned to sentences and lines.
+
+    Each passage after the first repeats the trailing segments of the one before it, up to
+    `overlap` characters and only as far as it still has room for the next new segment, so a
+    statement cut at a boundary is whole in one of them. A stretch with no letter or digit
+    (BEAM 100K has two turns padded with thousands of lines of spaces and slashes) has nothing
+    a question can match and is left out.
+    """
+    spans = bounded_segments(text, size)
+    passages, first = [], 0
+    while first < len(spans):
+        last = first
+        while last + 1 < len(spans) and spans[last + 1][1] - spans[first][0] <= size:
+            last += 1
+        passage = text[spans[first][0]:spans[last][1]].strip()
+        if any(char.isalnum() for char in passage):
+            passages.append(passage)
+        if last + 1 == len(spans):
+            break
+        following = last + 1
+        while (following - 1 > first and spans[last][1] - spans[following - 1][0] <= overlap
+               and spans[last + 1][1] - spans[following - 1][0] <= size):
+            following -= 1
+        first = following
+    return passages
+
+
+def ledger_key(args: dict) -> str:
+    """A ledger row's key: its turn's source id, with the passage index for a passage."""
+    meta = args["metadata"]
+    return f"{meta['source_id']}#{meta['passage']}" if "passage" in meta else meta["source_id"]
 
 
 def quoted_excerpt(text: str, budget: int) -> str:
@@ -211,6 +290,8 @@ def log(message: str, conversation: str | None = None) -> None:
 
 
 class Run:
+    passages: dict | None = None  # --passages settings
+
     def __init__(self, args, modules):
         self.args = args
         self.dataset, self.prompts, self.llm, self.scoring, self.digests = modules
@@ -234,13 +315,26 @@ class Run:
         if not tag_file.exists():
             tag_file.write_text(datetime.now(timezone.utc).strftime("%m%d-%H%M%S"))
         self.tag = tag_file.read_text().strip()
+        # The ledger's passage rows hold to one split, so an output directory keeps its settings.
+        settings = self.output / "passages.json"
+        if args.passages:
+            self.passages = {"thresholdChars": args.passage_threshold, "maxChars": args.passage_chars,
+                             "overlapChars": PASSAGE_OVERLAP_CHARS}
+            if settings.exists() and json.loads(settings.read_text()) != self.passages:
+                raise SystemExit(f"{settings} records other passage settings; use a new --output")
+            if not settings.exists() and any(self.ledger_dir.glob("*.jsonl")):
+                raise SystemExit(f"{self.output} holds a turns-only ledger; use a new --output")
+            settings.write_text(json.dumps(self.passages) + "\n")
+        elif settings.exists():
+            raise SystemExit(f"{self.output} holds a --passages load; pass --passages with its settings")
         self.lobu = Lobu(args.base_url) if args.memory in ("lobu", "fusion", "agent") else None
         self.fts_dir = Path(args.fts_dir) if args.fts_dir else self.output / "fts"
         import tiktoken
         self.encoding = tiktoken.get_encoding("o200k_base")
 
     def scope(self, conversation_id: str) -> str:
-        return f"beam-{self.args.split}-{self.tag}-{conversation_id}"
+        kind = "-passages" if self.passages else ""
+        return f"beam-{self.args.split}-{self.tag}{kind}-{conversation_id}"
 
     # --- write ----------------------------------------------------------------------------
     def ledger(self, conversation_id: str) -> Path:
@@ -275,15 +369,24 @@ class Run:
         if ledger.exists():
             for line in ledger.read_text().splitlines():
                 row = json.loads(line)
-                done[row["args"]["metadata"]["source_id"]] = row
+                done[ledger_key(row["args"])] = row
         scope = self.scope(conversation.id)
         writes = []
         with ledger.open("a") as stream:
-            for message in conversation.messages:
-                if message.message_id in done:
-                    row = done[message.message_id]
+            def save(args: dict) -> int:
+                if ledger_key(args) in done:
+                    row = done[ledger_key(args)]
                     writes.append((row["args"], row["event_id"]))
-                    continue
+                    return row["event_id"]
+                saved = self.lobu.call("save_memory", args)
+                if not isinstance(saved, dict) or not isinstance(saved.get("id"), int):
+                    raise RuntimeError(f"save_memory returned no event id: {str(saved)[:300]}")
+                stream.write(json.dumps({"event_id": saved["id"], "args": args}) + "\n")
+                stream.flush()
+                writes.append((args, saved["id"]))
+                return saved["id"]
+
+            for message in conversation.messages:
                 args = {
                     "content": message.content,
                     "author": message.author,
@@ -294,13 +397,19 @@ class Run:
                                  "session_id": message.session_id, "label": conversation.title},
                     "idempotency_key": hashlib.sha256(f"{scope}:{message.message_id}".encode()).hexdigest(),
                 }
-                saved = self.lobu.call("save_memory", args)
-                if not isinstance(saved, dict) or not isinstance(saved.get("id"), int):
-                    raise RuntimeError(f"save_memory returned no event id: {str(saved)[:300]}")
-                stream.write(json.dumps({"event_id": saved["id"], "args": args}) + "\n")
-                stream.flush()
-                writes.append((args, saved["id"]))
-        log(f"{len(writes)} turns written ({len(done)} already in the ledger)", conversation.id)
+                turn = save(args)
+                if not self.passages or len(message.content) <= self.passages["thresholdChars"]:
+                    continue
+                texts = split_passages(message.content, self.passages["maxChars"], self.passages["overlapChars"])
+                for index, text in enumerate(texts):
+                    save({**args, "content": text, "parent_event_id": turn,
+                          "metadata": {**args["metadata"], "passage_of": turn, "passage": index,
+                                       "passages": len(texts)},
+                          "idempotency_key": hashlib.sha256(
+                              f"{scope}:{message.message_id}:passage:{index}".encode()).hexdigest()})
+        passages = sum(1 for args, _ in writes if "passage" in args["metadata"])
+        log(f"{len(writes) - passages} turns{f' and {passages} passages' if passages else ''} written "
+            f"({len(done)} already in the ledger)", conversation.id)
         return writes
 
     def ingest_agent(self, conversation) -> list:
@@ -384,7 +493,8 @@ class Run:
         search = {"query": question.text, "agent_id": scope, "limit": SEARCH_LIMIT, "min_similarity": 0.3}
         if self.until(question):
             search["until"] = self.until(question)
-        return self.expanded(scope, [hit["id"] for hit in self.lobu.call("read_knowledge", search).get("content", [])])
+        ids = [hit["id"] for hit in self.lobu.call("read_knowledge", search).get("content", [])]
+        return self.passage_turns(scope, ids) if self.passages else self.expanded(scope, ids)
 
     def agent_items(self, conversation, question) -> list[dict]:
         """The plugin's own search_memory ranking at its result ceiling, expanded by id."""
@@ -393,18 +503,39 @@ class Run:
                   **AGENT_RECALL, "content_limit": SEARCH_LIMIT}
         return self.expanded(scope, [hit["id"] for hit in self.lobu.call("search_memory", search).get("content", [])])
 
+    def exact_rows(self, scope: str, ids: list[int]) -> dict[int, dict]:
+        # An id read returns each id's whole supersede chain (so stale links resolve);
+        # keep exactly the ids asked for.
+        expanded = self.lobu.call("read_knowledge", {"content_ids": ids, "agent_id": scope, "limit": 2000})
+        rows = {row["id"]: row for row in expanded.get("content", []) if row["id"] in set(ids)}
+        if set(rows) != set(ids):
+            raise RuntimeError("Lobu expansion omitted ranked event ids")
+        return rows
+
     def expanded(self, scope: str, ids: list[int]) -> list[dict]:
         if len(set(ids)) != len(ids):
             raise RuntimeError("Lobu search returned duplicate event ids")
         if not ids:
             return []
-        # An id read returns each id's whole supersede chain (so stale links resolve);
-        # keep exactly the ids the search ranked.
-        expanded = self.lobu.call("read_knowledge", {"content_ids": ids, "agent_id": scope, "limit": 2000})
-        rows = {row["id"]: row for row in expanded.get("content", []) if row["id"] in set(ids)}
-        if set(rows) != set(ids):
-            raise RuntimeError("Lobu expansion omitted ranked event ids")
+        rows = self.exact_rows(scope, ids)
         return [self.item(rows[event_id], scope) for event_id in ids]
+
+    def passage_turns(self, scope: str, ids: list[int]) -> list[dict]:
+        """--passages: ranked hits with each passage replaced by its turn at its best rank, read whole."""
+        if len(set(ids)) != len(ids):
+            raise RuntimeError("Lobu search returned duplicate event ids")
+        if not ids:
+            return []
+        rows = self.exact_rows(scope, ids)
+        for row in rows.values():
+            if (row.get("metadata") or {}).get("agent_id") != scope:
+                raise RuntimeError("Lobu returned an event outside the conversation scope")
+        turns = list(dict.fromkeys((rows[event_id].get("metadata") or {}).get("passage_of", event_id)
+                                   for event_id in ids))
+        missing = [turn for turn in turns if turn not in rows]
+        if missing:
+            rows.update(self.exact_rows(scope, missing))
+        return [self.item(rows[turn], scope) for turn in turns]
 
     @staticmethod
     def item(row: dict, scope: str) -> dict:
@@ -491,7 +622,8 @@ async def write_facts(run: Run, conversations: list, writes: dict) -> dict:
     async def one(conversation):
         async with slots:
             started = time.monotonic()
-            turn_events = {args["metadata"]["source_id"]: event_id for args, event_id in writes[conversation.id]}
+            turn_events = {args["metadata"]["source_id"]: event_id for args, event_id in writes[conversation.id]
+                           if "passage" not in args["metadata"]}
             writer = FactWriter(run, conversation, turn_events)
             facts = await writer.write()
             receipt = await asyncio.to_thread(wait_indexed, run.lobu.call, facts, run.args.index_wait_seconds, 10)
@@ -572,9 +704,20 @@ def main() -> None:
     parser.add_argument("--facts", action="store_true", help="write fact memories next to the turns (--memory lobu)")
     parser.add_argument("--always-guidance", action="store_true",
                         help="put every current guidance memory first in the evidence (needs a --facts load)")
+    parser.add_argument("--passages", action="store_true",
+                        help="also write each long turn as passage events and recall their turns (--memory lobu)")
+    parser.add_argument("--passage-threshold", type=int, default=PASSAGE_THRESHOLD_CHARS,
+                        help="--passages: split turns longer than this many characters")
+    parser.add_argument("--passage-chars", type=int, default=PASSAGE_CHARS,
+                        help="--passages: the longest passage, in characters")
     args = parser.parse_args()
     if (args.facts or args.always_guidance) and args.memory != "lobu":
         raise SystemExit("--facts and --always-guidance need --memory lobu")
+    if args.passages and args.memory != "lobu":
+        raise SystemExit("--passages needs --memory lobu")
+    if args.passages and not PASSAGE_OVERLAP_CHARS < args.passage_chars <= args.passage_threshold:
+        raise SystemExit(f"--passage-chars must exceed the {PASSAGE_OVERLAP_CHARS}-character overlap "
+                         "and be at most --passage-threshold")
     if args.agent_recall == "expand" and args.memory != "agent":
         raise SystemExit("--agent-recall expand needs --memory agent")
     if args.memory == "agent" and args.as_of == "past":
@@ -605,7 +748,8 @@ def main() -> None:
         started = time.monotonic()
         with ThreadPoolExecutor(max_workers=args.write_workers) as pool:
             writes = dict(zip([c.id for c in pending], pool.map(run.ingest, pending)))
-        log(f"phase 1: {sum(len(w) for w in writes.values())} turns written in {time.monotonic() - started:.0f}s")
+        log(f"phase 1: {sum(len(w) for w in writes.values())} {'events' if run.passages else 'turns'} written in "
+            f"{time.monotonic() - started:.0f}s")
         started = time.monotonic()
         for conversation in pending if args.memory in ("lobu", "fusion", "agent") else []:
             receipt = wait_indexed(run.lobu.call, writes[conversation.id], args.index_wait_seconds, recheck_seconds=10)
@@ -641,6 +785,7 @@ def main() -> None:
         "upstream": {"repository": "https://github.com/pastdotdev/benchmarks", "path": "beam",
                      "revision": upstream_revision(args.upstream), "sha256": run.digests},
         "prompts": {"source": run.prompts.SOURCE_URL, "sha256": run.prompts.SOURCE_SHA256},
+        **({"passages": run.passages} if run.passages else {}),
         "facts": {"written": args.facts, "alwaysGuidance": args.always_guidance,
                   "perConversation": json.loads((run.output / "facts-stats.json").read_text())
                   if (run.output / "facts-stats.json").exists() else None},
