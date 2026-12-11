@@ -36,9 +36,10 @@ which writes chunks through `/v4/memories`. The proxy log of the smoke run
 shows no chat calls from either. Supermemory rerank stays off (see
 `METHODOLOGY.md`).
 
-Hindsight consolidates asynchronously after a synchronous retain. The harness
-asks questions as soon as retain returns, so recall searches the extracted
-facts while consolidation is still running. Each query reranks every candidate
+Hindsight consolidates asynchronously after a synchronous retain. The adapter's
+ingest waits until the bank has no pending or processing operations (up to
+`HINDSIGHT_SETTLE_TIMEOUT`, default 3600 s), so questions see the consolidated
+memory, as the Lobu arm waits for indexing. Each query reranks every candidate
 with the local cross-encoder on CPU, which takes about 6-10 s per question.
 
 ## Start
