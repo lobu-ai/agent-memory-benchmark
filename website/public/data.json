@@ -1,11 +1,11 @@
 {
-  "builtAt": "2026-12-11T03:30:01.457Z",
+  "builtAt": "2026-12-11T03:42:14.077Z",
   "featuredDolphin": "dolphinbench-raw-history-600",
   "featuredLongMemEval": "longmemeval-oracle-live-50",
   "benchmarks": [
     {
       "suiteId": "dolphinbench-raw-history-600",
-      "suiteLabel": "DolphinBench full test set"
+      "suiteLabel": "DolphinBench one-search replay"
     },
     {
       "suiteId": "dolphinbench-agent-600",
@@ -4126,7 +4126,7 @@
     },
     {
       "suiteId": "dolphinbench-raw-history-600",
-      "suiteLabel": "DolphinBench full test set",
+      "suiteLabel": "DolphinBench one-search replay",
       "answererModel": "opencode-go/deepseek-v4.1-flash",
       "judge": "codex/gpt-6.2-sol",
       "selfJudged": false,
@@ -4136,7 +4136,7 @@
       "generatedAtMs": 1796527967680,
       "trials": 1,
       "topK": 8,
-      "scope": "All 600 tests across Morgan, Alex, and Riley. Each system searched the same 13,539 raw history events. ChatGPT Sol applies the upstream rubrics as a substitute judge. Tests where the agent timed out on all three attempts count as failed: SQLite FTS5 alex/035, Lobu alex/093.",
+      "scope": "All 600 tests across Morgan, Alex, and Riley, answered from one search with no agent loop: each system searched the same 13,539 raw history events once and the answering model saw the top 8 results. Lobu's row predates its rarity-weighted keyword rank, which the DolphinBench agent runs include. ChatGPT Sol applies the upstream rubrics as a substitute judge. Tests where the agent timed out on all three attempts count as failed: SQLite FTS5 alex/035, Lobu alex/093.",
       "reportUrl": "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/sol-comparison-2026-12-04.md#dolphinbench",
       "reproduceUrl": "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/sol-comparison-2026-12-04.md#reproduce",
       "verdictsUrl": "https://github.com/lobu-ai/agent-memory-benchmark/blob/main/docs/dolphinbench-sol-full.json",
