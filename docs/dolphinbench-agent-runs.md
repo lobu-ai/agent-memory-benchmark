@@ -79,6 +79,26 @@ In the first pi run, 480 tests had every source message in front of the agent be
 
 We read the 56 failures of the first pi run that had complete evidence. In 31 the result left out one detail the test requires, and in 27 of those the detail was in the preview. In 11 the agent used a different instance from the one the request names, or added facts the test excludes. In 3 it did not apply a standing rule the user had set. In 4 it made no call of the expected tool, twice because the test does not offer that tool. One had its evidence cut off by the 2,000-character limit, and 6 look like grading variation. The checklist row was built to address the first three groups and did not.
 
+## Token use in the test phase
+
+Nothing here was billed per token: the runs used a ChatGPT subscription. The dollar figures are each run's recorded token counts multiplied by the list prices in the leaderboard's own price snapshot of 2026-06-10 for GPT-5.6 Luna ($0.20 per million input tokens, $0.02 per million cached input tokens, $1.20 per million output tokens).
+
+| Row | Model calls | Input tokens | Cached input tokens | Output tokens | At list prices |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hermes, 40-memory preview | 2,245 | 15.8M | 36.0M | 0.70M | $4.71 |
+| Hermes, ranked | 2,140 | 14.6M | 30.6M | 0.67M | $4.33 |
+| Hermes, ranked, with guidance | 2,202 | 15.0M | 31.9M | 0.70M | $4.48 |
+| pi agent loop, ranked | 1,865 | 8.3M | 13.1M | 0.41M | $2.43 |
+| pi agent loop, ranked, second run | 1,833 | 8.2M | 12.4M | 0.41M | $2.38 |
+| pi agent loop, ranked, checklist | 1,924, plus 600 for the checklist | 8.3M, plus 4.1M | 14.1M | 0.39M, plus 0.28M | $2.40, plus $1.16 |
+| pi agent loop, 6-memory preview | 2,021 | 6.7M | 9.1M | 0.43M | $2.02 |
+
+These cover the agent's calls while it answers the 600 tests, including attempts that were retried. They leave out the judge's calls and the loading of the history into Lobu. Lobu computed its embeddings on the runner itself, so that step has no token count, and its compute is not measured here. The 8-memory row is not priced because only 241 of its 600 traces were kept.
+
+A Hermes call carries about twice the prompt of a pi call (21,000 to 23,000 tokens against about 11,000), which accounts for most of the difference between the two agents. The 6-memory preview made more calls than the 40-memory preview and still used fewer tokens.
+
+For scale, the [official Hermes results](https://github.com/mem0ai/dolphinbench/tree/81cb6f8/results/hermes/gpt-5.6-luna) with the same agent model list a test agent cost for each persona. Summed over the three personas they are $3.23 for Mem0, $3.84 for Hindsight, $4.94 for Honcho, $7.38 for Supermemory and $8.05 for Hermes's built-in memory. Those were measured on the Azure route with a larger context, so they are a rough guide and not a like-for-like comparison. The official headline costs ($61 to $346) are mostly the replay of the history through the agent and the memory provider's own processing, which these runs do not have: the history was loaded into Lobu directly.
+
 ## Open items
 
 - Better results for the agent's own follow-up searches. In 54 tests it searched, three times on average, and still acted without every source message.
@@ -97,5 +117,6 @@ The scripts that produced these rows are in [integrations/dolphinbench-agent-run
 - `pi.py` runs one lane of the pi row. It starts `pi_turn_args.mjs` once per test (`pi_turn.mjs` for most of the first pi run).
 - `rank_at_k.py` records where each source message ranks in one search, before and with the rarity-weighted rank.
 - `pi-checklist.py` is `pi.py` with the checklist call added.
+- `token_cost.py <run directory>` sums the token use recorded in a row's traces and prices it at the leaderboard's snapshot.
 - `launch-hermes.sh` and `launch-pi.sh` start a lane, `supervise.sh` restarts a lane that stops on a rate limit, and `report.py` prints a row's summary.
 - `scripts/summarize-dolphin-agent-runs.py <directory of run directories>` writes the verdict file from the lanes' `results.json`.
