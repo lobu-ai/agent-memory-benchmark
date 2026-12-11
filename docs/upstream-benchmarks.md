@@ -2,8 +2,8 @@
 
 This is the public [Lobu benchmark repository](https://github.com/lobu-ai/agent-memory-benchmark),
 separate from the application monorepo. Existing published results:
-https://lobu-ai.github.io/agent-memory-benchmark/. New local experiments are not
-published to that leaderboard and do not establish a Lobu performance advantage.
+https://lobu.ai/benchmarks/. New local experiments are not
+published there and do not establish a Lobu performance advantage.
 
 | Published benchmark | Integration | What remains |
 | --- | --- | --- |

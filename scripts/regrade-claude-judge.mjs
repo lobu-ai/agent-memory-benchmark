@@ -10,7 +10,7 @@
  *   node scripts/regrade-claude-judge.mjs results/A.json results/B.json
  *
  * Persists verdicts to results/judges/<basename>.judge-<MODEL>.json (same
- * format as the other judge scripts; build-data.mjs discovers it as a board).
+ * format as the other judge scripts).
  */
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";

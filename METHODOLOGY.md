@@ -176,7 +176,7 @@ Honest read: recall — a primary, deterministic metric — is now perfect,
 closing the structural gap to Supermemory; answer accuracy is
 parity-to-slightly-better under the substring proxy (the floor rises
 66.7→68.3). The **LLM-judged** number for this configuration is pending (the
-gemini judge hit its monthly spend cap); the website shows BOTH boards — the
+gemini judge hit its monthly spend cap); both gradings are kept — the
 original gemini-judged run and a glm-5.1 consistent re-judge of all four
 systems (same judge everywhere; self-grading disclosed since the judge shares
 the answerer's model family; verdicts persisted under `results/judges/`). Disclosed trade-off: knowledge-update dips (93→83) — the

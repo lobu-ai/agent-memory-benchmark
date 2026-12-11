@@ -9,7 +9,7 @@ rule that makes the numbers trustworthy:
 > per-system context engineering the others don't get.
 
 Anyone can add a new memory system or a new dataset with a pull request; CI runs
-it and the website renders the leaderboard.
+it and writes the report to `results/`.
 
 ## What it measures
 
@@ -162,7 +162,7 @@ measured across held-out generated cases; 20 scripted checks do not establish it
 `.github/workflows/benchmark.yml` runs the whole thing in CI — it stands up the
 self-hosted systems (Hindsight via `pip`, Lobu via `lobu run` with embedded
 Postgres, Supermemory via its local binary), captures **each system's version
-under test**, runs the benchmark, regenerates the leaderboard data, and uploads/commits
+under test**, runs the benchmark and uploads/commits
 the result artifacts. This keeps results reproducible and version-tracked over
 time (`systems[].version` in every report).
 
@@ -189,7 +189,7 @@ gh secret set SUPERMEMORY_API_KEY -R lobu-ai/agent-memory-benchmark
    protocol in `adapters/_bench_protocol.py`. **Use only the system's public
    client.**
 2. Add a `command` entry to a config in `configs/`.
-3. Open a PR. CI runs the smoke suite; the website picks up the result.
+3. Open a PR. CI runs the smoke suite and writes its report to `results/`.
 
 See [METHODOLOGY.md](./METHODOLOGY.md) for the fairness rules and scoring.
 
@@ -199,9 +199,9 @@ MIT.
 
 ## Additional published benchmarks
 
-The [public benchmark dashboard](https://lobu-ai.github.io/agent-memory-benchmark/) opens on DolphinBench and links directly to the four-product LongMemEval comparison. Both comparisons use DeepSeek V4.1 Flash and default to ChatGPT GPT-6.2 Sol grading, with paired verdicts for each test. The [Sol report](docs/sol-comparison-2026-12-04.md) records coverage and reproduction commands. Earlier grades and the LongMemEval V2 web pilot are available through the dashboard filters.
+The published results are presented at [lobu.ai/benchmarks](https://lobu.ai/benchmarks/). The reports and per-test verdicts behind them are in [docs](docs/). The DolphinBench one-search replay and the four-product LongMemEval comparison both use DeepSeek V4.1 Flash with ChatGPT GPT-6.2 Sol grading and paired verdicts for each test; the [Sol report](docs/sol-comparison-2026-12-04.md) records coverage and reproduction commands.
 
-The [DolphinBench agent runs](https://lobu-ai.github.io/agent-memory-benchmark/?benchmark=dolphinbench-agent-600) score a full agent that acts in the mock apps with Lobu as its memory: GPT-5.6 Luna on a ChatGPT subscription, with Hermes and with the pi agent loop. The [report](docs/dolphinbench-agent-runs.md) lists each row, the caveats and the scripts that ran. These are self-run and not official DolphinBench results.
+The [DolphinBench agent runs](docs/dolphinbench-agent-runs.md) score a full agent that acts in the mock apps with Lobu as its memory: GPT-5.6 Luna on a ChatGPT subscription, with Hermes and with the pi agent loop. The report lists each row, the caveats and the scripts that ran, with [per-test verdicts](docs/dolphinbench-agent-runs.json). These are self-run and not official DolphinBench results.
 
 The [BEAM 100K report](docs/beam-100k.md) runs past.dev's published BEAM harness and scoring with Lobu as the memory: 400 questions over 20 conversations of about 100,000 tokens each, with GPT-5.6 Luna answering and judging. Lobu 27.0.0 scores 88.62% against past.dev's published 92.08%. The report also covers a BM25 control, question timing, fact memories and the [per-question scores](docs/beam-100k.json).
 
