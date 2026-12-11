@@ -38,13 +38,21 @@ interface ConvertLoCoMoOptions {
   offset?: number;
   suiteId?: string;
   suiteVersion?: string;
+  /** One scenario per conversation: ingest it once, then ask all of its questions. */
+  perConversation?: boolean;
+  /** Keep only these LoCoMo categories (1-5). Category 5 has no gold answer. */
+  categories?: number[];
 }
 
+// The dataset numbers categories 1-5 without names. Evidence counts and the
+// questions themselves fix the mapping: category 1 cites 3.1 turns on average,
+// 77% of category 2 asks "when", category 3 asks for inference beyond the
+// conversation, and category 4 cites a single turn.
 const CATEGORY_TO_TYPE: Record<number, string> = {
-  1: 'single-hop',
-  2: 'multi-hop',
-  3: 'temporal',
-  4: 'world-knowledge',
+  1: 'multi-hop',
+  2: 'temporal',
+  3: 'open-domain',
+  4: 'single-hop',
   5: 'adversarial',
 };
 
@@ -163,24 +171,23 @@ function mapCategory(category: number): string {
   return CATEGORY_TO_TYPE[category] ?? 'locomo';
 }
 
-function questionToScenario(
+function toQuestion(
   item: LoCoMoItem,
+  sessionEntries: ReturnType<typeof extractSessionEntries>,
   qa: LoCoMoQA,
-  questionIndex: number,
-  absoluteIndex: number
-): BenchmarkScenario {
-  const sessionEntries = extractSessionEntries(item);
+  questionIndex: number
+): BenchmarkQuestion {
   const evidenceIds = new Set((qa.evidence ?? []).map(sanitizeId));
   const expectedSourceStepIds = sessionEntries
     .filter(({ evidenceDiaIds }) => [...evidenceIds].some((id) => evidenceDiaIds.has(id)))
     .map(({ step }) => step.id);
 
-  const questionId = sanitizeId(`${item.sample_id}-q${questionIndex + 1}`);
-  const question: BenchmarkQuestion = {
-    id: questionId,
+  return {
+    id: sanitizeId(`${item.sample_id}-q${questionIndex + 1}`),
     prompt: qa.question,
     expectedAnswers: [String(qa.answer)],
     expectedSourceStepIds,
+    category: mapCategory(qa.category),
     tags: [
       'public-benchmark',
       'locomo',
@@ -188,6 +195,46 @@ function questionToScenario(
       `sample:${item.sample_id}`,
     ],
   };
+}
+
+function conversationToScenario(
+  item: LoCoMoItem,
+  questions: Array<{ qa: LoCoMoQA; questionIndex: number }>
+): BenchmarkScenario {
+  const sessionEntries = extractSessionEntries(item);
+  return {
+    id: sanitizeId(`locomo-${item.sample_id}`),
+    category: 'conversation',
+    description: `LoCoMo conversation ${item.sample_id} with ${questions.length} questions`,
+    entities: [
+      {
+        ref: 'subject',
+        entityType: 'bench_memory_subject',
+        name: `LoCoMo Subject ${item.sample_id}`,
+        metadata: {
+          dataset: 'locomo',
+          sample_id: item.sample_id,
+          speaker_a: item.conversation.speaker_a,
+          speaker_b: item.conversation.speaker_b,
+        },
+      },
+    ],
+    steps: sessionEntries.map(({ step }) => step),
+    questions: questions.map(({ qa, questionIndex }) =>
+      toQuestion(item, sessionEntries, qa, questionIndex)
+    ),
+  };
+}
+
+function questionToScenario(
+  item: LoCoMoItem,
+  qa: LoCoMoQA,
+  questionIndex: number,
+  absoluteIndex: number
+): BenchmarkScenario {
+  const sessionEntries = extractSessionEntries(item);
+  const question = toQuestion(item, sessionEntries, qa, questionIndex);
+  const questionId = question.id;
 
   return {
     id: `locomo-${absoluteIndex + 1}-${questionId}`,
@@ -229,13 +276,25 @@ export function convertLoCoMoToBenchmarkSuite(
   records: LoCoMoItem[],
   options: ConvertLoCoMoOptions = {}
 ): BenchmarkSuite {
+  const categories = options.categories ? new Set(options.categories) : null;
   const flattened = records.flatMap((item) =>
-    item.qa.map((qa, questionIndex) => ({ item, qa, questionIndex }))
+    item.qa
+      .map((qa, questionIndex) => ({ item, qa, questionIndex }))
+      .filter(({ qa }) => !categories || categories.has(qa.category))
   );
   const offset = Math.max(options.offset ?? 0, 0);
   const sliced = flattened.slice(offset, options.limit ? offset + options.limit : undefined);
   if (sliced.length === 0) {
     throw new Error('No LoCoMo questions matched the requested limit/offset');
+  }
+
+  const byConversation = new Map<LoCoMoItem, Array<{ qa: LoCoMoQA; questionIndex: number }>>();
+  if (options.perConversation) {
+    for (const { item, qa, questionIndex } of sliced) {
+      const questions = byConversation.get(item) ?? [];
+      questions.push({ qa, questionIndex });
+      byConversation.set(item, questions);
+    }
   }
 
   return {
@@ -251,26 +310,19 @@ export function convertLoCoMoToBenchmarkSuite(
         },
       },
     ],
-    scenarios: sliced.map(({ item, qa, questionIndex }, index) =>
-      questionToScenario(item, qa, questionIndex, offset + index)
-    ),
+    scenarios: options.perConversation
+      ? [...byConversation].map(([item, questions]) => conversationToScenario(item, questions))
+      : sliced.map(({ item, qa, questionIndex }, index) =>
+          questionToScenario(item, qa, questionIndex, offset + index)
+        ),
   };
 }
 
-export async function prepareLoCoMoSuite(args: {
-  limit?: number;
-  offset?: number;
-  outputPath: string;
-  suiteId?: string;
-  suiteVersion?: string;
-}): Promise<{ outputPath: string; suite: BenchmarkSuite }> {
+export async function prepareLoCoMoSuite(
+  args: ConvertLoCoMoOptions & { outputPath: string }
+): Promise<{ outputPath: string; suite: BenchmarkSuite }> {
   const records = await downloadLoCoMoDataset();
-  const suite = convertLoCoMoToBenchmarkSuite(records, {
-    limit: args.limit,
-    offset: args.offset,
-    suiteId: args.suiteId,
-    suiteVersion: args.suiteVersion,
-  });
+  const suite = convertLoCoMoToBenchmarkSuite(records, args);
 
   const absoluteOutputPath = resolve(process.cwd(), args.outputPath);
   mkdirSync(dirname(absoluteOutputPath), { recursive: true });

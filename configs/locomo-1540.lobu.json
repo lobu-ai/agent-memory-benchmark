@@ -1,0 +1,36 @@
+{
+  "suitePath": "suites/locomo.1540.json",
+  "outputDir": "results/locomo-1540",
+  "trials": 1,
+  "topK": 8,
+  "parallelSystems": false,
+  "answerer": {
+    "type": "openai-compatible",
+    "model": "deepseek-v4.1-flash",
+    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+    "apiKeyEnv": "OPENCODE_GO_API_KEY",
+    "temperature": 0,
+    "maxTokens": 8000,
+    "answerWithoutMemory": true
+  },
+  "systems": [
+    {
+      "id": "lobu",
+      "label": "Lobu",
+      "type": "command",
+      "argv": [
+        "python3",
+        "adapters/lobu_adapter.py"
+      ],
+      "env": {
+        "LOBU_BASE_URL": "${LOBU_BASE_URL:-http://localhost:8951}",
+        "LOBU_ORG_SLUG": "${LOBU_ORG_SLUG:-locomo-benchmark}",
+        "LOBU_API_TOKEN": "$LOBU_API_TOKEN",
+        "LOBU_REQUIRE_INDEXED": "1",
+        "BENCH_SYSTEM_VERSION": "${LOBU_VERSION:-unknown}"
+      },
+      "topK": 8,
+      "mode": "self-hosted"
+    }
+  ]
+}
