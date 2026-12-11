@@ -1,8 +1,8 @@
 name: benchmark
 
-# Runs the agent-memory benchmark in CI and publishes the result artifacts +
-# leaderboard data. Each system's version under test is captured so scores stay
-# comparable over time.
+# Runs the agent-memory benchmark in CI and publishes the result artifacts.
+# Each system's version under test is captured so scores stay comparable over
+# time.
 #
 # Required repository secrets:
 #   OPENCODE_GO_API_KEY   shared DeepSeek V4.1 Flash answerer
@@ -20,7 +20,7 @@ on:
         default: "longmemeval-oracle-10.all.json"
         type: string
       commit_results:
-        description: "Commit results + leaderboard data back to the repo"
+        description: "Commit results back to the repo"
         default: true
         type: boolean
   schedule:
