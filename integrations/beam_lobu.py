@@ -37,6 +37,11 @@ whose JSON result is the whole evidence, as the agent's prompt receives it.
 Two replay differences are unavoidable: occurred_at is the turn's time (the
 plugin's save is stamped when it happens), and an idempotency key makes the
 replay resumable. search_memory has no date bound, so this mode asks at the end.
+`--agent-recall expand` measures a proposed plugin recall before it is built:
+the same search_memory ranking asked for its 50-result ceiling, then exact
+read_knowledge expansion of the ranked ids, filled in rank order into the
+evidence budget with the item shape every other mode uses. `--recall-budget`
+sets that budget in tokens for every mode that fills one.
 
 `--memory fts` is the reference control: the same turns in one SQLite FTS5 file
 per conversation (integrations/event_store, BM25 over the question's words),
@@ -345,6 +350,8 @@ class Run:
             return self.fts_items(conversation, question)
         if self.args.memory == "lobu":
             return self.lobu_items(conversation, question)
+        if self.args.memory == "agent":
+            return self.agent_items(conversation, question)
         scores, items = {}, {}
         for ranking in (self.lobu_items(conversation, question), self.fts_items(conversation, question)):
             for rank, item in enumerate(ranking, start=1):
@@ -371,8 +378,16 @@ class Run:
         search = {"query": question.text, "agent_id": scope, "limit": SEARCH_LIMIT, "min_similarity": 0.3}
         if self.until(question):
             search["until"] = self.until(question)
-        hits = self.lobu.call("read_knowledge", search).get("content", [])
-        ids = [hit["id"] for hit in hits]
+        return self.expanded(scope, [hit["id"] for hit in self.lobu.call("read_knowledge", search).get("content", [])])
+
+    def agent_items(self, conversation, question) -> list[dict]:
+        """The plugin's own search_memory ranking at its result ceiling, expanded by id."""
+        scope = self.scope(conversation.id)
+        search = {"query": bounded_recall_query(question.text), "agent_id": scope,
+                  **AGENT_RECALL, "content_limit": SEARCH_LIMIT}
+        return self.expanded(scope, [hit["id"] for hit in self.lobu.call("search_memory", search).get("content", [])])
+
+    def expanded(self, scope: str, ids: list[int]) -> list[dict]:
         if len(set(ids)) != len(ids):
             raise RuntimeError("Lobu search returned duplicate event ids")
         if not ids:
@@ -408,7 +423,7 @@ class Run:
         return [self.item(row, scope) for row in self.lobu.call("read_knowledge", listing).get("content", [])]
 
     def recall(self, conversation, question) -> dict:
-        if self.args.memory == "agent":  # the plugin injects search_memory's JSON result as is
+        if self.args.memory == "agent" and self.args.agent_recall == "inject":  # the plugin's JSON result, as is
             return self.lobu.call("search_memory", {"query": bounded_recall_query(question.text),
                                                     "agent_id": self.scope(conversation.id), **AGENT_RECALL})
         rows = self.ranked_items(conversation, question)
@@ -420,7 +435,7 @@ class Run:
         for rank, ranked in enumerate(rows, start=1):
             item = {"rank": rank, **{key: value for key, value in ranked.items() if key != "eventId"}}
             cost = len(self.encoding.encode(json.dumps(item, ensure_ascii=False)))
-            remaining = EVIDENCE_TOKENS - used
+            remaining = self.args.recall_budget - used
             if cost > remaining:
                 if remaining < MIN_TRUNCATED_TOKENS:
                     break
@@ -533,6 +548,10 @@ def main() -> None:
     parser.add_argument("--conversations-at-once", type=int, default=4)
     parser.add_argument("--recalls-at-once", type=int, default=4)
     parser.add_argument("--index-wait-seconds", type=float, default=6 * 3600)
+    parser.add_argument("--agent-recall", choices=["inject", "expand"], default="inject",
+                        help="--memory agent: the plugin's search_memory JSON as is, or that ranking expanded by id")
+    parser.add_argument("--recall-budget", type=int, default=EVIDENCE_TOKENS,
+                        help="evidence tokens to fill in rank order (every mode but the plugin's own injection)")
     parser.add_argument("--as-of", choices=["end", "past"], default="end",
                         help="ask at the end of the conversation, or at past.dev's as-of moment via the memory's date bound")
     parser.add_argument("--categories", type=lambda text: set(text.split(",")),
@@ -548,6 +567,8 @@ def main() -> None:
     args = parser.parse_args()
     if (args.facts or args.always_guidance) and args.memory != "lobu":
         raise SystemExit("--facts and --always-guidance need --memory lobu")
+    if args.agent_recall == "expand" and args.memory != "agent":
+        raise SystemExit("--agent-recall expand needs --memory agent")
     if args.memory == "agent" and args.as_of == "past":
         raise SystemExit("--memory agent asks at the end: search_memory has no date bound")
     if args.memory in ("lobu", "fusion", "agent") and not args.base_url:
@@ -560,6 +581,7 @@ def main() -> None:
         raise SystemExit("Set OPENROUTER_API_KEY, or pass --llm codex / --extract-llm codex")
 
     modules = load_upstream(args.upstream)
+    injects = args.memory == "agent" and args.agent_recall == "inject"
     run = Run(args, modules)
     dataset = run.dataset
     rows, revision = dataset.load_rows(args.split)
@@ -600,9 +622,11 @@ def main() -> None:
                             else run.llm.MODEL) if args.facts else None,
         "recall": {"tool": {"lobu": "read_knowledge search + exact expansion", "fts": "sqlite fts5 bm25",
                             "fusion": "rrf(k=60) of read_knowledge search and sqlite fts5 bm25",
-                            "agent": "plugin-memory 27.0.0 replay: search_memory " + json.dumps(AGENT_RECALL)}[args.memory],
-                   "searchLimit": AGENT_RECALL["content_limit"] if args.memory == "agent" else SEARCH_LIMIT,
-                   "maxEvidenceTokens": None if args.memory == "agent" else EVIDENCE_TOKENS, "tokenizer": "o200k_base",
+                            "agent": "plugin-memory 27.0.0 replay: search_memory " + json.dumps(AGENT_RECALL)
+                            if injects else "plugin-memory search_memory ranking + exact read_knowledge expansion"
+                            }[args.memory],
+                   "searchLimit": AGENT_RECALL["content_limit"] if injects else SEARCH_LIMIT,
+                   "maxEvidenceTokens": None if injects else args.recall_budget, "tokenizer": "o200k_base",
                    "asOf": args.as_of, "categories": sorted(args.categories) if args.categories else "all",
                    "questionsPastDevAsksEarlier": sum(1 for c in conversations for q in c.questions
                                                       if q.as_of != end_times[c.id])},

@@ -642,11 +642,15 @@ class IntegrationTests(unittest.TestCase):
                 saves.append(args)
                 return {'id': 100 + len(saves)}
             searches.append((tool, args))
+            if tool == 'read_knowledge':  # exact expansion returns the whole record
+                return {'content': [{'id': 101, 'occurred_at': '2024-03-03T00:00:00Z', 'text_content': saves[0]['content'],
+                                     'metadata': saves[0]['metadata']}]}
             return {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []}
         with tempfile.TemporaryDirectory() as raw:
             run = Run.__new__(Run)
-            run.args, run.tag = SimpleNamespace(split='100k', memory='agent'), 't'
+            run.args, run.tag = SimpleNamespace(split='100k', memory='agent', agent_recall='inject', always_guidance=False), 't'
             run.lobu, run.ledger_dir = SimpleNamespace(call=call), Path(raw)
+            run.encoding = SimpleNamespace(encode=str.split, decode=' '.join)
             run.dataset = SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z'))
             conversation = SimpleNamespace(id='7', messages=turns)
             writes = run.ingest(conversation)
@@ -661,8 +665,17 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual([event for _, event in run.ingest(conversation)], [101])
             self.assertEqual(len(saves), 1)  # a resumed replay reads the ledger instead of writing again
             recalled = run.recall(conversation, SimpleNamespace(text='q'))
+            run.args.agent_recall, run.args.recall_budget = 'expand', 8000
+            expanded = run.recall(conversation, SimpleNamespace(text='q'))
         self.assertEqual(recalled, {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []})
-        self.assertEqual(searches, [('search_memory', {'query': 'q', 'agent_id': 'beam-100k-t-7', **AGENT_RECALL})])
+        scope = 'beam-100k-t-7'
+        self.assertEqual(searches, [
+            ('search_memory', {'query': 'q', 'agent_id': scope, **AGENT_RECALL}),
+            # expand: the same ranking at its result ceiling, then the ranked ids read whole
+            ('search_memory', {'query': 'q', 'agent_id': scope, **AGENT_RECALL, 'content_limit': 50}),
+            ('read_knowledge', {'content_ids': [101], 'agent_id': scope, 'limit': 2000})])
+        self.assertEqual([item['content'] for item in expanded['results']], [content])
+        self.assertEqual(expanded['results'][0]['occurredAt'], '2024-03-03T00:00:00Z')
 
     def test_codex_transport_keeps_replies_after_transport_notices_and_rejects_tool_steps(self):
         import asyncio
