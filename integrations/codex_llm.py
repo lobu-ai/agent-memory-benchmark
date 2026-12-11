@@ -12,6 +12,7 @@ A call that keeps failing (a usage limit, a lost login) stops the run instead of
 scoring the question 0; a stopped run resumes per conversation. A reply that keeps
 reaching for a tool fails only its own question, which upstream scores 0 and
 counts; its events are kept under $BEAM_CODEX_DEBUG_DIR (default: the temp dir).
+Every exec's reported token use goes to the run's usage log (integrations/beam_usage).
 """
 from __future__ import annotations
 
@@ -21,6 +22,8 @@ import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory, gettempdir
+
+from integrations import beam_usage
 
 MODEL = "gpt-5.6-luna"
 REASONING_EFFORT = "none"
@@ -74,9 +77,12 @@ async def _exec_once(prompt: str, schema: dict | None) -> str:
             if process.returncode is None:
                 process.kill()
             if isinstance(error, asyncio.TimeoutError):
+                beam_usage.record("codex", MODEL, None)  # it may have spent tokens; none were reported
                 raise RuntimeError("codex exec timed out") from None
             raise
     events = [json.loads(line) for line in stdout.decode().splitlines() if line.strip().startswith("{")]
+    beam_usage.record("codex", MODEL, beam_usage.codex_tokens(
+        next((event.get("usage") for event in events if event.get("type") == "turn.completed"), None)))
     if process.returncode or not any(event.get("type") == "turn.completed" for event in events):
         failure = next((event.get("error", {}).get("message") for event in reversed(events)
                         if event.get("type") == "turn.failed"), None)

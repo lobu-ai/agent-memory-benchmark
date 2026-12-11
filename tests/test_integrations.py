@@ -742,5 +742,82 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(writer.stats()['retired'], 1)
         self.assertEqual(writer.stats()['fixedCitations'], 1)
 
+    def test_beam_usage_records_codex_calls_and_counts_a_resumed_run_once(self):
+        import asyncio
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from integrations import beam_usage, codex_llm
+        from integrations.beam_facts import FactWriter
+        from integrations.beam_lobu import Run
+        # What codex-cli 0.171.0 printed for a one-word reply, with a reply both callers can parse.
+        reply = {'type': 'item.completed', 'item': {'id': 'item_0', 'type': 'agent_message', 'text': '{"score": 1}'}}
+        done = {'type': 'turn.completed', 'usage': {'input_tokens': 6732, 'cached_input_tokens': 4480,
+                                                    'cache_write_input_tokens': 0, 'output_tokens': 5,
+                                                    'reasoning_output_tokens': 0}}
+        turns = [SimpleNamespace(message_id=f't{i}', role='user', author='Ann', content='word ' * 10,
+                                 timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc)) for i in range(20)]
+        conversation = SimpleNamespace(id='9', messages=turns)  # two extraction windows
+        questions = [SimpleNamespace(id=f'9_abstention_{i}', text='q', category='abstention', annotations={},
+                                     as_of=None, gold_answers=[]) for i in range(2)]
+        with tempfile.TemporaryDirectory() as raw:
+            def codex(name, succeeding=None):
+                """A codex binary whose first `succeeding` execs print the events above and the rest fail."""
+                path, count = Path(raw) / name, Path(raw) / f'{name}.count'
+                lines = '\n'.join(f"echo '{json.dumps(e)}'" for e in [reply, done])
+                stop = f'[ "$n" -ge {succeeding} ] && exit 1\n' if succeeding is not None else ''
+                path.write_text(f'#!/bin/sh\ncat > /dev/null\nn=$(cat {count} 2>/dev/null || echo 0)\n'
+                                f'echo $((n + 1)) > {count}\n{stop}{lines}\n')
+                path.chmod(0o755)
+                return {'BENCH_CODEX_BIN': str(path)}
+            async def judge(question, answer):
+                return (await codex_llm.complete_json('judge', {'properties': {}, 'required': []}))['score'], {}
+            run = Run.__new__(Run)
+            run.recall = lambda conversation, question: {'results': []}
+            run.prompts = SimpleNamespace(answer_prompt=lambda *args: 'answer')
+            run.llm, run.scoring = codex_llm, SimpleNamespace(score_question=judge)
+            facts = SimpleNamespace(scope=lambda cid: f'scope-{cid}', output=Path(raw), extract_llm=codex_llm,
+                                    encoding=SimpleNamespace(encode=str.split), lobu=None,
+                                    dataset=SimpleNamespace(utc_iso=lambda t: t.isoformat()))
+            async def answer(questions):
+                return [await run.answer(conversation, q, asyncio.Semaphore(1)) for q in questions]
+            path = Path(raw) / 'usage.jsonl'
+            with patch.object(codex_llm, 'RETRY_DELAYS_SECONDS', ()):
+                # The first attempt stops on the second extraction window and on the second question.
+                with patch.object(beam_usage, '_log', beam_usage.UsageLog(path)):
+                    with patch.dict(os.environ, codex('extract-1', succeeding=1)):
+                        with self.assertRaises(codex_llm.CodexStop):
+                            asyncio.run(FactWriter(facts, conversation, {}).write())
+                    with patch.dict(os.environ, codex('score-1', succeeding=2)):
+                        self.assertEqual(asyncio.run(answer(questions[:1]))[0]['score'], 1)
+                        with self.assertRaises(codex_llm.CodexStop):
+                            asyncio.run(answer(questions[1:]))
+                # The resumed attempt reuses the first window's recorded reply and asks the conversation again.
+                with patch.object(beam_usage, '_log', beam_usage.UsageLog(path)), \
+                        patch.dict(os.environ, codex('resume')):
+                    asyncio.run(FactWriter(facts, conversation, {}).write())
+                    self.assertEqual([row['score'] for row in asyncio.run(answer(questions))], [1, 1])
+            records = [json.loads(line) for line in path.read_text().splitlines()]
+            totals = beam_usage.totals(path, {'9'}, scored={'9'})
+        self.assertEqual([(r['kind'], r['window'], r['questionId'], r['usageMissing']) for r in records], [
+            ('extract', 0, None, False), ('extract', 1, None, True),
+            ('answer', None, '9_abstention_0', False), ('judge', None, '9_abstention_0', False),
+            ('answer', None, '9_abstention_1', True),
+            ('extract', 1, None, False),
+            ('answer', None, '9_abstention_0', False), ('judge', None, '9_abstention_0', False),
+            ('answer', None, '9_abstention_1', False), ('judge', None, '9_abstention_1', False)])
+        self.assertEqual({key: records[0][key] for key in ('transport', 'model', 'conversationId', 'inputTokens',
+                                                            'cachedInputTokens', 'outputTokens', 'reasoningTokens')},
+                         {'transport': 'codex', 'model': 'gpt-5.6-luna', 'conversationId': '9', 'inputTokens': 6732,
+                          'cachedInputTokens': 4480, 'outputTokens': 5, 'reasoningTokens': 0})
+        self.assertEqual(totals['attempts'], 2)
+        # Kept: the resumed attempt's scoring, and each window from the attempt whose reply the ledger kept.
+        self.assertEqual({kind: (t['calls'], t['inputTokens'], t['cachedInputTokens'], t['outputTokens'])
+                          for kind, t in totals['byKind'].items()},
+                         {'answer': (2, 13464, 8960, 10), 'extract': (2, 13464, 8960, 10),
+                          'judge': (2, 13464, 8960, 10)})
+        self.assertEqual((totals['discarded']['calls'], totals['discarded']['usageMissing']), (4, 2))
+        self.assertEqual(totals['scoredConversationsWithUsage'], 1)
+
 if __name__ == '__main__':
     unittest.main()

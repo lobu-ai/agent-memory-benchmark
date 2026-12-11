@@ -99,6 +99,25 @@ The shipped recall is what limits built-in memory. Each `search_memory` result c
 
 The other five categories stay within 2.5 points. The [DolphinBench agent runs](dolphinbench-agent-runs.md) point the same way: showing an agent 40 recalled memories instead of 8 passed 42 more of 600 tests.
 
+## Token use and cost
+
+Every row in this report was run before the runner recorded token use. Their token use and cost are not recorded, and this report does not estimate them.
+
+Runs from now on write one line per model call to `usage.jsonl` in the run's directory. Each line has the call's kind (answer, judge or fact extraction), its transport, the model, the conversation and question (or extraction window), and the input, cached input, output and reasoning tokens the transport reported. A call that came back without usage is marked as missing, not guessed. `summary.json` totals the calls per kind.
+
+- Through OpenRouter, the counts come from each response's `usage` object. past.dev's client already asks for it and then drops it. The runner reads it as each response arrives without editing the client, so the upstream digests do not change. OpenRouter's own charge for each call is kept next to the counts.
+- Through the subscription, the counts come from the `turn.completed` event of `codex exec --json`. Codex adds its own fixed context to every call, so a call counts more input tokens than the same call through OpenRouter. A one-word prompt counted 6,732 input tokens through codex-cli 0.171.0.
+
+Both transports count cached input tokens as part of the input tokens, and reasoning tokens as part of the output tokens. A resumed run appends to the same file and counts each call once. A conversation's answer and judge calls count from the run that wrote its scores. Calls that a stopped run made for the same conversation are listed apart as discarded.
+
+`scripts/summarize-beam.py` prices the totals with the snapshot the [DolphinBench agent runs](dolphinbench-agent-runs.md#token-use-in-the-test-phase) use: [`pricing/latest.json`](https://github.com/mem0ai/dolphinbench/blob/81cb6f8405b40a9e76089cef650806a80af06ea2/pricing/latest.json) in mem0ai/dolphinbench, dated 2026-06-10, which takes GPT-5.6 Luna's rates from [OpenAI's model page](https://developers.openai.com/api/docs/models/gpt-5.6-luna). That is $0.20 per million input tokens, $0.02 per million cached input tokens, $0.25 per million tokens written to the cache and $1.20 per million output tokens, for prompts up to 272,000 tokens. The script stops on a longer prompt rather than price it at the wrong rate. The subscription is not billed per token, so for its rows the figure is what the same tokens would cost at list prices.
+
+The cost covers every answer, judge and extraction call, including retried calls and replies that were rejected. It leaves out:
+
+- Lobu's own work. The local install computes embeddings with its bundled `bge-base-en-v1.5` model on the same machine, so there are no tokens to count, and that compute is not measured. Lobu 27.0.0 makes its own model calls (a query rewrite when a `read_knowledge` search finds nothing, and policy classifiers) only through a model provider in the workspace. [fixtures/beam](../fixtures/beam) configures none, so they do not run.
+- OpenRouter requests that failed with an HTTP error. They carry no usage.
+- Subscription calls that timed out or failed before finishing a turn. Codex reports no usage for them, so they are counted as calls with missing usage.
+
 ## Per-question data
 
 [beam-100k.json](beam-100k.json) holds every arm's per-question score, its category, and the run fingerprint from its `summary.json`. That includes the models, the Lobu version, the dataset revision, the upstream digests and the recall settings. It also holds the paired comparisons reported above. past.dev's rows come from its published `results/100k/results.jsonl`.
@@ -118,9 +137,9 @@ python integrations/beam_lobu.py --upstream /path/to/pastdev-benchmarks/beam \
 - Add `--facts` to write fact memories, and `--always-guidance` to read guidance first.
 - Use `--memory agent` for the built-in agent memory rows. Add `--agent-recall expand --recall-budget 2000` (or `8000`) for the expanded recall. To recall over full turns, copy the `ledger` directory of an existing `--memory lobu` load into the output directory and pass that load's `--scope-tag`.
 
-`OPENROUTER_API_KEY` must be set for the OpenRouter rows. A run resumes per conversation and per question.
+`OPENROUTER_API_KEY` must be set for the OpenRouter rows. A run resumes per conversation and per question. Each run writes its token use to `usage.jsonl` and the totals per call kind to `summary.json`.
 
-Build the per-question file with:
+Build the per-question file with the command below. It also prints each arm's token use and its cost at list prices, or that it was not recorded.
 
 ```sh
 python -I scripts/summarize-beam.py docs/beam-100k.json --reference pastdev \
