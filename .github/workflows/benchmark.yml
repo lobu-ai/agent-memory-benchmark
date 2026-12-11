@@ -10,7 +10,7 @@ name: benchmark
 #   MEM0_API_KEY          Mem0 (optional; local OSS lib otherwise)
 #   SUPERMEMORY_API_KEY   Supermemory (self-hosted binary)
 #
-# Trigger manually (Actions tab -> benchmark -> Run workflow) or on schedule.
+# Trigger manually (Actions tab -> benchmark -> Run workflow).
 
 on:
   workflow_dispatch:
@@ -23,8 +23,6 @@ on:
         description: "Commit results back to the repo"
         default: true
         type: boolean
-  schedule:
-    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
 
 concurrency:
   group: benchmark
