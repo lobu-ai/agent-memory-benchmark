@@ -1,0 +1,7 @@
+{
+  "name": "beam-benchmark-fixture",
+  "private": true,
+  "dependencies": {
+    "@lobu/cli": "27.0.0"
+  }
+}

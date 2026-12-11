@@ -1,0 +1,138 @@
+# BEAM 100K: Lobu 27 against past.dev
+
+[BEAM](https://huggingface.co/datasets/Mohammadta/BEAM) tests long-term memory over long chats between a user and an assistant. This report covers its 100K tier: 20 conversations of about 100,000 tokens each, 5,732 turns, and 400 questions in ten categories. Larger tiers (500K, 1M and 10M tokens per conversation) are not covered here.
+
+past.dev publishes its BEAM harness and per-question results in [pastdotdev/benchmarks](https://github.com/pastdotdev/benchmarks/tree/main/beam). These runs import that harness unchanged from commit `b3971de` (dataset loading, ExaBase's answer and judge prompts, the model client and the scoring) and replace only the memory system. The runner is [integrations/beam_lobu.py](../integrations/beam_lobu.py). Each `summary.json` records the SHA-256 digest of every imported file, so a reader can check that the scoring matched past.dev's.
+
+Self-run, not a past.dev or BEAM result. Each row is a single run.
+
+## Setup
+
+- Dataset: `Mohammadta/BEAM` revision `3205395e`, the revision of past.dev's published run.
+- Answer and judge model: `openai/gpt-5.6-luna` with reasoning off, through OpenRouter, as in past.dev's run.
+- Memory: a local Lobu 27.0.0 install. Each turn is one event written with the public `save_memory` tool, with its author and its own timestamp, in a scope private to its conversation. Every event is indexed before any question is asked.
+- Recall: one `read_knowledge` search with the question (50 results), then an exact `read_knowledge` read of those ids. Whole turns are added in rank order until the evidence reaches 8,000 tokens (o200k_base), the budget past.dev gives its own recall.
+- Control: the same turns in one SQLite FTS5 file per conversation, ranked by BM25 over the question's words and filled into the same budget. It is a reference point, not a product.
+
+## Results
+
+| System | Question time | Score |
+| --- | --- | ---: |
+| past.dev (published) | As of the question | 92.08% |
+| Lobu 27.0.0 | As of the question | 88.62% |
+| SQLite FTS5 | As of the question | 87.12% |
+| Lobu 27.0.0 | End of conversation | 87.45% |
+| SQLite FTS5 | End of conversation | 85.66% |
+
+Each question is scored from 0 to 1 against its rubric, and the score is the mean over 400 questions.
+
+Lobu scores 3.46 points below past.dev. past.dev scores higher on 53 questions and Lobu on 10 (two-sided Wilcoxon signed-rank test over the paired per-question scores, p = 1e-6). Lobu scores 1.50 points above the FTS5 control (higher on 43 questions, lower on 33, p = 0.18).
+
+| Category | past.dev | Lobu | FTS5 |
+| --- | ---: | ---: | ---: |
+| Abstention | 98.75 | 97.50 | 97.50 |
+| Contradiction resolution | 78.12 | 70.94 | 68.44 |
+| Event ordering | 100.00 | 100.00 | 100.00 |
+| Information extraction | 95.00 | 81.67 | 81.04 |
+| Instruction following | 96.25 | 95.00 | 90.62 |
+| Knowledge update | 89.38 | 86.88 | 79.37 |
+| Multi-session reasoning | 68.95 | 64.99 | 63.55 |
+| Preference following | 100.00 | 98.75 | 98.75 |
+| Summarization | 99.38 | 96.13 | 96.31 |
+| Temporal reasoning | 95.00 | 94.37 | 95.63 |
+
+The scores in this table are for questions asked as of the question. Most of the gap is in information extraction (13.3 points) and contradiction resolution (7.2 points).
+
+Two answers failed for a reason outside the memory and count as 0, as past.dev's scoring counts them. OpenRouter refused one rubric verdict in Lobu's as-of run (question `14_summarization_0`, worth at most 0.03 points overall) and one answer in the FTS5 as-of run (`4_summarization_0`, at most 0.25 points).
+
+## Question time
+
+BEAM asks every question at the end of its conversation. past.dev asks each knowledge-update question as of the update turn that BEAM marks for it. For 39 of the 40, that turn comes before the end. The rows marked "As of the question" use past.dev's question times. Lobu bounds the read with `read_knowledge`'s `until` argument, and the control bounds its query by timestamp.
+
+The question time matters most for knowledge updates. Asked at the end of the conversation, Lobu scores 73.12 there instead of 86.88, and the control 59.38 instead of 79.37.
+
+In Lobu 27.0.0, `until` extends a datetime to the end of that day. For each of the 39 questions, the read could include between 1 and 12 later turns from the same day. [lobu#5438](https://github.com/lobu-ai/lobu/pull/5438) makes the bound exact. These 39 questions will be rerun on a release that includes it.
+
+## Fact memories and standing guidance
+
+These rows send the same model's answer, judge and extraction calls through a ChatGPT subscription (`codex exec`, `--llm codex`) rather than OpenRouter. Compare them with each other, not with the table above.
+
+| Arm | Score | Against the row above | p |
+| --- | ---: | ---: | ---: |
+| Lobu, turns only | 87.62% | | |
+| Lobu, turns plus fact memories | 88.58% | +0.97 | 0.36 |
+| Same, plus every guidance memory at the head of the evidence | 87.90% | -0.68 | 0.29 |
+
+The two transports differ by themselves. The same turns, recall and question times score 88.62% through OpenRouter and 87.62% through the subscription (-1.00, p = 0.16). That is as large as the gain from fact memories, so neither change shows a measurable effect.
+
+Fact memories (`--facts`) are short typed notes that the same model extracts from each window of turns. They are stored with the public `save_memory` tool in the same scope, so one search ranks them with the turns. The run wrote 4,485 of them across all 20 conversations, and 35 were later replaced by an update. Of these, 2,287 were facts, 711 decisions, 529 guidance, 490 events and 468 preferences. The run log records the counts for every conversation. The summary file lists only the last four, because the counter was added while the run was in progress.
+
+`--always-guidance` reads every current guidance memory with one `read_knowledge` listing and puts it ahead of the ranked evidence. Compared with fact memories alone, instruction following rose by 3.1 points, while summarization fell 5.7 and information extraction 4.7.
+
+## Built-in agent memory
+
+A Lobu agent gets memory from `@lobu/plugin-memory`. In 27.0.0, after each turn the plugin saves one observation: the user message and the reply as quoted excerpts of up to 800 characters each, under a fixed header. Before each turn it makes one `search_memory` call (6 content results) and puts the raw JSON result into the prompt. `--memory agent` makes the same calls through the same public tools for every answered turn, then asks each question with the plugin's recall as the only evidence.
+
+`search_memory` has no date bound, so these rows ask every question at the end of the conversation. They run through the ChatGPT subscription. Compare them with each other.
+
+The rows marked "expanded" measure a proposed plugin recall, not shipped behavior. The same `search_memory` ranking is asked for 50 results, and an exact `read_knowledge` read expands the ranked ids. Whole records are added in rank order until the evidence reaches the budget.
+
+| Capture | Recall | Recalled tokens | Evidence text | Score | Against shipped | p |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 800-character excerpts | As shipped | 1,177 | 344 | 79.18% | | |
+| Full turns | As shipped | 1,188 | 347 | 80.88% | +1.71 | 0.31 |
+| 800-character excerpts | Expanded, 2,000 tokens | 1,922 | 1,526 | 83.60% | +4.43 | 0.0002 |
+| 800-character excerpts | Expanded, 8,000 tokens | 7,957 | 6,290 | 85.12% | +5.94 | 7e-6 |
+| Full turns | Expanded, 8,000 tokens | 7,962 | 6,478 | 86.65% | +7.48 | 2e-7 |
+
+Token counts are medians per question (o200k_base). "Evidence text" counts only the recalled memory text, without the JSON fields around it.
+
+The shipped recall is what limits built-in memory. Each `search_memory` result carries a snippet of about 500 characters, so a question gets about 350 tokens of evidence. Saving whole turns therefore changes little while recall stays the same (+1.71, not significant). Expanding the same ranked results is significant at both budgets. Going from 2,000 to 8,000 tokens adds 1.51 points (p = 0.14). With full turns and the 8,000-token budget, built-in memory reaches 86.65%. The careful client asked at the end of the conversation through OpenRouter scores 87.45%, but the transports differ.
+
+| Category | As shipped | Full turns, expanded to 8,000 tokens |
+| --- | ---: | ---: |
+| Contradiction resolution | 56.87 | 66.56 |
+| Information extraction | 61.30 | 82.81 |
+| Instruction following | 87.50 | 95.63 |
+| Knowledge update | 51.88 | 74.38 |
+| Multi-session reasoning | 43.59 | 59.49 |
+
+The other five categories stay within 2.5 points. The [DolphinBench agent runs](dolphinbench-agent-runs.md) point the same way: showing an agent 40 recalled memories instead of 8 passed 42 more of 600 tests.
+
+## Per-question data
+
+[beam-100k.json](beam-100k.json) holds every arm's per-question score, its category, and the run fingerprint from its `summary.json`. That includes the models, the Lobu version, the dataset revision, the upstream digests and the recall settings. It also holds the paired comparisons reported above. past.dev's rows come from its published `results/100k/results.jsonl`.
+
+## Reproduce
+
+Check out [pastdotdev/benchmarks](https://github.com/pastdotdev/benchmarks) at `b3971de`. Start a Lobu install from [fixtures/beam](../fixtures/beam) (`bun install`, then `bunx lobu run --port 8941`). Then run:
+
+```sh
+python integrations/beam_lobu.py --upstream /path/to/pastdev-benchmarks/beam \
+  --base-url http://localhost:8941 --split 100k --as-of past --output results/beam-lobu-100k-past
+```
+
+- Omit `--as-of past` to ask every question at the end of its conversation.
+- Use `--memory fts` for the control.
+- Add `--llm codex` to answer and judge through a ChatGPT subscription.
+- Add `--facts` to write fact memories, and `--always-guidance` to read guidance first.
+- Use `--memory agent` for the built-in agent memory rows. Add `--agent-recall expand --recall-budget 2000` (or `8000`) for the expanded recall. To recall over full turns, copy the `ledger` directory of an existing `--memory lobu` load into the output directory and pass that load's `--scope-tag`.
+
+`OPENROUTER_API_KEY` must be set for the OpenRouter rows. A run resumes per conversation and per question.
+
+Build the per-question file with:
+
+```sh
+python -I scripts/summarize-beam.py docs/beam-100k.json --reference pastdev \
+  --pair fts:lobu --pair lobu-end:lobu --pair subscription:lobu \
+  --pair facts:subscription --pair facts-guidance:facts \
+  --pair agent-fullturns:agent --pair agent-expand2k:agent --pair agent-expand8k:agent \
+  --pair agent-expand8k:agent-expand2k --pair agent-expand8k-fullturns:agent \
+  pastdev=/path/to/pastdev-benchmarks/beam/results/100k lobu=results/beam-lobu-100k-past \
+  fts=results/beam-fts-100k-past lobu-end=results/beam-lobu-100k fts-end=results/beam-fts-100k \
+  subscription=results/beam-lobu-100k-past-codex facts=results/beam-facts-100k \
+  facts-guidance=results/beam-facts-guidance-100k-codex agent=results/beam-agent-100k-codex \
+  agent-fullturns=results/beam-agentrecall-fullturns-100k-codex \
+  agent-expand2k=results/beam-agentexpand2k-100k-codex agent-expand8k=results/beam-agentexpand8k-100k-codex \
+  agent-expand8k-fullturns=results/beam-agentexpand8k-fullturns-100k-codex
+```

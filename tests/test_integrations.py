@@ -601,5 +601,146 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(row['verdicts'], {'alex/001': True, 'alex/002': False})
             self.assertEqual((row['answered'], row['agentFailures'], row['passed']), (1, ['alex/002'], 1))
 
+    def test_beam_recall_bounds_time_and_keeps_ranked_ids_out_of_supersede_chains(self):
+        from types import SimpleNamespace
+        from integrations.beam_lobu import Run
+        calls, foreign = [], False
+        def call(tool, args):
+            calls.append(args)
+            self.assertEqual(tool, 'read_knowledge')
+            if 'query' in args:
+                return {'content': [{'id': 5}, {'id': 3}]}
+            # An id read returns the whole chain: 4 is the memory 5 superseded.
+            return {'content': [{'id': i, 'semantic_type': 'fact', 'payload_text': f'text-{i}', 'metadata': {
+                'agent_id': 'foreign' if foreign else 'beam-100k-t-7', 'source_id': f's{i}',
+                **({'memory_id': f'M{i}'} if i != 3 else {'role': 'user'})}} for i in (3, 4, 5)]}
+        run = Run.__new__(Run)
+        run.args, run.tag = SimpleNamespace(split='100k', as_of='past'), 't'
+        run.lobu = SimpleNamespace(call=call)
+        items = run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
+        self.assertEqual([i['eventId'] for i in items], [5, 3])
+        self.assertEqual((items[0]['kind'], items[1]['role']), ('fact', 'user'))
+        self.assertEqual((calls[0]['until'], calls[0]['agent_id']), ('2024-04-05T12:00:00Z', 'beam-100k-t-7'))
+        self.assertEqual(calls[1]['content_ids'], [5, 3])
+        foreign = True
+        with self.assertRaisesRegex(RuntimeError, 'outside'):
+            run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
+
+    def test_beam_agent_replay_captures_answered_turns_and_recalls_with_the_plugin_search(self):
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from integrations.beam_lobu import AGENT_RECALL, Run
+        def turn(i, role, content):
+            return SimpleNamespace(message_id=f't{i}', role=role, content=content,
+                                   timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc))
+        # Two prompts before one reply, a reply with no new prompt, and an unanswered prompt.
+        turns = [turn(0, 'user', 'first'), turn(1, 'user', 'second ' * 300), turn(2, 'assistant', 'reply'),
+                 turn(3, 'assistant', 'again'), turn(4, 'user', 'unanswered')]
+        saves, searches = [], []
+        def call(tool, args):
+            if tool == 'save_memory':
+                saves.append(args)
+                return {'id': 100 + len(saves)}
+            searches.append((tool, args))
+            if tool == 'read_knowledge':  # exact expansion returns the whole record
+                return {'content': [{'id': 101, 'occurred_at': '2024-03-03T00:00:00Z', 'text_content': saves[0]['content'],
+                                     'metadata': saves[0]['metadata']}]}
+            return {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []}
+        with tempfile.TemporaryDirectory() as raw:
+            run = Run.__new__(Run)
+            run.args, run.tag = SimpleNamespace(split='100k', memory='agent', agent_recall='inject', always_guidance=False), 't'
+            run.lobu, run.ledger_dir = SimpleNamespace(call=call), Path(raw)
+            run.encoding = SimpleNamespace(encode=str.split, decode=' '.join)
+            run.dataset = SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z'))
+            conversation = SimpleNamespace(id='7', messages=turns)
+            writes = run.ingest(conversation)
+            self.assertEqual([event for _, event in writes], [101])
+            content = saves[0]['content']
+            self.assertIn('User (verbatim excerpt): "second', content)
+            self.assertIn('[... excerpt truncated ...]', content)
+            self.assertNotIn('first', content)
+            self.assertIn('Assistant (generated response, not user assertions): "reply"', content)
+            self.assertEqual((saves[0]['semantic_type'], saves[0]['metadata']['agent_id'], saves[0]['occurred_at']),
+                             ('observation', 'beam-100k-t-7', '2024-03-03T00:00:00Z'))
+            self.assertEqual([event for _, event in run.ingest(conversation)], [101])
+            self.assertEqual(len(saves), 1)  # a resumed replay reads the ledger instead of writing again
+            recalled = run.recall(conversation, SimpleNamespace(text='q'))
+            run.args.agent_recall, run.args.recall_budget = 'expand', 8000
+            expanded = run.recall(conversation, SimpleNamespace(text='q'))
+        self.assertEqual(recalled, {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []})
+        scope = 'beam-100k-t-7'
+        self.assertEqual(searches, [
+            ('search_memory', {'query': 'q', 'agent_id': scope, **AGENT_RECALL}),
+            # expand: the same ranking at its result ceiling, then the ranked ids read whole
+            ('search_memory', {'query': 'q', 'agent_id': scope, **AGENT_RECALL, 'content_limit': 50}),
+            ('read_knowledge', {'content_ids': [101], 'agent_id': scope, 'limit': 2000})])
+        self.assertEqual([item['content'] for item in expanded['results']], [content])
+        self.assertEqual(expanded['results'][0]['occurredAt'], '2024-03-03T00:00:00Z')
+
+    def test_codex_transport_keeps_replies_after_transport_notices_and_rejects_tool_steps(self):
+        import asyncio
+        from unittest.mock import patch
+        from integrations import codex_llm
+        notice = {'type': 'item.completed', 'item': {'type': 'error', 'message': 'Falling back to HTTPS: 429'}}
+        reply = {'type': 'item.completed', 'item': {'type': 'agent_message', 'text': '{"score": 1}'}}
+        tool = {'type': 'item.completed', 'item': {'type': 'command_execution', 'command': 'ls'}}
+        with tempfile.TemporaryDirectory() as raw:
+            def fake(events):
+                path = Path(raw) / 'codex'
+                lines = '\n'.join(f"echo '{json.dumps(e)}'" for e in [*events, {'type': 'turn.completed'}])
+                path.write_text(f'#!/bin/sh\ncat > /dev/null\n{lines}\n')
+                path.chmod(0o755)
+                return {'BENCH_CODEX_BIN': str(path), 'BEAM_CODEX_DEBUG_DIR': raw}
+            schema = {'properties': {'score': {'type': 'number'}}, 'required': ['score']}
+            with patch.dict(os.environ, fake([notice, reply])):
+                self.assertEqual(asyncio.run(codex_llm.complete_json('judge', schema)), {'score': 1})
+            with patch.dict(os.environ, fake([tool, reply])), patch.object(codex_llm, 'RETRY_DELAYS_SECONDS', (0,)):
+                with self.assertRaises(codex_llm.CodexToolUse) as caught:
+                    asyncio.run(codex_llm.complete_json('judge', schema))
+            self.assertFalse(codex_llm.stops_the_run(caught.exception))  # it fails one verdict, not the run
+
+    def test_beam_fact_writer_resumes_a_cut_window_from_its_recorded_reply(self):
+        import asyncio
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from integrations.beam_facts import FactWriter
+        turns = [SimpleNamespace(message_id=f't{i}', role='user' if i % 2 == 0 else 'assistant', author='Ann',
+                                 content='word ' * 10, timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc))
+                 for i in range(20)]
+        replies = [{'memories': [{'kind': 'fact', 'text': 'Ann uses Flask 2.', 'turn': 't0', 'replaces': None}]},
+                   {'memories': [{'kind': 'fact', 'text': 'Ann upgraded to Flask 3 (previously 2).', 'turn': 't16',
+                                  'replaces': 'M1'},
+                                 {'kind': 'guidance', 'text': 'Answer in bullet points.', 'turn': 'nope',
+                                  'replaces': None}]}]
+        with tempfile.TemporaryDirectory() as raw:
+            saves, asked, cut = {}, [], []
+            def call(tool, args):
+                if len(saves) == 2 and args['idempotency_key'] not in saves and not cut:
+                    cut.append(True)
+                    raise RuntimeError('cut off')
+                saves.setdefault(args['idempotency_key'], (100 + len(saves), args))
+                return {'id': saves[args['idempotency_key']][0]}
+            async def complete_json(prompt, schema):
+                asked.append(prompt)
+                return replies[len(asked) - 1]
+            run = SimpleNamespace(scope=lambda cid: f'scope-{cid}', output=Path(raw),
+                                  encoding=SimpleNamespace(encode=str.split), lobu=SimpleNamespace(call=call),
+                                  extract_llm=SimpleNamespace(complete_json=complete_json),
+                                  dataset=SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z')))
+            conversation = SimpleNamespace(id='9', messages=turns)
+            events = {t.message_id: i + 1 for i, t in enumerate(turns)}
+            with self.assertRaisesRegex(RuntimeError, 'cut off'):
+                asyncio.run(FactWriter(run, conversation, events).write())
+            writer = FactWriter(run, conversation, events)
+            current = asyncio.run(writer.write())
+        self.assertEqual(len(asked), 2)  # the cut window replayed its recorded reply
+        self.assertEqual(len(saves), 3)
+        self.assertEqual(sorted(args['content'] for args, _ in current),
+                         ['Ann upgraded to Flask 3 (previously 2).', 'Answer in bullet points.'])
+        upgraded = next(args for args, _ in current if args['semantic_type'] == 'fact')
+        self.assertEqual((upgraded['supersedes_event_id'], upgraded['parent_event_id']), (100, 17))
+        self.assertEqual(writer.stats()['retired'], 1)
+        self.assertEqual(writer.stats()['fixedCitations'], 1)
+
 if __name__ == '__main__':
     unittest.main()
