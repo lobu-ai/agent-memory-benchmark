@@ -15,8 +15,9 @@ cd "$RUNTIME"
 [ -x node_modules/.bin/lobu ] || bun add --exact "@lobu/cli@$VERSION" >/dev/null
 INSTALLED=$(node_modules/.bin/lobu --version | tail -1)
 [ "$INSTALLED" = "$VERSION" ] || { echo "Installed @lobu/cli $INSTALLED, expected $VERSION" >&2; exit 1; }
-umask 077
-touch .env
+# Only the key file is private: under a restrictive umask, lobu run would
+# unpack its runtime into directories the postgres user cannot enter.
+(umask 077; touch .env)
 grep -q '^ENCRYPTION_KEY=' .env || printf 'ENCRYPTION_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
 
 # The port owner file names the version this script last started, because
