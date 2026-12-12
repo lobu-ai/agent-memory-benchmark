@@ -38,7 +38,7 @@ else
   for _ in $(seq 1 120); do
     curl -fsS -m 3 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 && break
     # Fail fast when the server exits, so a later start cannot satisfy this wait.
-    pgrep -f "lobu run --port $PORT" >/dev/null || { tail -5 "$ROOT/logs/lobu-$VERSION.log" >&2; exit 1; }
+    pgrep -f "[l]obu run --port $PORT" >/dev/null || { tail -5 "$ROOT/logs/lobu-$VERSION.log" >&2; exit 1; }
     sleep 5
   done
 fi
