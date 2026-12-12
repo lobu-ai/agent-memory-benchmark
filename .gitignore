@@ -26,3 +26,4 @@ fixtures/ontology/~/
 
 # Raw LoCoMo reports hold retrieved conversation text; publish judged summaries under docs/.
 results/locomo-1540/
+results/longmemeval-oracle-500/

@@ -20,7 +20,8 @@ export interface LongMemEvalRecord {
   question_id: string;
   question_type: string;
   question: string;
-  answer: string;
+  // A few gold answers are JSON numbers (counts).
+  answer: string | number;
   question_date: string;
   haystack_dates: string[];
   haystack_session_ids: string[];
@@ -108,7 +109,7 @@ function toScenario(
   const question: BenchmarkQuestion = {
     id: sanitizeStepId(record.question_id),
     prompt: record.question,
-    expectedAnswers: [normalizeWhitespace(record.answer)],
+    expectedAnswers: [normalizeWhitespace(String(record.answer))],
     expectedSourceStepIds: record.answer_session_ids.map(sanitizeStepId),
     tags: [
       "public-benchmark",

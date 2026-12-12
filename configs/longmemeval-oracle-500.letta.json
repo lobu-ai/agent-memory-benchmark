@@ -1,0 +1,36 @@
+{
+  "suitePath": "suites/longmemeval-oracle.500.json",
+  "outputDir": "results/longmemeval-oracle-500",
+  "trials": 1,
+  "topK": 8,
+  "parallelSystems": false,
+  "answerer": {
+    "type": "openai-compatible",
+    "model": "deepseek-v4.1-flash",
+    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+    "apiKeyEnv": "OPENCODE_GO_API_KEY",
+    "temperature": 0,
+    "maxTokens": 8000,
+    "answerWithoutMemory": true
+  },
+  "systems": [
+    {
+      "id": "letta",
+      "label": "Letta",
+      "type": "command",
+      "argv": [
+        "python3",
+        "adapters/letta_adapter.py"
+      ],
+      "env": {
+        "LETTA_BASE_URL": "${LETTA_BASE_URL:-http://127.0.0.1:19402}",
+        "LETTA_EMBEDDING_MODEL": "ollama/nomic-embed-text:latest",
+        "LETTA_BENCHMARK_STATE_DIR": "${LETTA_BENCHMARK_STATE_DIR:-/data/locomo/letta/state}",
+        "LETTA_TIMEOUT": "600",
+        "BENCH_SYSTEM_VERSION": "0.16.8"
+      },
+      "topK": 8,
+      "mode": "self-hosted"
+    }
+  ]
+}
