@@ -86,11 +86,10 @@ test('OpenCode Go assigns a session per answer and keeps it when retrying', asyn
     const headers = new Headers(options?.headers);
     expect(headers.get('user-agent')).toBe('agent-memory-benchmark/0.1');
     sessions.push(headers.get('x-opencode-session'));
-    return Response.json({
-      choices: [{ message: {
-        content: sessions.length === 1 ? '' : JSON.stringify({ answer: 'blue' }),
-      } }],
-    });
+    const prompt = JSON.parse(String(options?.body)).messages[1].content as string;
+    const content = prompt.includes('Never answered?') ? (sessions.length % 2 ? '' : '{not json')
+      : sessions.length === 1 ? '' : JSON.stringify({ answer: 'blue' });
+    return Response.json({ choices: [{ finish_reason: 'length', message: { content } }] });
   };
   const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(
     Object.assign(fakeFetch, { preconnect: fetch.preconnect }),
@@ -109,6 +108,11 @@ test('OpenCode Go assigns a session per answer and keeps it when retrying', asyn
     expect(sessions[1]).toBe(sessions[0]);
     expect(sessions[2]).toMatch(/^[0-9a-f-]{36}$/);
     expect(sessions[2]).not.toBe(sessions[0]);
+    // A reply that stays empty or malformed becomes an unknown answer, not a failed run.
+    const failed = await answerer.answer('Never answered?', items);
+    expect(failed.answer).toBe('unknown');
+    expect(failed.provenance).toMatchObject({ answererAttempts: 3, finishReason: 'length' });
+    expect(sessions.length).toBe(6);
   } finally {
     delete process.env[envName];
     fetchSpy.mockRestore();

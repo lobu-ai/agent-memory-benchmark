@@ -596,6 +596,21 @@ async function acquireAnswererSlot(): Promise<() => void> {
   };
 }
 
+// Attempts per question before an empty or malformed reply is recorded as unknown.
+const EMPTY_ANSWER_ATTEMPTS = 3;
+
+type CompletionResponse = {
+  choices?: Array<{
+    finish_reason?: string;
+    message?: { content?: string; reasoning_content?: string };
+  }>;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
+  };
+};
+
 class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
   // Public-safe fields are stored separately from the apiKeyEnv name so
   // CodeQL doesn't taint the description via class-wide field access on
@@ -649,17 +664,7 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
     contextPrefix?: string;
     maxTokens: number;
     sessionId?: string;
-  }): Promise<{
-    choices?: Array<{
-      finish_reason?: string;
-      message?: { content?: string; reasoning_content?: string };
-    }>;
-    usage?: {
-      prompt_tokens?: number;
-      completion_tokens?: number;
-      total_tokens?: number;
-    };
-  }> {
+  }): Promise<CompletionResponse> {
     const isZai = /api\.z\.ai/i.test(this.baseUrl);
     const maxAttempts = 6;
     const release = await acquireAnswererSlot();
@@ -713,17 +718,7 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
             );
           }
 
-          return (await response.json()) as {
-            choices?: Array<{
-              finish_reason?: string;
-              message?: { content?: string; reasoning_content?: string };
-            }>;
-            usage?: {
-              prompt_tokens?: number;
-              completion_tokens?: number;
-              total_tokens?: number;
-            };
-          };
+          return (await response.json()) as CompletionResponse;
         } catch (error) {
           if (attempt >= maxAttempts) throw error;
           await this.sleep(this.backoffMs(attempt, null));
@@ -760,59 +755,66 @@ class OpenAiCompatibleAnswerer implements BenchmarkAnswerer {
       throw this.missingKeyError();
     }
 
-    const initialMaxTokens = this.maxTokens;
     const sessionId = this.usesOpenCodeGo ? randomUUID() : undefined;
-    let json = await this.requestCompletion({
-      apiKey,
-      question,
-      items,
-      contextPrefix,
-      maxTokens: initialMaxTokens,
-      sessionId,
-    });
-
-    let content = json.choices?.[0]?.message?.content?.trim();
-    if (!content) {
+    const usage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+    let sawUsage = false;
+    let json: CompletionResponse = {};
+    let failure = "empty_content";
+    // A reasoning model sometimes spends the whole budget thinking and returns
+    // no content, or returns malformed JSON. Ask again; if every attempt fails,
+    // record an unknown answer for this question instead of aborting the run.
+    for (let attempt = 1; attempt <= EMPTY_ANSWER_ATTEMPTS; attempt += 1) {
       json = await this.requestCompletion({
         apiKey,
         question,
         items,
         contextPrefix,
-        maxTokens: Math.max(initialMaxTokens, 800),
+        maxTokens: attempt === 1 ? this.maxTokens : Math.max(this.maxTokens, 800),
         sessionId,
       });
-      content = json.choices?.[0]?.message?.content?.trim();
+      if (json.usage) {
+        sawUsage = true;
+        usage.promptTokens += json.usage.prompt_tokens ?? 0;
+        usage.completionTokens += json.usage.completion_tokens ?? 0;
+        usage.totalTokens +=
+          json.usage.total_tokens ??
+          (json.usage.prompt_tokens ?? 0) + (json.usage.completion_tokens ?? 0);
+      }
+      const content = json.choices?.[0]?.message?.content?.trim();
+      if (!content) {
+        failure = "empty_content";
+        continue;
+      }
+      let parsed: { answer?: unknown; cited_ids?: unknown };
+      try {
+        parsed = JSON.parse(stripCodeFences(content));
+      } catch {
+        failure = "invalid_json";
+        continue;
+      }
+      return {
+        answer: typeof parsed.answer === "string" ? parsed.answer : "unknown",
+        citedIds: Array.isArray(parsed.cited_ids)
+          ? parsed.cited_ids.filter(
+              (value): value is string => typeof value === "string"
+            )
+          : [],
+        usage: sawUsage ? usage : undefined,
+        raw: json,
+        ...(attempt > 1 ? { provenance: { answererAttempts: attempt } } : {}),
+      };
     }
-
-    if (!content) {
-      throw new Error("Answerer did not return message content");
-    }
-
-    const parsed = JSON.parse(stripCodeFences(content)) as {
-      answer?: string;
-      cited_ids?: string[];
-    };
-
-    const usage = json.usage
-      ? {
-          promptTokens: json.usage.prompt_tokens ?? 0,
-          completionTokens: json.usage.completion_tokens ?? 0,
-          totalTokens:
-            json.usage.total_tokens ??
-            (json.usage.prompt_tokens ?? 0) +
-              (json.usage.completion_tokens ?? 0),
-        }
-      : undefined;
 
     return {
-      answer: typeof parsed.answer === "string" ? parsed.answer : "unknown",
-      citedIds: Array.isArray(parsed.cited_ids)
-        ? parsed.cited_ids.filter(
-            (value): value is string => typeof value === "string"
-          )
-        : [],
-      usage,
+      answer: "unknown",
+      citedIds: [],
+      usage: sawUsage ? usage : undefined,
       raw: json,
+      provenance: {
+        answererAttempts: EMPTY_ANSWER_ATTEMPTS,
+        answererFailure: failure,
+        finishReason: json.choices?.[0]?.finish_reason ?? null,
+      },
     };
   }
 }

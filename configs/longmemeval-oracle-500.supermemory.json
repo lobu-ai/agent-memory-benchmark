@@ -1,0 +1,35 @@
+{
+  "suitePath": "suites/longmemeval-oracle.500.json",
+  "outputDir": "results/longmemeval-oracle-500",
+  "trials": 1,
+  "topK": 8,
+  "parallelSystems": false,
+  "answerer": {
+    "type": "openai-compatible",
+    "model": "deepseek-v4.1-flash",
+    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+    "apiKeyEnv": "OPENCODE_GO_API_KEY",
+    "temperature": 0,
+    "maxTokens": 8000,
+    "answerWithoutMemory": true
+  },
+  "systems": [
+    {
+      "id": "supermemory",
+      "label": "Supermemory",
+      "type": "command",
+      "argv": [
+        "python3",
+        "adapters/supermemory_adapter.py"
+      ],
+      "env": {
+        "SUPERMEMORY_BASE_URL": "${SUPERMEMORY_BASE_URL:-http://127.0.0.1:19403}",
+        "SUPERMEMORY_API_KEY": "$SUPERMEMORY_API_KEY",
+        "SUPERMEMORY_TIMEOUT": "1800",
+        "BENCH_SYSTEM_VERSION": "0.0.9"
+      },
+      "topK": 8,
+      "mode": "self-hosted"
+    }
+  ]
+}

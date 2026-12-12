@@ -14,7 +14,10 @@ Mapping to the harness contract:
 
 Hindsight performs LLM fact-extraction at retain time (its core value-add), so
 ingest is synchronous (async=False) to guarantee facts are queryable before the
-questions run.
+questions run. Retain then queues consolidation (observations) in the
+background; ingest also waits until the bank has no pending or processing
+operations, so every question sees the fully built memory. This matches the
+Lobu arm, which waits for indexing (LOBU_REQUIRE_INDEXED) before questions.
 """
 from __future__ import annotations
 
@@ -38,6 +41,9 @@ RETAIN_TIMEOUT = int(os.environ.get("HINDSIGHT_RETAIN_TIMEOUT", "300"))
 RECALL_TIMEOUT = int(os.environ.get("HINDSIGHT_RECALL_TIMEOUT", "120"))
 # Token budget for recall — generous enough to surface every relevant source doc.
 RECALL_MAX_TOKENS = int(os.environ.get("HINDSIGHT_RECALL_MAX_TOKENS", "4096"))
+# How long ingest waits for background operations (consolidation) to drain.
+SETTLE_TIMEOUT = int(os.environ.get("HINDSIGHT_SETTLE_TIMEOUT", "3600"))
+SETTLE_POLL_SECONDS = 5
 
 
 def banks_path(suffix: str = "") -> str:
@@ -84,6 +90,34 @@ def clear_bank(bank: str) -> None:
     except RuntimeError:
         # Bank may not exist yet on the first reset — safe to ignore.
         pass
+
+
+def open_operations(bank: str) -> int:
+    total = 0
+    for status in ("pending", "processing"):
+        result = request_json(
+            "GET",
+            banks_path(f"/{bank}/operations?status={status}&limit=1"),
+            None,
+            RECALL_TIMEOUT,
+        )
+        total += int((result or {}).get("total") or 0)
+    return total
+
+
+def wait_for_operations(bank: str) -> float:
+    started = time.perf_counter()
+    deadline = time.monotonic() + SETTLE_TIMEOUT
+    while True:
+        # Sleep first: retain may queue consolidation just after it returns.
+        time.sleep(SETTLE_POLL_SECONDS)
+        remaining = open_operations(bank)
+        if remaining == 0:
+            return time.perf_counter() - started
+        if time.monotonic() >= deadline:
+            raise RuntimeError(
+                f"Hindsight bank {bank} still has {remaining} open operations after {SETTLE_TIMEOUT}s"
+            )
 
 
 def action_reset(payload: Dict[str, Any]) -> Any:
@@ -135,7 +169,8 @@ def action_ingest(payload: Dict[str, Any]) -> Any:
         {"items": items, "async": False},
         RETAIN_TIMEOUT,
     )
-    return {"created": len(items)}
+    settle_seconds = wait_for_operations(bank)
+    return {"created": len(items), "settleSeconds": round(settle_seconds, 1)}
 
 
 def action_retrieve(payload: Dict[str, Any]) -> Any:

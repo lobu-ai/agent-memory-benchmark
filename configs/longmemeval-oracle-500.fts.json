@@ -1,0 +1,32 @@
+{
+  "suitePath": "suites/longmemeval-oracle.500.json",
+  "outputDir": "results/longmemeval-oracle-500",
+  "trials": 1,
+  "topK": 8,
+  "parallelSystems": false,
+  "answerer": {
+    "type": "openai-compatible",
+    "model": "deepseek-v4.1-flash",
+    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+    "apiKeyEnv": "OPENCODE_GO_API_KEY",
+    "temperature": 0,
+    "maxTokens": 8000,
+    "answerWithoutMemory": true
+  },
+  "systems": [
+    {
+      "id": "raw-fts",
+      "label": "SQLite FTS raw-turn control",
+      "type": "command",
+      "argv": [
+        "python3",
+        "adapters/sqlite_fts_adapter.py"
+      ],
+      "env": {
+        "REFERENCE_MODE": "fts"
+      },
+      "topK": 8,
+      "mode": "self-hosted"
+    }
+  ]
+}

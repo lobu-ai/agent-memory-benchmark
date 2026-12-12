@@ -192,7 +192,7 @@ export async function runBenchmark(
               const usage = answerResult.usage;
               questions.push({
                 scenarioId: scenario.id,
-                category: scenario.category,
+                category: question.category ?? scenario.category,
                 questionId: question.id,
                 prompt: question.prompt,
                 expectedAnswers: question.expectedAnswers,
