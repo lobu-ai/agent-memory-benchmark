@@ -240,6 +240,8 @@ def main():
             answered = questions_by_system[system_index]
             row["sourceRecall"] = math.fsum(q["score"]["retrievalRecall"] for q in answered.values()) / len(keys)
             row["cost"] = question_costs(answered.values())
+            # Questions the reader never answered (empty or malformed replies) count as unknown.
+            row["readerFailures"] = sum(1 for q in answered.values() if (q.get("answererProvenance") or {}).get("answererFailure"))
             categories = {}
             for index, key in enumerate(keys):
                 category = categories.setdefault(answered[key].get("category") or "all", [0, 0])
