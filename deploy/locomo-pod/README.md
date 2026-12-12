@@ -12,7 +12,7 @@ Runs Mem0, Hindsight, Letta and Supermemory self-hosted inside the
 | Supermemory Local | 0.0.9 | release binary `supermemory-server-linux-x64` | `127.0.0.1:19403` |
 | Ollama (Letta's embedder) | 0.40.22 | container `locomo-ollama` | `127.0.0.1:19434` |
 | Mem0 OSS | 2.2.1 | in-process library, venv `/data/locomo/venvs/mem0` | none |
-| Lobu | the version under test | `lobu.sh <version>`: `lobu run`, embedded Postgres | `127.0.0.1:19410` |
+| Lobu | the version under test | `lobu.sh <version>`: `lobu run`, embedded Postgres | `127.0.0.1:19410` (worker proxy 19411) |
 
 ## LLM and embeddings
 

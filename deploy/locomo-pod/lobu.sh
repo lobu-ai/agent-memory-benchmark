@@ -8,6 +8,8 @@ VERSION=${1:?usage: lobu.sh <@lobu/cli version>}
 ROOT=${LOCOMO_ROOT:-/data/locomo}
 RUNTIME="$ROOT/lobu-$VERSION"
 PORT=19410
+# The pod's other Lobu install holds the default worker proxy port 8118.
+PROXY_PORT=19411
 export PATH="$ROOT/bun/bin:/data/node/bin:$PATH"
 mkdir -p "$RUNTIME" "$ROOT/logs"
 cd "$RUNTIME"
@@ -31,7 +33,7 @@ if curl -fsS -m 3 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then
 else
   echo "$VERSION" > "$OWNER"
   # The first start downloads the runtime and the local embedding model.
-  setsid -f env LOBU_DATA_DIR="$RUNTIME/data" node_modules/.bin/lobu run --port "$PORT" \
+  setsid -f env LOBU_DATA_DIR="$RUNTIME/data" WORKER_PROXY_PORT="$PROXY_PORT" node_modules/.bin/lobu run --port "$PORT" \
     > "$ROOT/logs/lobu-$VERSION.log" 2>&1 < /dev/null
   for _ in $(seq 1 120); do curl -fsS -m 3 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 && break; sleep 5; done
 fi
