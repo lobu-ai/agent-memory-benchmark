@@ -27,7 +27,8 @@
         "LOBU_ORG_SLUG": "${LOBU_ORG_SLUG:-locomo-benchmark}",
         "LOBU_API_TOKEN": "$LOBU_API_TOKEN",
         "LOBU_REQUIRE_INDEXED": "1",
-        "BENCH_SYSTEM_VERSION": "${LOBU_VERSION:-unknown}"
+        "BENCH_SYSTEM_VERSION": "${LOBU_VERSION:-unknown}",
+        "LOBU_INDEX_WAIT": "3600"
       },
       "topK": 8,
       "mode": "self-hosted"
