@@ -149,6 +149,23 @@ def live_evidence(paths, suite_path):
     return provenance, [systems[product] for product in sorted(systems)], list(specs), pinned["rubric"]
 
 
+def question_costs(questions):
+    """Per-question means of the answerer's tokens and the adapter-reported retrieval latency."""
+    questions = list(questions)
+    latencies = sorted(q["latencyMs"] for q in questions)
+
+    def mean(field):
+        return math.fsum(q[field] for q in questions) / len(questions)
+
+    def percentile(share):
+        return latencies[min(len(latencies) - 1, math.ceil(share * len(latencies)) - 1)]
+
+    return {"answererPromptTokens": round(mean("answererPromptTokens"), 1),
+            "answererCompletionTokens": round(mean("answererCompletionTokens"), 1),
+            "contextTokensApprox": round(mean("contextTokensApprox"), 1),
+            "retrievalLatencyMs": {"p50": round(percentile(0.5), 1), "p95": round(percentile(0.95), 1)}}
+
+
 def matched_questions(system, keys):
     trial, = system["trials"]
     questions = {f'{q["scenarioId"]}::{q["questionId"]}': q for q in trial["questions"]}
@@ -203,6 +220,7 @@ def main():
         if args.live_suite:
             answered = questions_by_system[system_index]
             row["sourceRecall"] = math.fsum(q["score"]["retrievalRecall"] for q in answered.values()) / len(keys)
+            row["cost"] = question_costs(answered.values())
             categories = {}
             for index, key in enumerate(keys):
                 category = categories.setdefault(answered[key].get("category") or "all", [0, 0])
