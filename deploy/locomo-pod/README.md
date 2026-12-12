@@ -12,6 +12,7 @@ Runs Mem0, Hindsight, Letta and Supermemory self-hosted inside the
 | Supermemory Local | 0.0.9 | release binary `supermemory-server-linux-x64` | `127.0.0.1:19403` |
 | Ollama (Letta's embedder) | 0.40.22 | container `locomo-ollama` | `127.0.0.1:19434` |
 | Mem0 OSS | 2.2.1 | in-process library, venv `/data/locomo/venvs/mem0` | none |
+| Lobu | the version under test | `lobu.sh <version>`: `lobu run`, embedded Postgres | `127.0.0.1:19410` |
 
 ## LLM and embeddings
 
@@ -62,6 +63,15 @@ pod's cgroup, so each container has its own memory and CPU cap.
 ```bash
 $EXEC bash -c 'cd /data/locomo/agent-memory-benchmark && source deploy/locomo-pod/env.sh && bun install &&
   bun run scripts/run.ts --config configs/locomo-1540.hindsight.json'
+```
+
+For Lobu, start a fresh install of the published version first; `lobu.sh`
+writes its address, workspace and token to `/data/locomo/lobu-env.sh`:
+
+```bash
+$EXEC bash -c 'cd /data/locomo/agent-memory-benchmark && deploy/locomo-pod/lobu.sh 28.0.0 &&
+  source deploy/locomo-pod/env.sh && source /data/locomo/lobu-env.sh &&
+  bun run scripts/run.ts --config configs/locomo-1540.lobu.json'
 ```
 
 `env.sh` reads the Supermemory Local key and the reader's OpenCode Go key from
