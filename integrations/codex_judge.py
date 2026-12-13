@@ -10,7 +10,8 @@ from tempfile import TemporaryDirectory
 import threading
 
 
-_SLOTS = threading.BoundedSemaphore(3)
+# Concurrent Codex calls; the ChatGPT session's rate limit bounds how high this can go.
+_SLOTS = threading.BoundedSemaphore(int(os.environ.get('BENCH_CODEX_SLOTS', '3')))
 REASONING_EFFORT = 'medium'
 
 
