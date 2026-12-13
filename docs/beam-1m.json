@@ -117,9 +117,135 @@
    "cost": {
     "recorded": false
    }
+  },
+  "lobu28-ku": {
+   "fingerprint": {
+    "memorySystem": "lobu",
+    "lobuVersion": "28.0.0",
+    "datasetRevision": "3205395e897e7318c7b094ef4e6047b9b82dbb03",
+    "answerModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "judgeModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "reasoningEffort": "none",
+    "extractionModel": null,
+    "recall": {
+     "tool": "read_knowledge search + exact expansion",
+     "searchLimit": 50,
+     "maxEvidenceTokens": 8000,
+     "tokenizer": "o200k_base",
+     "asOf": "past",
+     "categories": [
+      "knowledge_update"
+     ],
+     "questionsPastDevAsksEarlier": 65
+    },
+    "facts": {
+     "written": false,
+     "alwaysGuidance": false
+    },
+    "upstream": {
+     "repository": "https://github.com/pastdotdev/benchmarks",
+     "path": "beam",
+     "revision": "b3971de539aac109448f00ca124b023f2a89a7cb",
+     "sha256": {
+      "dataset.py": "f3107e51bc2eb70fb7203ed1fe22c4c582c19ca652a3fcb3104168a1ff93a189",
+      "exabase_prompts.py": "7c958668ebcebcfddb1209fd73aab1d530c4b6be6422d6a9ed1121d39051e457",
+      "llm.py": "131f96a6792dc8ff9577b39424a0261d58cff5726a1608ab45a4ad806e55fea4",
+      "scoring.py": "009ee6f014885354b645d2fd9486c1ef0b86f152e3cbab9a767237d0b5572788",
+      "log.py": "7dc21126ff99bf10674b87e3738e9d87183050e1f46dfee33ab11da8749ebcd1"
+     }
+    },
+    "prompts": {
+     "source": "https://fabric.so/p/beam-3VjBcqEVRofZyA5CeazeX",
+     "sha256": "584b672d957f3e6f75e96f881ec31da22e1039da1df5fbedb53dc6a9145cfc43"
+    },
+    "scopeTag": "1213-035507",
+    "harnessVersion": "beam-lobu-2",
+    "failedQuestions": 0,
+    "failedVerdicts": 0,
+    "finishedAt": "2026-12-13T19:32:35.332298Z"
+   },
+   "questions": 70,
+   "mean": 0.7929,
+   "failed": 0,
+   "categories": {
+    "knowledge_update": 0.7929
+   },
+   "pairedWithReference": {
+    "questions": 70,
+    "difference": -0.0643,
+    "wins": 2,
+    "losses": 7,
+    "wilcoxonP": 0.1796875
+   },
+   "cost": {
+    "recorded": true,
+    "scoredConversations": 35,
+    "scoredConversationsWithUsage": 35,
+    "byKind": {
+     "answer": {
+      "calls": 73,
+      "usageMissing": 3,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 1041805,
+      "cachedInputTokens": 266240,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 1717,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.1625
+     },
+     "judge": {
+      "calls": 79,
+      "usageMissing": 1,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 564478,
+      "cachedInputTokens": 246272,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 2782,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.0719
+     }
+    },
+    "listPriceUsd": 0.2344,
+    "usageMissing": 4,
+    "discarded": {
+     "calls": 0,
+     "usageMissing": 0,
+     "transports": [],
+     "models": [],
+     "inputTokens": 0,
+     "cachedInputTokens": 0,
+     "cacheWriteInputTokens": 0,
+     "outputTokens": 0,
+     "reasoningTokens": 0,
+     "reportedCostUsd": null,
+     "listPriceUsd": 0.0
+    }
+   }
   }
  },
- "pairs": [],
+ "pairs": [
+  {
+   "arm": "lobu28-ku",
+   "against": "lobu",
+   "questions": 70,
+   "difference": -0.0643,
+   "wins": 4,
+   "losses": 7,
+   "wilcoxonP": 0.0703125
+  }
+ ],
  "cases": {
   "10_abstention_0": {
    "category": "abstention",
@@ -174,12 +300,14 @@
   "10_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "10_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "10_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -274,12 +402,14 @@
   "11_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 0.0
+   "lobu": 0.0,
+   "lobu28-ku": 0.0
   },
   "11_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "11_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -374,12 +504,14 @@
   "12_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 0.5
+   "lobu": 0.5,
+   "lobu28-ku": 1.0
   },
   "12_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "12_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -474,12 +606,14 @@
   "13_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "13_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 0.0
+   "lobu": 0.0,
+   "lobu28-ku": 1.0
   },
   "13_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -574,12 +708,14 @@
   "14_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "14_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "14_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -674,12 +810,14 @@
   "15_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "15_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "15_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -774,12 +912,14 @@
   "16_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "16_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "16_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -874,12 +1014,14 @@
   "17_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "17_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "17_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -974,12 +1116,14 @@
   "18_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "18_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "18_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1074,12 +1218,14 @@
   "19_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "19_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "19_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1174,12 +1320,14 @@
   "1_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "1_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "1_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1274,12 +1422,14 @@
   "20_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 0.0
   },
   "20_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "20_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1374,12 +1524,14 @@
   "21_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 0.0
+   "lobu": 0.0,
+   "lobu28-ku": 0.0
   },
   "21_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 0.0
   },
   "21_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1474,12 +1626,14 @@
   "22_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "22_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "22_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1574,12 +1728,14 @@
   "23_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 0.0
   },
   "23_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "23_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1674,12 +1830,14 @@
   "24_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 0.0
+   "lobu": 0.0,
+   "lobu28-ku": 0.5
   },
   "24_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 0.0
+   "lobu": 0.0,
+   "lobu28-ku": 0.0
   },
   "24_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1774,12 +1932,14 @@
   "25_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 0.0
   },
   "25_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "25_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1874,12 +2034,14 @@
   "26_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "26_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 0.0
   },
   "26_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1974,12 +2136,14 @@
   "27_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "27_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "27_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2074,12 +2238,14 @@
   "28_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "28_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "28_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2174,12 +2340,14 @@
   "29_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "29_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "29_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2274,12 +2442,14 @@
   "2_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "2_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "2_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2374,12 +2544,14 @@
   "30_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 0.0
   },
   "30_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "30_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2474,12 +2646,14 @@
   "31_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 0.0
   },
   "31_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "31_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2574,12 +2748,14 @@
   "32_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "32_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 0.0
+   "lobu": 0.0,
+   "lobu28-ku": 0.0
   },
   "32_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2674,12 +2850,14 @@
   "33_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "33_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 0.5
+   "lobu": 0.5,
+   "lobu28-ku": 1.0
   },
   "33_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2774,12 +2952,14 @@
   "34_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "34_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "34_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2874,12 +3054,14 @@
   "35_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "35_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "35_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2974,12 +3156,14 @@
   "3_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "3_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "3_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -3074,12 +3258,14 @@
   "4_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "4_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "4_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -3174,12 +3360,14 @@
   "5_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 0.0
+   "lobu": 0.0,
+   "lobu28-ku": 0.0
   },
   "5_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "5_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -3274,12 +3462,14 @@
   "6_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "6_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 0.0
+   "lobu": 0.0,
+   "lobu28-ku": 0.0
   },
   "6_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -3374,12 +3564,14 @@
   "7_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 0.0,
-   "lobu": 0.0
+   "lobu": 0.0,
+   "lobu28-ku": 0.0
   },
   "7_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "7_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -3474,12 +3666,14 @@
   "8_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "8_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "8_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -3574,12 +3768,14 @@
   "9_knowledge_update_0": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "9_knowledge_update_1": {
    "category": "knowledge_update",
    "pastdev": 1.0,
-   "lobu": 1.0
+   "lobu": 1.0,
+   "lobu28-ku": 1.0
   },
   "9_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
