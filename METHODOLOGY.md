@@ -70,10 +70,17 @@ product a user actually gets.
   (`adapters/mem0_local_adapter.py`); recall jumped from ~0% to ~67% on the first
   oracle-10 scenario. Lesson: a near-0 score for an established system is a
   red flag for an integration bug, not a measurement — trace before publishing.
-- **Letta — hard-blocked on this machine**: self-host is a Docker image and no
-  container runtime (Docker/OrbStack/Colima) is installed. (Zep is excluded
-  entirely: it is cloud-only and can't be run locally, so it is out of scope for
-  a self-hosted benchmark.)
+  mem0 2.x reversed this: its Chroma store reports a similarity,
+  `1 / (1 + distance)`, and its ranker returns hits best-first, so the
+  ascending sort would again keep the least relevant memories. For 2.2.1 the
+  adapter keeps mem0's own order. With Chroma, mem0 2.x scores semantically
+  only: its BM25 keyword boost needs a store with keyword search.
+- **Letta — runs self-hosted in the benchmark pod.** Its self-host is a Docker
+  image, so it could not run on the Mac, which has no container runtime. The
+  LoCoMo runs use `letta/letta:0.16.8` in the pod with `nomic-embed-text`
+  embeddings from a local Ollama container (`deploy/locomo-pod/README.md`).
+  (Zep is excluded entirely: it is cloud-only and can't be run locally, so it is
+  out of scope for a self-hosted benchmark.)
 - **Hindsight — runs fully local, but throughput-bound by consolidation, not
   quota.** Earlier notes called this "LLM-quota blocked"; that was wrong. The
   self-hosted `hindsight-api` (0.8.2) runs entirely offline against local Ollama:
@@ -89,7 +96,11 @@ product a user actually gets.
   to retain (no off-switch, and bumping its concurrency can't help one local model
   instance), so a fair Hindsight board number needs faster inference (GPU /
   unmetered hosted key), not a config change. Runnable-locally: **yes**;
-  board-feasible on this hardware: **no**.
+  board-feasible on this hardware: **no**. The LoCoMo runs use Hindsight 1.3.1
+  in the benchmark pod with the shared DeepSeek V4.1 Flash model for extraction
+  and consolidation. Its adapter waits until the bank has no pending or
+  processing operations before questions, as the Lobu adapter waits for
+  indexing, so every question sees the consolidated memory.
 - **Judges available:** claude-sonnet (via the Claude Code CLI, no key) and
   glm-5.x (z.ai) run; the Gemini judge is currently blocked by the same monthly
   spend cap, so its board column reflects historical runs until the cap resets.

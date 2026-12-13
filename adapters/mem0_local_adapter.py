@@ -163,17 +163,14 @@ def action_retrieve(payload: Dict[str, Any]) -> Any:
     latency_ms = (time.perf_counter() - started) * 1000
     hits = res.get("results") if isinstance(res, dict) else res
 
-    # mem0 + Chroma returns `score` as a DISTANCE (lower = more relevant) and does
-    # NOT order hits best-first. The harness consumes adapter item ORDER directly
-    # (retrievedIds = items.map(id); answerer context is built in this order, then
-    # truncated to top_k), so we must sort best-first here. Without this the
-    # adapter kept the LEAST relevant memories and scored ~0% — which was wrongly
-    # attributed to Mem0's extraction rather than this ordering bug.
-    def _dist(h: Dict[str, Any]) -> float:
-        s = h.get("score")
-        return s if isinstance(s, (int, float)) else float("inf")
-
-    hits = sorted(hits or [], key=_dist)
+    # The harness consumes adapter item ORDER directly (retrievedIds =
+    # items.map(id); answerer context is built in this order, then truncated to
+    # top_k), so hits must stay best-first. mem0 2.x ranks them itself: its
+    # Chroma store converts distance to a similarity, 1 / (1 + distance), and
+    # score_and_rank sorts descending. Keep that order. (mem0 1.x returned raw
+    # distances unordered, and this adapter sorted them ascending; applied to
+    # 2.x similarities, that sort would keep the LEAST relevant memories.)
+    hits = list(hits or [])
 
     grouped: Dict[str, Dict[str, Any]] = {}
     order: List[str] = []

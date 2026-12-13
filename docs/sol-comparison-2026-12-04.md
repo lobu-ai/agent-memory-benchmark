@@ -69,7 +69,7 @@ For the full comparison, export with `--case-count 600` and the full arm paths. 
 For LongMemEval, first [reproduce the replay](product-comparison-2026-12-04.md#replay). The grading script binds verdicts to the exact archived DeepSeek report. A new independent replay requires a manifest generated from that replay.
 
 ```sh
-python3 scripts/regrade-longmemeval-sol.py /path/to/archived-replay-report.json \
+python3 scripts/regrade-sol.py /path/to/archived-replay-report.json \
   --work-dir /path/to/sol-cache --output /path/to/verdicts.json
 ```
 
@@ -78,7 +78,7 @@ For the live protocol, run each self-hosted adapter from the same clean harness 
 The DeepSeek config requests an answer even when retrieval is empty. For an earlier report that recorded `unknown` without a model call on those cases, run `bun scripts/complete-longmemeval-empty-answers.ts report.json report.empty-answers` before grading. The grader includes the sidecar checksum and checks that each extra answer belongs to an empty retrieval in the exact source report.
 
 ```sh
-python3 scripts/regrade-longmemeval-sol.py /path/to/{lobu,hindsight,letta,supermemory}.json \
+python3 scripts/regrade-sol.py /path/to/{lobu,hindsight,letta,supermemory}.json \
   --live-suite suites/longmemeval-oracle.50.json \
   --work-dir /path/to/sol-cache --output /path/to/longmemeval-sol-live-50.json
 ```

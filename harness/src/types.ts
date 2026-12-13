@@ -59,6 +59,8 @@ export interface BenchmarkQuestion {
   prompt: string;
   expectedAnswers: string[];
   expectedSourceStepIds: string[];
+  /** Overrides the scenario category when one scenario mixes question types. */
+  category?: string;
   tags?: string[];
 }
 
