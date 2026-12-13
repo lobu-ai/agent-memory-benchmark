@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from integrations.opencode_judge import Judge
+from scripts.suite_shards import MAX_SHARDS, shard_bytes, shard_scenarios
 
 
 MODEL = "codex/gpt-6.2-sol"
@@ -103,8 +104,12 @@ def live_evidence(paths, suite_path):
         raise ValueError("Expected a pinned live suite (LongMemEval oracle 50 or 500, or LoCoMo 1,540)")
     pinned = LIVE_SUITES[suite_digest]
     suite = json.loads(suite_bytes)
-    specs = {f'{scenario["id"]}::{spec["id"]}': spec for scenario in suite["scenarios"] for spec in scenario["questions"]}
-    systems, sources = {}, {}
+    def scenario_specs(scenarios):
+        return {f'{scenario["id"]}::{spec["id"]}': spec for scenario in scenarios for spec in scenario["questions"]}
+
+    specs = scenario_specs(suite["scenarios"])
+    shards = None
+    parts = {}
     for path in paths:
         raw = path.read_bytes()
         source_digest = hashlib.sha256(raw).hexdigest()
@@ -112,9 +117,18 @@ def live_evidence(paths, suite_path):
         config, provenance = report["config"], report["provenance"]
         if (report.get("failures") or report["suiteId"] != suite["id"] or report["suiteVersion"] != suite["version"]
                 or config["answerer"] != LIVE_DESCRIPTION or config["topK"] != 8 or config["trials"] != 1
-                or provenance["suiteSha256"] != suite_digest or provenance["harnessDirty"] is not False
-                or not provenance["harnessRevision"]):
+                or provenance["harnessDirty"] is not False or not provenance["harnessRevision"]):
             raise ValueError(f"Incompatible live report: {path}")
+        # A report covers the whole suite or one shard of it (scripts/suite_shards.py).
+        shard = None
+        if provenance["suiteSha256"] != suite_digest:
+            if shards is None:
+                shards = {hashlib.sha256(shard_bytes(suite, index, count)).hexdigest(): (index, count)
+                          for count in range(2, MAX_SHARDS + 1) for index in range(count)}
+            shard = shards.get(provenance["suiteSha256"])
+            if shard is None:
+                raise ValueError(f"Report is not for this suite or a shard of it: {path}")
+        report_specs = specs if shard is None else scenario_specs(shard_scenarios(suite, *shard))
         sidecar_path = path.with_suffix(".empty-answers")
         supplemental = {}
         supplemental_digest = None
@@ -127,10 +141,10 @@ def live_evidence(paths, suite_path):
             supplemental_digest = hashlib.sha256(sidecar_bytes).hexdigest()
         for system in report["systems"]:
             product = system["systemId"]
-            if (product not in pinned["products"] or product in systems or system.get("mode") != "self-hosted"
+            if (product not in pinned["products"] or system.get("mode") != "self-hosted"
                     or (product not in CONTROLS and not system.get("version"))):
-                raise ValueError(f"Invalid or duplicate live system: {product}")
-            questions = matched_questions(system, specs)
+                raise ValueError(f"Invalid live system: {product}")
+            questions = matched_questions(system, report_specs)
             for key, question in questions.items():
                 spec = specs[key]
                 if key in supplemental:
@@ -147,15 +161,33 @@ def live_evidence(paths, suite_path):
                     raise ValueError(f"Missing or mismatched DeepSeek answer: {product} / {key}")
             if supplemental:
                 raise ValueError(f"Empty-context answers include unexpected questions: {path}")
-            systems[product] = system
-            sources[product] = {"reportSha256": source_digest,
-                                "harnessRevision": provenance["harnessRevision"], "version": system["version"]}
+            source = {"reportSha256": source_digest, "harnessRevision": provenance["harnessRevision"], "version": system["version"]}
             if supplemental_digest:
-                sources[product]["emptyAnswersSha256"] = supplemental_digest
+                source["emptyAnswersSha256"] = supplemental_digest
+            parts.setdefault(product, []).append((shard, system, source))
+
+    systems, sources = {}, {}
+    for product, product_parts in parts.items():
+        if len(product_parts) == 1 and product_parts[0][0] is None:
+            _, systems[product], sources[product] = product_parts[0]
+            continue
+        found = sorted(shard for shard, _, _ in product_parts if shard is not None)
+        count = found[0][1] if found else 0
+        if len(found) != len(product_parts) or found != [(index, count) for index in range(count)]:
+            raise ValueError(f"Duplicate reports, or shards that do not cover the suite exactly once: {product}")
+        if len({source["version"] for _, _, source in product_parts}) != 1:
+            raise ValueError(f"Shards ran different versions: {product}")
+        product_parts.sort(key=lambda part: part[0])
+        first = product_parts[0][1]
+        trial, = first["trials"]
+        systems[product] = dict(first, trials=[dict(trial, questions=[
+            question for _, system, _ in product_parts for question in system["trials"][0]["questions"]])])
+        sources[product] = {"version": product_parts[0][2]["version"], "shards": [
+            dict(source, shard=f"{shard[0] + 1} of {shard[1]}") for shard, _, source in product_parts]}
 
     if set(systems) != pinned["products"]:
         raise ValueError(f"Live grading requires all products: {sorted(pinned['products'])}")
-    revisions = sorted({source["harnessRevision"] for source in sources.values()})
+    revisions = sorted({part["harnessRevision"] for source in sources.values() for part in source.get("shards", [source])})
     if pinned["sameRevision"] and len(revisions) != 1:
         raise ValueError("Live grading requires the same harness revision")
     for revision in revisions[1:]:
