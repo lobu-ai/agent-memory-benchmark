@@ -65,9 +65,33 @@ The 40 knowledge-update questions were rerun on Lobu 28.0.0 with the same recall
 
 With exact times, no read holds a later turn, and the set of recalled turns changes for 37 of the 40 questions. On the same release, the fixed load scores 3.75 points above the old one (higher on 3 questions, lower on 1, p = 0.62). All three gains came with different evidence. The one loss, `13_knowledge_update_1`, recalled the same 16 turns in both loads, and its answer named the budget from before the update. Lobu 28.0.0 with exact times scores 1.25 points below 27.0.0 (p = 1) and 2.50 below past.dev, which is that same question. It scores 8.75 points above the control (higher on 5 questions, lower on 1, p = 0.22). None of these differences is significant over 40 questions.
 
+## Lobu 28.0.0
+
+Lobu 28.0.0 changes the recall in two ways that matter here. `until` is exact ([lobu#5438](https://github.com/lobu-ai/lobu/pull/5438)). A long event also gets up to two passage vectors beside its first one ([lobu#5434](https://github.com/lobu-ai/lobu/pull/5434)): one for characters 960 to 2,160 and one for its last 1,200 characters. The first vector still stops at 512 tokens, so the middle of a turn much longer than 3,360 characters has no vector. The 20 conversations were loaded into 28.0.0 with exact turn times, and all 400 questions were asked through the ChatGPT subscription. Compare this run with Lobu 27.0.0 through the subscription, the "turns only" run in [Fact memories](#fact-memories-and-standing-guidance).
+
+| Category | past.dev (published) | Lobu 27.0.0 | Lobu 28.0.0 |
+| --- | ---: | ---: | ---: |
+| All questions | 92.08 | 87.62 | 88.70 |
+| Abstention | 98.75 | 92.50 | 98.75 |
+| Contradiction resolution | 78.12 | 68.13 | 68.75 |
+| Event ordering | 100.00 | 100.00 | 100.00 |
+| Information extraction | 95.00 | 79.27 | 82.08 |
+| Instruction following | 96.25 | 92.50 | 91.87 |
+| Knowledge update | 89.38 | 88.12 | 89.38 |
+| Multi-session reasoning | 68.95 | 63.01 | 65.32 |
+| Preference following | 100.00 | 100.00 | 100.00 |
+| Summarization | 99.38 | 97.02 | 97.77 |
+| Temporal reasoning | 95.00 | 95.63 | 93.13 |
+
+Lobu 28.0.0 scores 1.09 points above 27.0.0 (higher on 33 questions, lower on 25, p = 0.36). That is not significant. past.dev's lead is 3.38 points, but its run used OpenRouter, which scored 1.00 point above the subscription for the same Lobu recall.
+
+The passage vectors move long assistant turns up the ranking. BEAM names the turns each question is drawn from, its source turns. Of the 29 assistant turns that are source turns for an information-extraction question, 9 rank in the top five on 28.0.0 against 3 on 27.0.0. The evidence adds whole turns until it reaches 8,000 tokens, so those long turns also take more of the budget. A question's evidence holds a median of 12 turns instead of 16.5, and assistant text makes up 93% of its characters on average instead of 86%. The share of source turns that reach the evidence fell from 0.616 to 0.548 over the 355 questions that name any, and from 0.626 to 0.516 for multi-session reasoning. The score rose all the same, in multi-session reasoning too, so this share does not predict the score well.
+
+The knowledge-update questions show how far the answer and the verdict alone can move a category. This run recalled the same evidence for them as the 40-question rerun in [Question time](#question-time), from the same load and question times. It scores 89.38 on them where the rerun scored 86.88.
+
 ## Larger tiers: 500K and 1M
 
-The 500K and 1M tiers each have 35 conversations and 700 questions, 70 per category. Lobu's loads hold 38,058 turns at 500K and 74,630 at 1M. The install, the recall (50 results, 8,000 tokens) and past.dev's question times are the same as above. past.dev asks 66 of the 500K knowledge-update questions and 65 of the 1M ones before the end of the conversation. These runs predate both fixes in [Question time](#question-time). Lobu's evidence held a later turn for 47 of the 66 questions at 500K (129 turns) and 48 of the 65 at 1M (82 turns). They have not been rerun.
+The 500K and 1M tiers each have 35 conversations and 700 questions, 70 per category. Lobu's loads hold 38,058 turns at 500K and 74,630 at 1M. The install, the recall (50 results, 8,000 tokens) and past.dev's question times are the same as above. past.dev asks 66 of the 500K knowledge-update questions and 65 of the 1M ones before the end of the conversation. These runs predate both fixes in [Question time](#question-time). Lobu's evidence held a later turn for 47 of the 66 questions at 500K (129 turns) and 48 of the 65 at 1M (82 turns). The 500K questions are [rerun below](#knowledge-update-on-lobu-2800) on Lobu 28.0.0. The 1M ones have not been rerun.
 
 These rows answer and judge through the ChatGPT subscription (`--llm codex`), while past.dev's published runs use OpenRouter. At 100K, the subscription scored 1.00 point below OpenRouter with the same recall (p = 0.16). That effect was not measured at 500K or 1M, so this section cannot say how much of the gap below comes from the transport.
 
@@ -91,9 +115,19 @@ These rows answer and judge through the ChatGPT subscription (`--llm codex`), wh
 | Summarization | 97.25 | 94.12 | 99.60 | 96.80 |
 | Temporal reasoning | 93.45 | 92.86 | 96.79 | 91.07 |
 
-The gap sits where it does at 100K: information extraction (13.1 points at 500K, 14.1 at 1M) and contradiction resolution (8.9 and 10.5). Multi-session reasoning (14.6 and 7.2) and instruction following (6.7 and 10.4) widen at the larger tiers. Knowledge update matches past.dev at both.
+The gap sits where it does at 100K: information extraction (13.1 points at 500K, 14.1 at 1M) and contradiction resolution (8.9 and 10.5). Multi-session reasoning (14.6 and 7.2) and instruction following (6.7 and 10.4) widen at the larger tiers. Knowledge update matches past.dev at both, with later turns in the evidence.
 
-The per-question scores are in [beam-500k.json](beam-500k.json) and [beam-1m.json](beam-1m.json).
+### Knowledge update on Lobu 28.0.0
+
+The 500K knowledge-update questions were rerun on Lobu 28.0.0 with exact turn times, through the subscription. No read held a later turn.
+
+| Tier | past.dev | Lobu 27.0.0 | Lobu 28.0.0, exact times | Against 27.0.0 | p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 500K | 86.07 | 85.83 | 82.14 | -3.69 (4 higher, 5 lower) | 0.30 |
+
+The 28.0.0 load differs from 27.0.0's in both the turn times and the passage vectors, so this row does not separate the two changes. Every question that changed recalled a different set of turns. past.dev scores higher than Lobu 28.0.0 on 4 of the 70 questions and lower on none (p = 0.12).
+
+The per-question scores are in [beam-500k.json](beam-500k.json).
 
 ## Fact memories and standing guidance
 
@@ -144,7 +178,7 @@ The other five categories stay within 2.5 points. The [DolphinBench agent runs](
 
 ## Token use and cost
 
-Every row in this report except the knowledge-update rerun in [Question time](#question-time), including the 500K and 1M rows, was run before the runner recorded token use. Their token use and cost are not recorded, and this report does not estimate them. Each rerun row costs $0.10 to $0.12 at list prices for its 40 answers and their judging. The per-question file has the totals per call kind.
+Every row in this report was run before the runner recorded token use, except the knowledge-update rerun in [Question time](#question-time) and the runs on [Lobu 28.0.0](#lobu-2800). That includes the 500K and 1M rows on Lobu 27.0.0. Their token use and cost are not recorded, and this report does not estimate them. Each 100K knowledge-update rerun costs $0.10 to $0.12 at list prices for its 40 answers and their judging. The full 400-question run on Lobu 28.0.0 costs $1.35, and the 500K knowledge-update rerun $0.19 for its 70 answers and their judging. The per-question files have the totals per call kind.
 
 Runs from now on write one line per model call to `usage.jsonl` in the run's directory. Each line has the call's kind (answer, judge or fact extraction), its transport, the model, the conversation and question (or extraction window), and the input, cached input, output and reasoning tokens the transport reported. A call that came back without usage is marked as missing, not guessed. `summary.json` totals the calls per kind.
 
@@ -179,7 +213,7 @@ python integrations/beam_lobu.py --upstream /path/to/pastdev-benchmarks/beam \
 - Add `--llm codex` to answer and judge through a ChatGPT subscription.
 - Use `--split 500k` or `--split 1m` for the larger tiers, each with its own `--output` directory (a directory keeps its load's ledger and scope tag), and past.dev's `results/500k` or `results/1m` as the reference when building their per-question files.
 - Add `--facts` to write fact memories, and `--always-guidance` to read guidance first.
-- For the knowledge-update rerun, set `@lobu/cli` to 28.0.0 in [fixtures/beam](../fixtures/beam) and add `--llm codex --categories knowledge_update`. The "one instant per day" row on 28.0.0 uses the runner at `b641fe2`, before #36.
+- For the knowledge-update rerun, set `@lobu/cli` to 28.0.0 in [fixtures/beam](../fixtures/beam) and add `--llm codex --categories knowledge_update`. The "one instant per day" row on 28.0.0 uses the runner at `b641fe2`, before #36. The full 400-question row on 28.0.0 drops `--categories`, and the 500K row adds `--split 500k`.
 - Use `--memory agent` for the built-in agent memory rows. Add `--agent-recall expand --recall-budget 2000` (or `8000`) for the expanded recall. To recall over full turns, copy the `ledger` directory of an existing `--memory lobu` load into the output directory and pass that load's `--scope-tag`.
 
 `OPENROUTER_API_KEY` must be set for the OpenRouter rows. A run resumes per conversation and per question. Each run writes its token use to `usage.jsonl` and the totals per call kind to `summary.json`.
@@ -195,6 +229,7 @@ python -I scripts/summarize-beam.py docs/beam-100k.json --reference pastdev \
   --pair agent-expand2k-fullturns:agent --pair agent-expand2k-fullturns:agent-expand2k \
   --pair agent-expand8k-fullturns:agent-expand2k-fullturns \
   --pair lobu28-ku:lobu28-ku-oldtimes --pair lobu28-ku:subscription --pair fts-ku:lobu28-ku \
+  --pair lobu28:subscription \
   pastdev=/path/to/pastdev-benchmarks/beam/results/100k lobu=results/beam-lobu-100k-past \
   fts=results/beam-fts-100k-past lobu-end=results/beam-lobu-100k fts-end=results/beam-fts-100k \
   subscription=results/beam-lobu-100k-past-codex facts=results/beam-facts-100k \
@@ -204,5 +239,7 @@ python -I scripts/summarize-beam.py docs/beam-100k.json --reference pastdev \
   agent-expand8k-fullturns=results/beam-agentexpand8k-fullturns-100k-codex \
   agent-expand2k-fullturns=results/beam-agentexpand2k-fullturns-100k-codex \
   lobu28-ku=results/beam-lobu28-100k-past-ku lobu28-ku-oldtimes=results/beam-lobu28-100k-past-ku-oldtimes \
-  fts-ku=results/beam-fts-100k-past-ku
+  fts-ku=results/beam-fts-100k-past-ku lobu28=results/beam-lobu28-100k-past
 ```
+
+The 500K file takes `--pair lobu28-ku:lobu` and the arms `pastdev` (past.dev's `results/500k`), `lobu=results/beam-lobu-500k-codex` and `lobu28-ku=results/beam-lobu28-500k-past-ku`.
