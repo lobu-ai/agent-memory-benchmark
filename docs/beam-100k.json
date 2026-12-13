@@ -935,6 +935,354 @@
    "cost": {
     "recorded": false
    }
+  },
+  "lobu28-ku": {
+   "fingerprint": {
+    "memorySystem": "lobu",
+    "lobuVersion": "28.0.0",
+    "datasetRevision": "3205395e897e7318c7b094ef4e6047b9b82dbb03",
+    "answerModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "judgeModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "reasoningEffort": "none",
+    "extractionModel": null,
+    "recall": {
+     "tool": "read_knowledge search + exact expansion",
+     "searchLimit": 50,
+     "maxEvidenceTokens": 8000,
+     "tokenizer": "o200k_base",
+     "asOf": "past",
+     "categories": [
+      "knowledge_update"
+     ],
+     "questionsPastDevAsksEarlier": 39
+    },
+    "facts": {
+     "written": false,
+     "alwaysGuidance": false
+    },
+    "upstream": {
+     "repository": "https://github.com/pastdotdev/benchmarks",
+     "path": "beam",
+     "revision": "b3971de539aac109448f00ca124b023f2a89a7cb",
+     "sha256": {
+      "dataset.py": "f3107e51bc2eb70fb7203ed1fe22c4c582c19ca652a3fcb3104168a1ff93a189",
+      "exabase_prompts.py": "7c958668ebcebcfddb1209fd73aab1d530c4b6be6422d6a9ed1121d39051e457",
+      "llm.py": "131f96a6792dc8ff9577b39424a0261d58cff5726a1608ab45a4ad806e55fea4",
+      "scoring.py": "009ee6f014885354b645d2fd9486c1ef0b86f152e3cbab9a767237d0b5572788",
+      "log.py": "7dc21126ff99bf10674b87e3738e9d87183050e1f46dfee33ab11da8749ebcd1"
+     }
+    },
+    "prompts": {
+     "source": "https://fabric.so/p/beam-3VjBcqEVRofZyA5CeazeX",
+     "sha256": "584b672d957f3e6f75e96f881ec31da22e1039da1df5fbedb53dc6a9145cfc43"
+    },
+    "scopeTag": "1212-003951",
+    "harnessVersion": "beam-lobu-2",
+    "failedQuestions": 0,
+    "failedVerdicts": 0,
+    "finishedAt": "2026-12-12T01:02:30.667277Z"
+   },
+   "questions": 40,
+   "mean": 0.8688,
+   "failed": 0,
+   "categories": {
+    "knowledge_update": 0.8688
+   },
+   "pairedWithReference": {
+    "questions": 40,
+    "difference": -0.025,
+    "wins": 0,
+    "losses": 1,
+    "wilcoxonP": 1.0
+   },
+   "cost": {
+    "recorded": true,
+    "scoredConversations": 20,
+    "scoredConversationsWithUsage": 20,
+    "byKind": {
+     "answer": {
+      "calls": 40,
+      "usageMissing": 0,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 595789,
+      "cachedInputTokens": 219648,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 850,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.0806
+     },
+     "judge": {
+      "calls": 42,
+      "usageMissing": 0,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 303739,
+      "cachedInputTokens": 232960,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 1525,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.0206
+     }
+    },
+    "listPriceUsd": 0.1012,
+    "usageMissing": 0,
+    "discarded": {
+     "calls": 0,
+     "usageMissing": 0,
+     "transports": [],
+     "models": [],
+     "inputTokens": 0,
+     "cachedInputTokens": 0,
+     "cacheWriteInputTokens": 0,
+     "outputTokens": 0,
+     "reasoningTokens": 0,
+     "reportedCostUsd": null,
+     "listPriceUsd": 0.0
+    }
+   }
+  },
+  "lobu28-ku-oldtimes": {
+   "fingerprint": {
+    "memorySystem": "lobu",
+    "lobuVersion": "28.0.0",
+    "datasetRevision": "3205395e897e7318c7b094ef4e6047b9b82dbb03",
+    "answerModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "judgeModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "reasoningEffort": "none",
+    "extractionModel": null,
+    "recall": {
+     "tool": "read_knowledge search + exact expansion",
+     "searchLimit": 50,
+     "maxEvidenceTokens": 8000,
+     "tokenizer": "o200k_base",
+     "asOf": "past",
+     "categories": [
+      "knowledge_update"
+     ],
+     "questionsPastDevAsksEarlier": 39
+    },
+    "facts": {
+     "written": false,
+     "alwaysGuidance": false
+    },
+    "upstream": {
+     "repository": "https://github.com/pastdotdev/benchmarks",
+     "path": "beam",
+     "revision": "b3971de539aac109448f00ca124b023f2a89a7cb",
+     "sha256": {
+      "dataset.py": "f3107e51bc2eb70fb7203ed1fe22c4c582c19ca652a3fcb3104168a1ff93a189",
+      "exabase_prompts.py": "7c958668ebcebcfddb1209fd73aab1d530c4b6be6422d6a9ed1121d39051e457",
+      "llm.py": "131f96a6792dc8ff9577b39424a0261d58cff5726a1608ab45a4ad806e55fea4",
+      "scoring.py": "009ee6f014885354b645d2fd9486c1ef0b86f152e3cbab9a767237d0b5572788",
+      "log.py": "7dc21126ff99bf10674b87e3738e9d87183050e1f46dfee33ab11da8749ebcd1"
+     }
+    },
+    "prompts": {
+     "source": "https://fabric.so/p/beam-3VjBcqEVRofZyA5CeazeX",
+     "sha256": "584b672d957f3e6f75e96f881ec31da22e1039da1df5fbedb53dc6a9145cfc43"
+    },
+    "scopeTag": "1212-001840",
+    "harnessVersion": "beam-lobu-1",
+    "failedQuestions": 0,
+    "failedVerdicts": 0,
+    "finishedAt": "2026-12-12T00:41:38.197888Z"
+   },
+   "questions": 40,
+   "mean": 0.8313,
+   "failed": 0,
+   "categories": {
+    "knowledge_update": 0.8313
+   },
+   "pairedWithReference": {
+    "questions": 40,
+    "difference": -0.0625,
+    "wins": 0,
+    "losses": 3,
+    "wilcoxonP": 0.25
+   },
+   "cost": {
+    "recorded": true,
+    "scoredConversations": 20,
+    "scoredConversationsWithUsage": 20,
+    "byKind": {
+     "answer": {
+      "calls": 40,
+      "usageMissing": 0,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 595550,
+      "cachedInputTokens": 169984,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 878,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.0896
+     },
+     "judge": {
+      "calls": 42,
+      "usageMissing": 0,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 303770,
+      "cachedInputTokens": 153088,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 1534,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.035
+     }
+    },
+    "listPriceUsd": 0.1246,
+    "usageMissing": 0,
+    "discarded": {
+     "calls": 0,
+     "usageMissing": 0,
+     "transports": [],
+     "models": [],
+     "inputTokens": 0,
+     "cachedInputTokens": 0,
+     "cacheWriteInputTokens": 0,
+     "outputTokens": 0,
+     "reasoningTokens": 0,
+     "reportedCostUsd": null,
+     "listPriceUsd": 0.0
+    }
+   }
+  },
+  "fts-ku": {
+   "fingerprint": {
+    "memorySystem": "fts",
+    "lobuVersion": null,
+    "datasetRevision": "3205395e897e7318c7b094ef4e6047b9b82dbb03",
+    "answerModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "judgeModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "reasoningEffort": "none",
+    "extractionModel": null,
+    "recall": {
+     "tool": "sqlite fts5 bm25",
+     "searchLimit": 50,
+     "maxEvidenceTokens": 8000,
+     "tokenizer": "o200k_base",
+     "asOf": "past",
+     "categories": [
+      "knowledge_update"
+     ],
+     "questionsPastDevAsksEarlier": 39
+    },
+    "facts": {
+     "written": false,
+     "alwaysGuidance": false
+    },
+    "upstream": {
+     "repository": "https://github.com/pastdotdev/benchmarks",
+     "path": "beam",
+     "revision": "b3971de539aac109448f00ca124b023f2a89a7cb",
+     "sha256": {
+      "dataset.py": "f3107e51bc2eb70fb7203ed1fe22c4c582c19ca652a3fcb3104168a1ff93a189",
+      "exabase_prompts.py": "7c958668ebcebcfddb1209fd73aab1d530c4b6be6422d6a9ed1121d39051e457",
+      "llm.py": "131f96a6792dc8ff9577b39424a0261d58cff5726a1608ab45a4ad806e55fea4",
+      "scoring.py": "009ee6f014885354b645d2fd9486c1ef0b86f152e3cbab9a767237d0b5572788",
+      "log.py": "7dc21126ff99bf10674b87e3738e9d87183050e1f46dfee33ab11da8749ebcd1"
+     }
+    },
+    "prompts": {
+     "source": "https://fabric.so/p/beam-3VjBcqEVRofZyA5CeazeX",
+     "sha256": "584b672d957f3e6f75e96f881ec31da22e1039da1df5fbedb53dc6a9145cfc43"
+    },
+    "scopeTag": "1212-010242",
+    "harnessVersion": "beam-lobu-2",
+    "failedQuestions": 0,
+    "failedVerdicts": 0,
+    "finishedAt": "2026-12-12T01:03:42.671698Z"
+   },
+   "questions": 40,
+   "mean": 0.7812,
+   "failed": 0,
+   "categories": {
+    "knowledge_update": 0.7812
+   },
+   "pairedWithReference": {
+    "questions": 40,
+    "difference": -0.1125,
+    "wins": 0,
+    "losses": 5,
+    "wilcoxonP": 0.0625
+   },
+   "cost": {
+    "recorded": true,
+    "scoredConversations": 20,
+    "scoredConversationsWithUsage": 20,
+    "byKind": {
+     "answer": {
+      "calls": 40,
+      "usageMissing": 0,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 596047,
+      "cachedInputTokens": 239616,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 880,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.0771
+     },
+     "judge": {
+      "calls": 42,
+      "usageMissing": 0,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 303774,
+      "cachedInputTokens": 232960,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 1538,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.0207
+     }
+    },
+    "listPriceUsd": 0.0978,
+    "usageMissing": 0,
+    "discarded": {
+     "calls": 0,
+     "usageMissing": 0,
+     "transports": [],
+     "models": [],
+     "inputTokens": 0,
+     "cachedInputTokens": 0,
+     "cacheWriteInputTokens": 0,
+     "outputTokens": 0,
+     "reasoningTokens": 0,
+     "reportedCostUsd": null,
+     "listPriceUsd": 0.0
+    }
+   }
   }
  },
  "pairs": [
@@ -1054,6 +1402,33 @@
    "wins": 47,
    "losses": 29,
    "wilcoxonP": 0.010635086728145492
+  },
+  {
+   "arm": "lobu28-ku",
+   "against": "lobu28-ku-oldtimes",
+   "questions": 40,
+   "difference": 0.0375,
+   "wins": 3,
+   "losses": 1,
+   "wilcoxonP": 0.625
+  },
+  {
+   "arm": "lobu28-ku",
+   "against": "subscription",
+   "questions": 40,
+   "difference": -0.0125,
+   "wins": 1,
+   "losses": 1,
+   "wilcoxonP": 1.0
+  },
+  {
+   "arm": "fts-ku",
+   "against": "lobu28-ku",
+   "questions": 40,
+   "difference": -0.0875,
+   "wins": 1,
+   "losses": 5,
+   "wilcoxonP": 0.21875
   }
  ],
  "cases": {
@@ -1242,7 +1617,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "10_knowledge_update_1": {
    "category": "knowledge_update",
@@ -1259,7 +1637,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 0.0
   },
   "10_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1582,7 +1963,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 0.0,
+   "lobu28-ku-oldtimes": 0.0,
+   "fts-ku": 0.0
   },
   "11_knowledge_update_1": {
    "category": "knowledge_update",
@@ -1599,7 +1983,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 0.0
   },
   "11_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -1922,7 +2309,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 0.0,
+   "lobu28-ku-oldtimes": 0.0,
+   "fts-ku": 0.0
   },
   "12_knowledge_update_1": {
    "category": "knowledge_update",
@@ -1939,7 +2329,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 0.0,
+   "fts-ku": 1.0
   },
   "12_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2262,7 +2655,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 0.5,
+   "fts-ku": 1.0
   },
   "13_knowledge_update_1": {
    "category": "knowledge_update",
@@ -2279,7 +2675,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 0.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "13_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2602,7 +3001,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "14_knowledge_update_1": {
    "category": "knowledge_update",
@@ -2619,7 +3021,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 0.0,
+   "lobu28-ku-oldtimes": 0.0,
+   "fts-ku": 0.0
   },
   "14_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -2942,7 +3347,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "15_knowledge_update_1": {
    "category": "knowledge_update",
@@ -2959,7 +3367,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "15_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -3282,7 +3693,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "16_knowledge_update_1": {
    "category": "knowledge_update",
@@ -3299,7 +3713,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 0.0
   },
   "16_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -3622,7 +4039,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "17_knowledge_update_1": {
    "category": "knowledge_update",
@@ -3639,7 +4059,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "17_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -3962,7 +4385,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "18_knowledge_update_1": {
    "category": "knowledge_update",
@@ -3979,7 +4405,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "18_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -4302,7 +4731,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 0.5
   },
   "19_knowledge_update_1": {
    "category": "knowledge_update",
@@ -4319,7 +4751,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "19_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -4642,7 +5077,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "1_knowledge_update_1": {
    "category": "knowledge_update",
@@ -4659,7 +5097,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "1_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -4982,7 +5423,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "20_knowledge_update_1": {
    "category": "knowledge_update",
@@ -4999,7 +5443,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "20_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -5322,7 +5769,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "2_knowledge_update_1": {
    "category": "knowledge_update",
@@ -5339,7 +5789,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "2_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -5662,7 +6115,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "3_knowledge_update_1": {
    "category": "knowledge_update",
@@ -5679,7 +6135,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "3_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -6002,7 +6461,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "4_knowledge_update_1": {
    "category": "knowledge_update",
@@ -6019,7 +6481,10 @@
    "agent-expand2k": 0.75,
    "agent-expand8k": 0.75,
    "agent-expand8k-fullturns": 0.75,
-   "agent-expand2k-fullturns": 0.75
+   "agent-expand2k-fullturns": 0.75,
+   "lobu28-ku": 0.75,
+   "lobu28-ku-oldtimes": 0.75,
+   "fts-ku": 0.75
   },
   "4_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -6342,7 +6807,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "5_knowledge_update_1": {
    "category": "knowledge_update",
@@ -6359,7 +6827,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "5_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -6682,7 +7153,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "6_knowledge_update_1": {
    "category": "knowledge_update",
@@ -6699,7 +7173,10 @@
    "agent-expand2k": 0.5,
    "agent-expand8k": 0.5,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 0.5
+   "agent-expand2k-fullturns": 0.5,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 0.0,
+   "fts-ku": 1.0
   },
   "6_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -7022,7 +7499,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "7_knowledge_update_1": {
    "category": "knowledge_update",
@@ -7039,7 +7519,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "7_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -7362,7 +7845,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "8_knowledge_update_1": {
    "category": "knowledge_update",
@@ -7379,7 +7865,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 1.0
+   "agent-expand2k-fullturns": 1.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 0.0
   },
   "8_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -7702,7 +8191,10 @@
    "agent-expand2k": 1.0,
    "agent-expand8k": 1.0,
    "agent-expand8k-fullturns": 1.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 1.0,
+   "lobu28-ku-oldtimes": 1.0,
+   "fts-ku": 1.0
   },
   "9_knowledge_update_1": {
    "category": "knowledge_update",
@@ -7719,7 +8211,10 @@
    "agent-expand2k": 0.0,
    "agent-expand8k": 0.0,
    "agent-expand8k-fullturns": 0.0,
-   "agent-expand2k-fullturns": 0.0
+   "agent-expand2k-fullturns": 0.0,
+   "lobu28-ku": 0.0,
+   "lobu28-ku-oldtimes": 0.0,
+   "fts-ku": 0.0
   },
   "9_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
