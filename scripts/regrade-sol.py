@@ -270,7 +270,10 @@ def main():
         row = {"correct": sum(marks), "questions": len(keys), "verdicts": marks}
         if args.live_suite:
             answered = questions_by_system[system_index]
-            row["sourceRecall"] = math.fsum(q["score"]["retrievalRecall"] for q in answered.values()) / len(keys)
+            # A question whose gold evidence names no stored session has no recall (9 in LoCoMo).
+            recalls = [q["score"]["retrievalRecall"] for q in answered.values() if q["score"]["retrievalRecall"] is not None]
+            row["sourceRecall"] = math.fsum(recalls) / len(recalls)
+            row["sourceRecallQuestions"] = len(recalls)
             row["cost"] = question_costs(answered.values())
             # Questions the reader never answered (empty or malformed replies) count as unknown.
             row["readerFailures"] = sum(1 for q in answered.values() if (q.get("answererProvenance") or {}).get("answererFailure"))
