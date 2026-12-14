@@ -626,6 +626,37 @@ class IntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
 
+    def test_beam_passages_drop_later_hits_and_mixed_keeps_the_top_turns_whole(self):
+        from types import SimpleNamespace
+        from integrations.beam_lobu import Run
+        times = {1: '2024-04-05T11:00:00.000Z', 2: '2024-04-05T12:00:00.001Z', 3: '2024-04-05T10:00:00.000Z'}
+        calls = []
+        def call(tool, args):
+            calls.append((tool, args))
+            if tool == 'search_memory':  # search_memory takes no date bound: 2 comes after the question
+                return {'content': [{'id': i, 'occurred_at': times[i], 'text_content': f'…passage-{i}…'}
+                                    for i in (1, 2, 3)]}
+            return {'content': [{'id': i, 'occurred_at': times[i], 'payload_text': str(i) * 300, 'metadata': {
+                'agent_id': 'beam-100k-t-7', 'source_id': f's{i}', 'role': 'user'}} for i in args['content_ids']]}
+        run = Run.__new__(Run)
+        run.tag, run.lobu = 't', SimpleNamespace(call=call)
+        run.encoding = SimpleNamespace(encode=list, decode=''.join)  # one token per character
+        conversation, question = SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z')
+        def recall(evidence, reserve=0):
+            calls.clear()
+            run.args = SimpleNamespace(split='100k', as_of='past', memory='lobu', evidence=evidence,
+                                       always_guidance=False, recall_budget=1000, window_reserve=reserve)
+            return run.recall(conversation, question)
+        passages = recall('passages')
+        self.assertEqual([r['content'] for r in passages['results']], ['…passage-1…', '…passage-3…'])
+        self.assertEqual(passages['searched'], 2)
+        self.assertNotIn('until', calls[0][1])
+        self.assertEqual(calls[1][1]['content_ids'], [1, 3])
+        # The first turn fits whole outside the reserve; the second would cut into it, so it gets its passage.
+        mixed = recall('mixed', reserve=400)
+        self.assertEqual([r['content'] for r in mixed['results']], ['1' * 300, '…passage-3…'])
+        self.assertNotIn('truncated', mixed['results'][1])
+
     def test_beam_turns_are_stored_a_millisecond_apart_and_asked_at_their_turn(self):
         from datetime import datetime, timedelta, timezone
         from types import SimpleNamespace
@@ -680,7 +711,8 @@ class IntegrationTests(unittest.TestCase):
             return {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []}
         with tempfile.TemporaryDirectory() as raw:
             run = Run.__new__(Run)
-            run.args, run.tag = SimpleNamespace(split='100k', memory='agent', agent_recall='inject', always_guidance=False), 't'
+            run.args, run.tag = SimpleNamespace(split='100k', memory='agent', agent_recall='inject', always_guidance=False,
+                                             evidence='turns'), 't'
             run.lobu, run.ledger_dir = SimpleNamespace(call=call), Path(raw)
             run.encoding = SimpleNamespace(encode=str.split, decode=' '.join)
             run.dataset = SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z'))
