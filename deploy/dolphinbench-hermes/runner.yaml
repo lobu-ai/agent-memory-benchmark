@@ -15,6 +15,8 @@ metadata:
   namespace: memory-benchmark
 spec:
   accessModes: [ReadWriteOnce]
+  # Our cluster's Retain class, so the data outlives the pod. Elsewhere use
+  # any class your cluster has (k3s ships local-path).
   storageClassName: lobu-local-retain
   resources:
     requests:
@@ -29,6 +31,9 @@ metadata:
     app.kubernetes.io/name: dolphinbench-runner
 spec:
   restartPolicy: Always
+  # bootstrap.sh installs linux-x64 binaries.
+  nodeSelector:
+    kubernetes.io/arch: amd64
   terminationGracePeriodSeconds: 60
   containers:
     - name: runner

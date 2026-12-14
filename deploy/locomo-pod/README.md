@@ -45,11 +45,19 @@ with the local cross-encoder on CPU, which takes about 6-10 s per question.
 
 ## Start
 
+The commands use the `k` and `pod` shell functions from
+[deploy/dolphinbench-hermes/README.md](../dolphinbench-hermes/README.md#1-create-the-runner).
+Put the reader's OpenCode Go key in place first. It is read from your local
+file, so it never appears in a command line or the shell history:
+
 ```bash
-EXEC='kubectl --context lobu-prod -n memory-benchmark exec dolphinbench-runner --'
-$EXEC git clone -b feat/locomo-competitors https://github.com/lobu-ai/agent-memory-benchmark /data/locomo/agent-memory-benchmark
-$EXEC /data/locomo/agent-memory-benchmark/deploy/locomo-pod/start.sh
+k exec -i dolphinbench-runner -- sh -c 'umask 077; mkdir -p /data/auth; cat > /data/auth/opencode-go.key; chmod 600 /data/auth/opencode-go.key' < /path/to/opencode-go.key
+pod 'git clone https://github.com/lobu-ai/agent-memory-benchmark /data/locomo/agent-memory-benchmark'
+pod /data/locomo/agent-memory-benchmark/deploy/locomo-pod/start.sh
 ```
+
+The proxy reads the key when it starts, so after replacing the key run
+`start.sh --restart`.
 
 `start.sh` installs what is missing (bun, the checksummed Supermemory binary,
 the Mem0 venv, images) and starts whatever is not running; `--restart`
@@ -61,7 +69,7 @@ pod's cgroup, so each container has its own memory and CPU cap.
 ## Run
 
 ```bash
-$EXEC bash -c 'cd /data/locomo/agent-memory-benchmark && source deploy/locomo-pod/env.sh && bun install &&
+pod 'cd /data/locomo/agent-memory-benchmark && source deploy/locomo-pod/env.sh && bun install &&
   bun run scripts/run.ts --config configs/locomo-1540.hindsight.json'
 ```
 
@@ -69,7 +77,7 @@ For Lobu, start a fresh install of the published version first; `lobu.sh`
 writes its address, workspace and token to `/data/locomo/lobu-env.sh`:
 
 ```bash
-$EXEC bash -c 'cd /data/locomo/agent-memory-benchmark && deploy/locomo-pod/lobu.sh 28.0.0 &&
+pod 'cd /data/locomo/agent-memory-benchmark && deploy/locomo-pod/lobu.sh 28.0.0 &&
   source deploy/locomo-pod/env.sh && source /data/locomo/lobu-env.sh &&
   bun run scripts/run.ts --config configs/locomo-1540.lobu.json'
 ```
@@ -77,3 +85,8 @@ $EXEC bash -c 'cd /data/locomo/agent-memory-benchmark && deploy/locomo-pod/lobu.
 `env.sh` reads the Supermemory Local key and the reader's OpenCode Go key from
 their files when sourced. Run one system per config; reports land in
 `results/locomo-1540/`.
+
+When you are done, remove the key with `pod 'rm -f /data/auth/opencode-go.key'`,
+then copy out the reports and stop or remove the runner as
+[step 5 of the runner guide](../dolphinbench-hermes/README.md#5-stop-or-remove-the-runner)
+describes.
