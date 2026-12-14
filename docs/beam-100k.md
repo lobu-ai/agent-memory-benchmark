@@ -91,9 +91,9 @@ The knowledge-update questions show how far the answer and the verdict alone can
 
 ### Partial runs: passages and text-only ranking
 
-The two runs below are partial, and neither changes the full result above. The passages run scored conversations 1 to 5 and 7 (120 questions), and the text-only run conversations 1 to 8 (160 questions). Each is paired with the full Lobu 28.0.0 run on the questions they share. Those questions are easier than the tier: whole turns score 90.42 on the passages questions and 89.58 on the text-only ones, against 88.70 on all 400.
+The two runs below are partial, and neither changes the full result above. The passages run scored conversations 1 to 5 and 7 (120 questions), and the text-only run conversations 1 to 8 (160 questions). Each is paired with whole-turn recall from the same load, and with the full Lobu 28.0.0 run on the questions they share. Those questions are easier than the tier: in the full run, whole turns score 90.42 on the passages questions and 89.58 on the text-only ones, against 88.70 on all 400.
 
-Both runs read a second load of the same 5,732 turns into Lobu 28.0.0, made the same way as the first, while the full run they are paired with read the first load. So part of each gap below can come from the load rather than from the change under test. Whole-turn recall from the two loads holds the same set of turns for 180 of the 400 questions, in the same order for 22. It reaches about the same share of source turns, 54.8% from the first load and 54.4% from the second. No whole-turn run on the second load has been scored, so this report cannot separate the two.
+Both runs read a second load of the same 5,732 turns into Lobu 28.0.0, made the same way as the first, while the full run read the first load. The load alone moves the score. Whole turns from the second load, asked with the full run's settings over conversations 1 to 8, score 88.18 against 89.58 from the first load, higher on 5 questions and lower on 13 (p = 0.072). Most of that gap is in multi-session reasoning (44.90 against 51.61), information extraction (79.17 against 83.85) and summarization (93.75 against 97.03). On the passages questions, whole turns from the second load score 88.59 against 90.42. Each change below is therefore paired with this second-load run, which differs from it only in the change under test. The pairing with the first load is kept for reference. Whole-turn recall from the two loads holds the same set of turns for 180 of the 400 questions, in the same order for 22. It reaches about the same share of source turns, 54.8% from the first load and 54.4% from the second.
 
 The source-turn shares in this section come from replaying the recall without calling a model: each question's search and evidence, then the share of its reachable source turns, those before the question time, that the evidence holds. That is 1,094 turns over the 355 questions that name any.
 
@@ -101,45 +101,45 @@ The source-turn shares in this section come from replaying the recall without ca
 
 `--evidence passages` ranks with one public `search_memory` call at its 50-result ceiling. For each turn, the answer model gets the passage `search_memory` returns instead of the whole turn. A turn up to 500 characters comes back whole. A longer one comes back as a window of about 500 characters around the words of the question. With the same 8,000-token budget, a question's evidence holds a median of 49 turns instead of 12, and a median of 36 of them are windows. `search_memory` has no date bound, so the runner drops hits after the question time once `search_memory` has capped its results.
 
-The evidence reaches 70.3% of the source turns against 54.4% for whole turns, more on 121 questions and fewer on none. Counting only the turns that arrive whole, it reaches 54.7%. The answers score lower all the same: 86.40 against 90.42 for whole turns, higher on 5 questions and lower on 14 (p = 0.048). Treat that p-value as exploratory, since the 120 questions come from six conversations of a run that was stopped. Conversation 6 is missing because the run was stopped by hand to free the subscription for another run. All 20 of its questions had been answered, but the runner writes a conversation's rows only once all of its verdicts are in, and none were written. It was not left out for its score.
+The evidence reaches 70.3% of the source turns against 54.4% for whole turns, more on 121 questions and fewer on none. Counting only the turns that arrive whole, it reaches 54.7%. The answers score lower all the same: 86.40 against 88.59 for whole turns from the same load, higher on 12 questions and lower on 12 (p = 0.45). That gap is not significant. Against the first load it was 86.40 against 90.42, higher on 5 and lower on 14 (p = 0.048), so the load accounts for 1.83 of those 4 points and passages for the other 2.19. The 120 questions come from six conversations of a run that was stopped. Conversation 6 is missing because the run was stopped by hand to free the subscription for another run. All 20 of its questions had been answered, but the runner writes a conversation's rows only once all of its verdicts are in, and none were written. It was not left out for its score.
 
-Each category has 12 of the 120 questions. "Higher" and "lower" count the questions where passages scored above or below whole turns.
+Each category has 12 of the 120 questions. "Higher" and "lower" count the questions where passages scored above or below whole turns from the same (second) load.
 
-| Category | Whole turns | Passages | Higher | Lower |
-| --- | ---: | ---: | ---: | ---: |
-| Abstention | 95.83 | 91.67 | 1 | 1 |
-| Contradiction resolution | 70.83 | 63.54 | 0 | 5 |
-| Event ordering | 100.00 | 100.00 | 0 | 0 |
-| Information extraction | 89.58 | 88.19 | 2 | 2 |
-| Instruction following | 100.00 | 95.83 | 0 | 1 |
-| Knowledge update | 97.92 | 81.25 | 0 | 2 |
-| Multi-session reasoning | 52.92 | 50.83 | 1 | 1 |
-| Preference following | 100.00 | 95.83 | 0 | 1 |
-| Summarization | 99.17 | 98.96 | 1 | 1 |
-| Temporal reasoning | 97.92 | 97.92 | 0 | 0 |
+| Category | Whole turns, first load | Whole turns, second load | Passages | Higher | Lower |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Abstention | 95.83 | 100.00 | 91.67 | 0 | 1 |
+| Contradiction resolution | 70.83 | 68.75 | 63.54 | 1 | 3 |
+| Event ordering | 100.00 | 97.78 | 100.00 | 1 | 0 |
+| Information extraction | 89.58 | 83.33 | 88.19 | 3 | 1 |
+| Instruction following | 100.00 | 100.00 | 95.83 | 0 | 1 |
+| Knowledge update | 97.92 | 97.92 | 81.25 | 0 | 2 |
+| Multi-session reasoning | 52.92 | 44.38 | 50.83 | 3 | 2 |
+| Preference following | 100.00 | 100.00 | 95.83 | 0 | 1 |
+| Summarization | 99.17 | 95.83 | 98.96 | 4 | 1 |
+| Temporal reasoning | 97.92 | 97.92 | 97.92 | 0 | 0 |
 
-The two knowledge-update losses make up that category's whole drop, and both show the same failure: a passage is a window around the question's words, and it left out the sentence with the updated value. `3_knowledge_update_1` asks how many project cards the gallery holds. Both runs recalled the turn that says "now I have a total of 10 cards". Its passage starts just after that sentence, at the words "Bootstrap 5.3.0" from the question, and the answer said 8, the count from an earlier turn. `5_knowledge_update_1` asks how many conditional probability problems the user is practicing. The whole turn says "I've recently increased my practice sessions to 12 conditional probability problems". Its passage keeps the same turn's earlier "I've completed 8 conditional probability problems", and the answer said 8. These two questions show the failure. The comparison cannot say how many of the other 12 losses it caused.
+The two knowledge-update losses make up that category's whole drop, and both show the same failure: a passage is a window around the question's words, and it left out the sentence with the updated value. `3_knowledge_update_1` asks how many project cards the gallery holds. Both runs recalled the turn that says "now I have a total of 10 cards". Its passage starts just after that sentence, at the words "Bootstrap 5.3.0" from the question, and the answer said 8, the count from an earlier turn. `5_knowledge_update_1` asks how many conditional probability problems the user is practicing. The whole turn says "I've recently increased my practice sessions to 12 conditional probability problems". Its passage keeps the same turn's earlier "I've completed 8 conditional probability problems", and the answer said 8. Both questions also score lower than whole turns from the second load. They show the failure, but the comparison cannot say how many of the other 10 losses against the same load it caused.
 
 #### Text-only ranking
 
 Lobu ranks by text alone when a search has no query embedding. Lobu 28.0.0's hybrid ranking divides the text score by one plus the logarithm of the turn's length, but its text-only ranking did not, so long turns outranked short ones that matched better. [lobu#5480](https://github.com/lobu-ai/lobu/pull/5480) applies the same division to text-only ranking. On the second load, text-only ranking reaches 26.9% of the source turns without that change and 45.6% with it, against 54.4% for the hybrid ranking. Those shares measure retrieval, not answers.
 
-This run asks the questions on the Lobu 28.0.0 runtime with lobu#5480's change patched in. Its embedding service points at an address that refuses connections, so every search ranks by text alone. Over conversations 1 to 8 (160 questions), it scores 87.80 against 89.58 for the hybrid ranking, higher on 8 questions and lower on 14 (p = 0.19). That leaves the difference in answer quality unresolved.
+This run asks the questions on the Lobu 28.0.0 runtime with lobu#5480's change patched in. Its embedding service points at an address that refuses connections, so every search ranks by text alone. Over conversations 1 to 8 (160 questions), it scores 87.80 against 88.18 for the hybrid ranking from the same load, higher on 14 questions and lower on 12 (p = 0.72). These 160 questions show no difference in answer quality between the two rankings. Against the first load it scored 87.80 against 89.58, higher on 8 and lower on 14 (p = 0.19), so the load accounts for most of that gap.
 
-Each category has 16 of the 160 questions. Knowledge update falls on 2 of its 16, `6_knowledge_update_0` and `8_knowledge_update_1`, and no other category moves by more than 3.13 points.
+Each category has 16 of the 160 questions. "Higher" and "lower" count the questions where text-only ranking scored above or below hybrid ranking from the same (second) load. Knowledge update falls on 2 of its 16, `6_knowledge_update_0` and `8_knowledge_update_1`, against either load. Information extraction and summarization rise, higher on 3 and 4 questions and lower on 1 and none.
 
-| Category | Hybrid | Text only | Higher | Lower |
-| --- | ---: | ---: | ---: | ---: |
-| Abstention | 96.88 | 93.75 | 1 | 1 |
-| Contradiction resolution | 69.53 | 67.19 | 3 | 3 |
-| Event ordering | 100.00 | 100.00 | 0 | 0 |
-| Information extraction | 83.85 | 86.98 | 1 | 2 |
-| Instruction following | 100.00 | 100.00 | 0 | 0 |
-| Knowledge update | 98.44 | 85.94 | 0 | 2 |
-| Multi-session reasoning | 51.61 | 50.99 | 2 | 4 |
-| Preference following | 100.00 | 96.88 | 0 | 1 |
-| Summarization | 97.03 | 99.38 | 1 | 0 |
-| Temporal reasoning | 98.44 | 96.88 | 0 | 1 |
+| Category | Hybrid, first load | Hybrid, second load | Text only | Higher | Lower |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Abstention | 96.88 | 100.00 | 93.75 | 0 | 1 |
+| Contradiction resolution | 69.53 | 68.75 | 67.19 | 2 | 2 |
+| Event ordering | 100.00 | 98.33 | 100.00 | 1 | 0 |
+| Information extraction | 83.85 | 79.17 | 86.98 | 3 | 1 |
+| Instruction following | 100.00 | 100.00 | 100.00 | 0 | 0 |
+| Knowledge update | 98.44 | 98.44 | 85.94 | 0 | 2 |
+| Multi-session reasoning | 51.61 | 44.90 | 50.99 | 4 | 4 |
+| Preference following | 100.00 | 100.00 | 96.88 | 0 | 1 |
+| Summarization | 97.03 | 93.75 | 99.38 | 4 | 0 |
+| Temporal reasoning | 98.44 | 98.44 | 96.88 | 0 | 1 |
 
 ## Larger tiers: 500K and 1M
 
@@ -231,7 +231,7 @@ The other five categories stay within 2.5 points. The [DolphinBench agent runs](
 
 ## Token use and cost
 
-Every row in this report was run before the runner recorded token use, except the knowledge-update rerun in [Question time](#question-time) and the runs on [Lobu 28.0.0](#lobu-2800). That includes the 500K and 1M rows on Lobu 27.0.0. Their token use and cost are not recorded, and this report does not estimate them. Each 100K knowledge-update rerun costs $0.10 to $0.12 at list prices for its 40 answers and their judging. The full 400-question run on Lobu 28.0.0 costs $1.35, the 500K knowledge-update rerun $0.19 and the 1M one $0.23, each for its 70 answers and their judging. The partial passages run costs $0.44 for its 120 answers and their judging, plus $0.14 for 65 calls of runs that were stopped and resumed. The same run also made 222 calls ($0.22 at list prices) on conversations 6, 8, 9 and 10, which it stopped before their rows were written; they are not part of its cost. The partial text-only run costs $0.51 for its 160. The per-question files have the totals per call kind.
+Every row in this report was run before the runner recorded token use, except the knowledge-update rerun in [Question time](#question-time) and the runs on [Lobu 28.0.0](#lobu-2800). That includes the 500K and 1M rows on Lobu 27.0.0. Their token use and cost are not recorded, and this report does not estimate them. Each 100K knowledge-update rerun costs $0.10 to $0.12 at list prices for its 40 answers and their judging. The full 400-question run on Lobu 28.0.0 costs $1.35, the 500K knowledge-update rerun $0.19 and the 1M one $0.23, each for its 70 answers and their judging. The partial passages run costs $0.44 for its 120 answers and their judging, plus $0.14 for 65 calls of runs that were stopped and resumed. The same run also made 222 calls ($0.22 at list prices) on conversations 6, 8, 9 and 10, which it stopped before their rows were written; they are not part of its cost. The partial text-only run costs $0.51 for its 160. The whole-turn run on the second load costs $0.61 for its 160 answers and their judging. Five of its calls reported no token use, so that total is slightly low. The per-question files have the totals per call kind.
 
 Runs from now on write one line per model call to `usage.jsonl` in the run's directory. Each line has the call's kind (answer, judge or fact extraction), its transport, the model, the conversation and question (or extraction window), and the input, cached input, output and reasoning tokens the transport reported. A call that came back without usage is marked as missing, not guessed. `summary.json` totals the calls per kind.
 
@@ -267,7 +267,7 @@ python integrations/beam_lobu.py --upstream /path/to/pastdev-benchmarks/beam \
 - Use `--split 500k` or `--split 1m` for the larger tiers, each with its own `--output` directory (a directory keeps its load's ledger and scope tag), and past.dev's `results/500k` or `results/1m` as the reference when building their per-question files.
 - Add `--facts` to write fact memories, and `--always-guidance` to read guidance first.
 - For the knowledge-update rerun, set `@lobu/cli` to 28.0.0 in [fixtures/beam](../fixtures/beam) and add `--llm codex --categories knowledge_update`. The "one instant per day" row on 28.0.0 uses the runner at `b641fe2`, before #36. The full 400-question row on 28.0.0 drops `--categories`, and the 500K and 1M rows add `--split 500k` or `--split 1m`.
-- The partial runs in [Lobu 28.0.0](#partial-runs-passages-and-text-only-ranking) read a second load: load the turns into a fresh install with `--phase ingest`, then copy its `ledger` directory and `scope-tag.txt` into each run's output directory and score with `--phase score --llm codex`. The passages run adds `--evidence passages --conversation-ids 1,2,3,4,5,7`. The text-only run needs a Lobu build that includes lobu#5480: after the load, restart the install with `EMBEDDINGS_SERVICE_URL` set to an address that refuses connections, and add `--conversations 8`. `--lobu-build` records in `summary.json` a build that its version does not name.
+- The partial runs in [Lobu 28.0.0](#partial-runs-passages-and-text-only-ranking) read a second load: load the turns into a fresh install with `--phase ingest`, then copy its `ledger` directory and `scope-tag.txt` into each run's output directory and score with `--phase score --llm codex`. The passages run adds `--evidence passages --conversation-ids 1,2,3,4,5,7`. The text-only run needs a Lobu build that includes lobu#5480: after the load, restart the install with `EMBEDDINGS_SERVICE_URL` set to an address that refuses connections, and add `--conversations 8`. The whole-turn run on the second load adds only `--conversations 8`, on the stock install with its embedding service. `--lobu-build` records in `summary.json` a build that its version does not name.
 - Use `--memory agent` for the built-in agent memory rows. Add `--agent-recall expand --recall-budget 2000` (or `8000`) for the expanded recall. To recall over full turns, copy the `ledger` directory of an existing `--memory lobu` load into the output directory and pass that load's `--scope-tag`.
 
 `OPENROUTER_API_KEY` must be set for the OpenRouter rows. A rerun into the same `--output` resumes per conversation: a conversation with saved rows is not asked again, and one stopped before its rows were written is asked again in full. It resumes only with the settings those rows were scored with, which the output directory's `run-settings.json` records (or, for a directory from before that file, its `summary.json`); to change a setting, pass a new `--output`. Each run writes its token use to `usage.jsonl` and the totals per call kind to `summary.json`.
@@ -284,6 +284,7 @@ python -I scripts/summarize-beam.py docs/beam-100k.json --reference pastdev \
   --pair agent-expand8k-fullturns:agent-expand2k-fullturns \
   --pair lobu28-ku:lobu28-ku-oldtimes --pair lobu28-ku:subscription --pair fts-ku:lobu28-ku \
   --pair lobu28:subscription --pair lobu28-passages:lobu28 --pair lobu28-textonly:lobu28 \
+  --pair lobu28-load2:lobu28 --pair lobu28-passages:lobu28-load2 --pair lobu28-textonly:lobu28-load2 \
   pastdev=/path/to/pastdev-benchmarks/beam/results/100k lobu=results/beam-lobu-100k-past \
   fts=results/beam-fts-100k-past lobu-end=results/beam-lobu-100k fts-end=results/beam-fts-100k \
   subscription=results/beam-lobu-100k-past-codex facts=results/beam-facts-100k \
@@ -294,7 +295,8 @@ python -I scripts/summarize-beam.py docs/beam-100k.json --reference pastdev \
   agent-expand2k-fullturns=results/beam-agentexpand2k-fullturns-100k-codex \
   lobu28-ku=results/beam-lobu28-100k-past-ku lobu28-ku-oldtimes=results/beam-lobu28-100k-past-ku-oldtimes \
   fts-ku=results/beam-fts-100k-past-ku lobu28=results/beam-lobu28-100k-past \
-  lobu28-passages=results/beam-lobu28-100k-passages lobu28-textonly=results/beam-lobu28-100k-novec-n1
+  lobu28-passages=results/beam-lobu28-100k-passages lobu28-textonly=results/beam-lobu28-100k-novec-n1 \
+  lobu28-load2=results/beam-lobu28-100k-turns-load2
 ```
 
 The 500K file takes `--pair lobu28-ku:lobu` and the arms `pastdev` (past.dev's `results/500k`), `lobu=results/beam-lobu-500k-codex` and `lobu28-ku=results/beam-lobu28-500k-past-ku`. The 1M file takes the same pair with past.dev's `results/1m`, `lobu=results/beam-lobu-1m-codex` and `lobu28-ku=results/beam-lobu28-1m-past-ku`.
