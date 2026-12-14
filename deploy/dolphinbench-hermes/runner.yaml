@@ -15,7 +15,9 @@ metadata:
   namespace: memory-benchmark
 spec:
   accessModes: [ReadWriteOnce]
-  storageClassName: lobu-local-retain
+  # Delete reclaim, so removing the runner frees its disk. k3s ships this
+  # class; elsewhere use your cluster's equivalent.
+  storageClassName: local-path
   resources:
     requests:
       storage: 80Gi

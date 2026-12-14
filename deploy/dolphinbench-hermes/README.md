@@ -1,6 +1,6 @@
 # DolphinBench with Hermes on the ChatGPT subscription
 
-Reproduces DolphinBench's Hermes runs in the `lobu-prod` cluster, with the
+Reproduces DolphinBench's Hermes runs in a Kubernetes pod, with the
 agent and the judge on a ChatGPT subscription instead of Azure. Use it to
 check the setup against upstream's published per-test results and to find
 problems before an official, API-priced submission. These scores are not
@@ -19,22 +19,33 @@ the upstream pull request contains.
 
 ## 1. Create the runner
 
+Any Kubernetes cluster that allows privileged pods and has an x86-64 node
+works. Two shell functions keep the commands short; define them in each shell
+you use (bash or zsh):
+
 ```bash
-kubectl --context lobu-prod apply -f deploy/dolphinbench-hermes/runner.yaml
-kubectl --context lobu-prod -n memory-benchmark wait pod/dolphinbench-runner --for=condition=Ready --timeout=10m
+CONTEXT=<your kubectl context>
+k() { kubectl --context "$CONTEXT" -n memory-benchmark "$@"; }
+pod() { k exec -it dolphinbench-runner -- bash -lc "$1"; }
+
+k apply -f deploy/dolphinbench-hermes/runner.yaml
+k wait pod/dolphinbench-runner --for=condition=Ready --timeout=10m
 ```
 
 The pod is privileged because it runs its own Docker daemon. Agent turns run in
 containers inside it, so they cannot read the controller's files.
 
+The volume uses the `local-path` storage class that k3s ships. On another
+cluster, set `storageClassName` in `runner.yaml` to a class whose reclaim
+policy is `Delete`, so removing the runner also frees its disk (step 5).
+
 ## 2. Copy the benchmark repository and prepare the pod
 
 ```bash
 git ls-files -co --exclude-standard | COPYFILE_DISABLE=1 tar --no-xattrs -czf /tmp/amb.tgz -T -
-kubectl --context lobu-prod -n memory-benchmark cp /tmp/amb.tgz dolphinbench-runner:/data/amb.tgz
-kubectl --context lobu-prod -n memory-benchmark exec dolphinbench-runner -- bash -c \
-  'rm -rf /data/agent-memory-benchmark && mkdir -p /data/agent-memory-benchmark && tar -xzf /data/amb.tgz -C /data/agent-memory-benchmark'
-kubectl --context lobu-prod -n memory-benchmark exec dolphinbench-runner -- /data/agent-memory-benchmark/deploy/dolphinbench-hermes/bootstrap.sh
+k cp /tmp/amb.tgz dolphinbench-runner:/data/amb.tgz
+pod 'rm -rf /data/agent-memory-benchmark && mkdir -p /data/agent-memory-benchmark && tar -xzf /data/amb.tgz -C /data/agent-memory-benchmark'
+pod /data/agent-memory-benchmark/deploy/dolphinbench-hermes/bootstrap.sh
 ```
 
 `bootstrap.sh` is safe to run again. It writes `/data/env.sh`.
@@ -48,11 +59,10 @@ login in a temporary folder and hands the tokens to Hermes: codes from Hermes's
 own device flow at the pinned revision were refused.
 
 ```bash
-EXEC='kubectl --context lobu-prod -n memory-benchmark exec -it dolphinbench-runner -- bash -lc'
 # Agent (Hermes)
-$EXEC 'source /data/env.sh && cd /data/agent-memory-benchmark && /data/controller/bin/python -m integrations.hermes_chatgpt login --hermes-python "$DOLPHINBENCH_HERMES_PYTHON"'
+pod 'source /data/env.sh && cd /data/agent-memory-benchmark && /data/controller/bin/python -m integrations.hermes_chatgpt login --hermes-python "$DOLPHINBENCH_HERMES_PYTHON"'
 # Judge (Codex CLI)
-$EXEC 'source /data/env.sh && codex login --device-auth'
+pod 'source /data/env.sh && codex login --device-auth'
 ```
 
 ## 4. Run the built-in memory control and Lobu
@@ -62,11 +72,11 @@ memory as the control and compare it with upstream's published results; the
 Lobu run uses the same slice.
 
 ```bash
-$EXEC 'source /data/env.sh && /data/agent-memory-benchmark/deploy/dolphinbench-hermes/lobu.sh'
-$EXEC 'cd /data/agent-memory-benchmark && \
+pod 'source /data/env.sh && /data/agent-memory-benchmark/deploy/dolphinbench-hermes/lobu.sh'
+pod 'cd /data/agent-memory-benchmark && \
   OUT=/data/runs/builtin-morgan-600 deploy/dolphinbench-hermes/run.sh builtin --pilot-personas morgan --pilot-prefix 600 && \
   OUT=/data/runs/lobu-morgan-600 deploy/dolphinbench-hermes/run.sh lobu --pilot-personas morgan --pilot-prefix 600'
-$EXEC 'cd /data/agent-memory-benchmark && python3 scripts/compare-dolphin-published.py \
+pod 'cd /data/agent-memory-benchmark && python3 scripts/compare-dolphin-published.py \
   --run /data/runs/builtin-morgan-600/run --upstream /data/dolphinbench --published hermes/gpt-5.6-luna/builtin'
 ```
 
@@ -79,6 +89,33 @@ agent containers can reach. It writes `/data/lobu-env.sh` (mode 600).
 `evaluate` through `scripts/run-dolphin-full.py` with the ChatGPT judge. Logs go
 to `$OUT/*.log`; it runs detached, so the exec can return. Re-running
 `bootstrap.sh` re-applies a changed patch, so do it only when no run is active.
+
+## 5. Stop or remove the runner
+
+Copy out what you want to keep first. A report that backs a published number
+goes into `docs/` through a pull request; raw run directories stay local:
+
+```bash
+k cp dolphinbench-runner:/data/runs/<name> results/<name>
+```
+
+To free the node's CPU and memory but keep the logins, images and runs, delete
+only the pod. `k apply -f deploy/dolphinbench-hermes/runner.yaml` brings it
+back on the same volume without another bootstrap; start `lobu.sh` and
+`deploy/locomo-pod/start.sh` again after, since nothing inside restarts on its
+own.
+
+```bash
+k delete pod dolphinbench-runner
+```
+
+To remove everything, including the volume and its data:
+
+```bash
+kubectl --context "$CONTEXT" delete -f deploy/dolphinbench-hermes/runner.yaml
+```
+
+Starting again from nothing means steps 1 to 3: the bootstrap and both logins.
 
 ## Speed
 
