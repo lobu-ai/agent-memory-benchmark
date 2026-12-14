@@ -51,7 +51,7 @@ Put the reader's OpenCode Go key in place first. It is read from your local
 file, so it never appears in a command line or the shell history:
 
 ```bash
-k exec -i dolphinbench-runner -- sh -c 'umask 077; mkdir -p /data/auth; cat > /data/auth/opencode-go.key' < /path/to/opencode-go.key
+k exec -i dolphinbench-runner -- sh -c 'umask 077; mkdir -p /data/auth; cat > /data/auth/opencode-go.key; chmod 600 /data/auth/opencode-go.key' < /path/to/opencode-go.key
 pod 'git clone https://github.com/lobu-ai/agent-memory-benchmark /data/locomo/agent-memory-benchmark'
 pod /data/locomo/agent-memory-benchmark/deploy/locomo-pod/start.sh
 ```
