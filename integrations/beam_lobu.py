@@ -18,8 +18,9 @@ differ:
   one microsecond apart, Lobu keeps milliseconds, so they are one millisecond
   apart here, in the same order and on the same day);
 - wait: every event has a completed public indexing receipt (adapters/lobu_ready);
-- recall: one public read_knowledge search with the question (the same hybrid
-  ranking search_memory returns), then exact read_knowledge expansion by id,
+- recall: one public read_knowledge search with the question for `note` events,
+  the turns (the same hybrid ranking search_memory returns; `--facts` searches
+  every kind), then exact read_knowledge expansion by id,
   filled in rank order into the same 8,000-token evidence budget past.dev asks
   its own recall for.
 
@@ -29,6 +30,13 @@ same scope), so one search ranks memories and turns together.
 `--always-guidance` also puts every current guidance memory (a standing
 instruction from the user) at the head of the evidence, read with one
 read_knowledge listing by semantic_type.
+`--claims` writes past.dev-style claims next to the turns instead (integrations/
+beam_claims: one line per subject, attribute and value, typed `fact`, no
+supersede links). Recall then asks one read_knowledge search for up to
+CLAIM_LIMIT claims under the question's date bound, stamps a claim that a later
+claim for the same key replaced by then with that claim's time (supersededAt)
+and adds the replacing claim, and puts the claims first; the usual turn search,
+restricted to `note`, fills the rest of the evidence budget.
 
 `--memory agent` measures what a Lobu agent's built-in memory gets, by making
 @lobu/plugin-memory's own calls (27.0.0, packages/plugin-memory/src/index.ts)
@@ -108,6 +116,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from adapters.lobu_ready import wait_indexed  # noqa: E402
+from integrations.beam_claims import ClaimWriter, Claims  # noqa: E402
 from integrations.beam_facts import FactWriter  # noqa: E402
 from integrations.beam_time import stored_iso, stored_time  # noqa: E402
 from integrations import beam_usage, codex_llm  # noqa: E402
@@ -117,11 +126,13 @@ HARNESS_VERSION = "beam-lobu-2"
 UPSTREAM_MODULES = ("dataset.py", "exabase_prompts.py", "llm.py", "scoring.py", "log.py")
 EVIDENCE_TOKENS = 8_000  # past_api.RECALL_MAX_TOKENS
 SEARCH_LIMIT = 50  # search_memory's content_limit ceiling (past.dev asks for up to 100)
+CLAIM_LIMIT = 12  # claims searched per question (past.dev's published recall: p90 of 12 claims a question)
 MIN_TRUNCATED_TOKENS = 200
 SETTINGS_FILE = "run-settings.json"
 # What an older summary.json leaves out because its harness had no such setting: the only behaviour it had.
 LEGACY_SETTINGS = {"lobuBuild": None, "extractionModel": None, "recall.evidence": "turns", "recall.asOf": "end",
-                   "recall.categories": "all", "facts.written": False, "facts.alwaysGuidance": False}
+                   "recall.categories": "all", "recall.claimLimit": None, "facts.written": False,
+                   "facts.alwaysGuidance": False, "claims.written": False}
 
 # @lobu/plugin-memory 27.0.0, replayed by --memory agent.
 AGENT_CAPTURE_HEADER = ("Conversation excerpts, not a full transcript. "
@@ -305,6 +316,7 @@ class Run:
         self.ledger_dir = self.output / "ledger"
         self.ledger_dir.mkdir(exist_ok=True)
         self.fts_dir = Path(args.fts_dir) if args.fts_dir else self.output / "fts"
+        self.claims: dict[str, Claims] = {}
         import tiktoken
         self.encoding = tiktoken.get_encoding("o200k_base")
 
@@ -317,7 +329,8 @@ class Run:
             "lobuVersion": self.lobu.version() if self.lobu else None, "lobuBuild": args.lobu_build,
             "answerModel": self.llm.MODEL, "reasoningEffort": self.llm.REASONING_EFFORT,
             "extractionModel": (f"{codex_llm.MODEL} (ChatGPT subscription, codex exec)"
-                                if self.extract_llm is codex_llm else self.llm.MODEL) if args.facts else None,
+                                if self.extract_llm is codex_llm else self.llm.MODEL) if args.facts or args.claims
+                               else None,
             "recall": {"tool": {"lobu": "search_memory ranking (later hits dropped client-side) + exact expansion"
                                 if args.evidence != "turns" else "read_knowledge search + exact expansion",
                                 "fts": "sqlite fts5 bm25",
@@ -328,8 +341,10 @@ class Run:
                        "searchLimit": AGENT_RECALL["content_limit"] if injects else SEARCH_LIMIT,
                        "evidence": args.evidence,
                        "maxEvidenceTokens": None if injects else args.recall_budget, "tokenizer": "o200k_base",
-                       "asOf": args.as_of, "categories": sorted(args.categories) if args.categories else "all"},
+                       "asOf": args.as_of, "categories": sorted(args.categories) if args.categories else "all",
+                       "claimLimit": CLAIM_LIMIT if args.claims else None},
             "facts": {"written": args.facts, "alwaysGuidance": args.always_guidance},
+            "claims": {"written": args.claims},
             "scopeTag": self.tag, "harnessVersion": HARNESS_VERSION,
         }
 
@@ -479,6 +494,8 @@ class Run:
     def lobu_items(self, conversation, question) -> list[dict]:
         scope = self.scope(conversation.id)
         search = {"query": question.text, "agent_id": scope, "limit": SEARCH_LIMIT, "min_similarity": 0.3}
+        if not self.args.facts:  # the turns only, also on a load that holds claims (they have their own search)
+            search["semantic_type"] = "note"
         if self.until(question):
             search["until"] = self.until(question)
         return self.expanded(scope, [hit["id"] for hit in self.lobu.call("read_knowledge", search).get("content", [])])
@@ -498,6 +515,17 @@ class Run:
             raise RuntimeError(f"search_memory returned no passage for events {missing}")
         items = self.expanded(scope, [hit["id"] for hit in hits])
         return [{**item, "passage": hit["text_content"]} for item, hit in zip(items, hits)]
+
+    def claim_items(self, conversation, question) -> list[dict]:
+        """The question's claims, best first, each replaced one followed by the claim current at its as-of time."""
+        if conversation.id not in self.claims:
+            self.claims[conversation.id] = Claims(self.output / "claims" / f"{conversation.id}.jsonl")
+        search = {"query": question.text, "agent_id": self.scope(conversation.id), "semantic_type": "fact",
+                  "limit": CLAIM_LIMIT}
+        if self.until(question):
+            search["until"] = self.until(question)
+        hits = [hit["id"] for hit in self.lobu.call("read_knowledge", search).get("content", [])]
+        return self.claims[conversation.id].recalled(hits, self.until(question))
 
     def agent_items(self, conversation, question) -> list[dict]:
         """The plugin's own search_memory ranking at its result ceiling, expanded by id."""
@@ -546,6 +574,8 @@ class Run:
             return self.lobu.call("search_memory", {"query": bounded_recall_query(question.text),
                                                     "agent_id": self.scope(conversation.id), **AGENT_RECALL})
         rows = self.ranked_items(conversation, question)
+        if self.args.claims:
+            rows = self.claim_items(conversation, question) + rows
         if self.args.always_guidance:
             head = self.guidance_items(conversation, question)
             first = {row["eventId"] for row in head}
@@ -618,6 +648,25 @@ async def write_facts(run: Run, conversations: list, writes: dict) -> dict:
     return dict(await asyncio.gather(*(one(c) for c in conversations)))
 
 
+async def write_claims(run: Run, conversations: list, writes: dict) -> dict:
+    """Claims for each conversation, then their indexing receipts; returns per-conversation stats."""
+    slots = asyncio.Semaphore(run.args.conversations_at_once)
+
+    async def one(conversation):
+        async with slots:
+            started = time.monotonic()
+            turn_events = {args["metadata"]["source_id"]: event_id for args, event_id in writes[conversation.id]}
+            writer = ClaimWriter(run, conversation, turn_events)
+            claims = await writer.write()
+            receipt = await asyncio.to_thread(wait_indexed, run.lobu.call, claims, run.args.index_wait_seconds, 10)
+            stats = writer.stats()
+            log(f"claims: {stats['claims']} under {stats['keys']} keys ({stats['keysWithLaterValues']} with later "
+                f"values), {receipt['events']} certified, {time.monotonic() - started:.0f}s", conversation.id)
+            return conversation.id, stats
+
+    return dict(await asyncio.gather(*(one(c) for c in conversations)))
+
+
 async def score_all(run: Run, conversations: list) -> None:
     recall_slots = asyncio.Semaphore(run.args.recalls_at_once)
     conversation_slots = asyncio.Semaphore(run.args.conversations_at_once)
@@ -644,14 +693,27 @@ async def score_all(run: Run, conversations: list) -> None:
             group.create_task(one(conversation))
 
 
-async def finish(run: Run, conversations: list, writes: dict) -> dict:
-    """Fact memories (with --facts) and scoring share one event loop: upstream's client is per loop."""
+async def finish(run: Run, conversations: list, writes: dict) -> tuple[dict, dict]:
+    """Fact memories or claims and scoring share one event loop: upstream's client is per loop."""
     try:
         facts = await write_facts(run, conversations, writes) if run.args.facts else {}
+        claims = {}
+        if run.args.claims and run.args.phase != "score":
+            claims = await write_claims(run, conversations, writes)
+            stats_file = run.output / "claims-stats.json"
+            known = json.loads(stats_file.read_text()) if stats_file.exists() else {}
+            stats_file.write_text(json.dumps({**known, **claims}, indent=2) + "\n")
         if run.args.phase in ("all", "score"):
+            if run.args.claims:  # a cut-off claims write would score with part of a conversation's claims
+                written = run.output / "claims-stats.json"
+                written = json.loads(written.read_text()) if written.exists() else {}
+                missing = [c.id for c in conversations if c.id not in written]
+                if missing:
+                    raise RuntimeError(f"claims are not fully written for conversations {', '.join(missing)}: "
+                                       "run --phase ingest --claims first")
             log(f"phase 3: scoring {len(conversations)} conversations")
             await score_all(run, conversations)
-        return facts
+        return facts, claims
     finally:
         await run.llm.close()
         await run.extract_llm.close()
@@ -694,10 +756,17 @@ def main() -> None:
     parser.add_argument("--facts", action="store_true", help="write fact memories next to the turns (--memory lobu)")
     parser.add_argument("--always-guidance", action="store_true",
                         help="put every current guidance memory first in the evidence (needs a --facts load)")
+    parser.add_argument("--claims", action="store_true",
+                        help="write past.dev-style claims next to the turns and recall them first (--memory lobu)")
     args = parser.parse_args()
-    if (args.facts or args.always_guidance) and args.memory != "lobu":
-        raise SystemExit("--facts and --always-guidance need --memory lobu")
-    if args.evidence != "turns" and (args.memory != "lobu" or args.facts or args.always_guidance):
+    if (args.facts or args.always_guidance or args.claims) and args.memory != "lobu":
+        raise SystemExit("--facts, --always-guidance and --claims need --memory lobu")
+    if args.llm == "codex" and args.extract_llm == "openrouter":
+        raise SystemExit("--llm codex moves the upstream client, extraction included, to the subscription: "
+                         "drop --extract-llm openrouter, or pass --llm openrouter")
+    if args.claims and (args.facts or args.always_guidance):
+        raise SystemExit("--claims replaces --facts and --always-guidance: pass one of them")
+    if args.evidence != "turns" and (args.memory != "lobu" or args.facts or args.always_guidance or args.claims):
         raise SystemExit(f"--evidence {args.evidence} needs --memory lobu over a turns-only load")
     if args.agent_recall == "expand" and args.memory != "agent":
         raise SystemExit("--agent-recall expand needs --memory agent")
@@ -708,7 +777,8 @@ def main() -> None:
     if args.memory == "fusion" and not (args.scope_tag and args.fts_dir):
         raise SystemExit("--memory fusion reads existing loads: pass --scope-tag and --fts-dir")
     uses_openrouter = args.llm == "openrouter" if args.phase != "ingest" else False
-    uses_openrouter |= args.facts and (args.extract_llm or args.llm) == "openrouter"
+    uses_openrouter |= (args.facts or (args.claims and args.phase != "score")) and \
+        (args.extract_llm or args.llm) == "openrouter"
     if uses_openrouter and not os.environ.get("OPENROUTER_API_KEY", "").strip():
         raise SystemExit("Set OPENROUTER_API_KEY, or pass --llm codex / --extract-llm codex")
 
@@ -745,7 +815,7 @@ def main() -> None:
             receipt = wait_indexed(run.lobu.call, writes[conversation.id], args.index_wait_seconds, recheck_seconds=10)
             log(f"indexed: {receipt['events']} events certified after {time.monotonic() - started:.0f}s",
                 conversation.id)
-        facts = asyncio.run(finish(run, pending, writes))
+        facts, _ = asyncio.run(finish(run, pending, writes))
         if facts:
             facts_file = run.output / "facts-stats.json"
             known = json.loads(facts_file.read_text()) if facts_file.exists() else {}
@@ -771,6 +841,9 @@ def main() -> None:
         "facts": {**settings["facts"],
                   "perConversation": json.loads((run.output / "facts-stats.json").read_text())
                   if (run.output / "facts-stats.json").exists() else None},
+        "claims": {**settings["claims"],
+                   "perConversation": json.loads((run.output / "claims-stats.json").read_text())
+                   if (run.output / "claims-stats.json").exists() else None},
         "usage": beam_usage.totals(run.usage.path, {c.id for c in conversations},
                                    {row["conversationId"] for row in rows_out}),
         "scopeTag": run.tag, "lobuCalls": run.lobu.calls if run.lobu else 0, "harnessVersion": HARNESS_VERSION,

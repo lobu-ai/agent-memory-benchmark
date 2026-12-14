@@ -38,7 +38,7 @@ PRICE_SNAPSHOT = {
 BASE_RATE_MAX_INPUT = 272_000  # longer prompts have their own, higher rates in the snapshot
 
 FINGERPRINT = ("memorySystem", "lobuVersion", "lobuBuild", "datasetRevision", "answerModel", "judgeModel", "reasoningEffort",
-               "extractionModel", "recall", "facts", "upstream", "prompts", "scopeTag",
+               "extractionModel", "recall", "facts", "claims", "upstream", "prompts", "scopeTag",
                "harnessVersion", "failedQuestions", "failedVerdicts", "finishedAt")
 
 
@@ -49,8 +49,9 @@ def load(directory: Path) -> dict:
 
 def fingerprint(summary: dict) -> dict:
     kept = {key: summary[key] for key in FINGERPRINT if key in summary}
-    if kept.get("facts"):  # per-conversation counts cover only the invocation that wrote them; the run log has all
-        kept["facts"] = {key: value for key, value in kept["facts"].items() if key != "perConversation"}
+    for written in ("facts", "claims"):  # per-conversation counts cover only the invocation that wrote them
+        if kept.get(written):
+            kept[written] = {key: value for key, value in kept[written].items() if key != "perConversation"}
     return kept
 
 
