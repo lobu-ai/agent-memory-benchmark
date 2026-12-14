@@ -70,6 +70,13 @@ Every model call's token use, as its transport reports it, is appended to
 usage.jsonl in the output directory, and summary.json totals it per call kind
 (integrations/beam_usage). A resumed run counts each call once.
 
+A rerun into the same output directory resumes from its saved rows: a
+conversation with rows is not asked again. run-settings.json records what those
+rows were scored with, under summary.json's names (the Lobu version and build,
+the models, the recall block, facts, the scope tag, the harness version), and a
+resume with other settings is refused. A directory from before that record is
+read from its summary.json, and refused if it has no recall block.
+
 By default every question is asked over the whole conversation (BEAM's own
 protocol). past.dev asks knowledge_update questions as of the update turn
 instead; the summary counts those questions. `--as-of past` asks each question
@@ -111,6 +118,10 @@ UPSTREAM_MODULES = ("dataset.py", "exabase_prompts.py", "llm.py", "scoring.py", 
 EVIDENCE_TOKENS = 8_000  # past_api.RECALL_MAX_TOKENS
 SEARCH_LIMIT = 50  # search_memory's content_limit ceiling (past.dev asks for up to 100)
 MIN_TRUNCATED_TOKENS = 200
+SETTINGS_FILE = "run-settings.json"
+# What an older summary.json leaves out because its harness had no such setting: the only behaviour it had.
+LEGACY_SETTINGS = {"lobuBuild": None, "extractionModel": None, "recall.evidence": "turns", "recall.asOf": "end",
+                   "recall.categories": "all", "facts.written": False, "facts.alwaysGuidance": False}
 
 # @lobu/plugin-memory 27.0.0, replayed by --memory agent.
 AGENT_CAPTURE_HEADER = ("Conversation excerpts, not a full transcript. "
@@ -225,6 +236,44 @@ def resumed_at(row: dict, message) -> None:
                            f"not {stored_iso(message.timestamp)}: it is an older load; ingest a fresh one")
 
 
+def flattened(settings: dict, prefix: str = "") -> dict:
+    """{"recall": {"asOf": ...}} as {"recall.asOf": ...}, the names a refusal quotes."""
+    flat = {}
+    for key, value in settings.items():
+        if isinstance(value, dict):
+            flat.update(flattened(value, f"{prefix}{key}."))
+        else:
+            flat[f"{prefix}{key}"] = value
+    return flat
+
+
+def check_resume(output: Path, settings: dict) -> None:
+    """Rows in one output directory come from one set of settings: refuse a resume with others, then record them."""
+    record, results = output / SETTINGS_FILE, output / "results.jsonl"
+    if results.exists() and results.read_text("utf-8").strip():
+        if record.exists():
+            source, recorded = SETTINGS_FILE, json.loads(record.read_text("utf-8"))
+        else:
+            summary_file = output / "summary.json"
+            source = "summary.json"
+            recorded = json.loads(summary_file.read_text("utf-8")) if summary_file.exists() else {}
+            if not isinstance(recorded.get("recall"), dict):
+                raise SystemExit(f"{output} holds scored rows, but neither {SETTINGS_FILE} nor a summary.json recall "
+                                 "block says what they were scored with: pass --output for a new directory")
+        recorded = flattened(recorded)
+        current = flattened(json.loads(json.dumps(settings)))
+        unknown = [name for name in current if name not in recorded and name not in LEGACY_SETTINGS]
+        if unknown:
+            raise SystemExit(f"{output}/{source} does not record {', '.join(unknown)} for its scored rows: "
+                             "pass --output for a new directory")
+        changed = [f"{name} {recorded.get(name, LEGACY_SETTINGS.get(name))!r} there, {value!r} now"
+                   for name, value in current.items() if recorded.get(name, LEGACY_SETTINGS.get(name)) != value]
+        if changed:
+            raise SystemExit(f"{output} holds rows scored with other settings ({'; '.join(changed)}, per {source}): "
+                             "pass --output for a new directory, or resume with the recorded settings")
+    record.write_text(json.dumps(settings, indent=2) + "\n", "utf-8")
+
+
 def log(message: str, conversation: str | None = None) -> None:
     stamp = datetime.now().strftime("%H:%M:%S")
     print(f"{stamp} {'[' + conversation + '] ' if conversation else ''}{message}", flush=True)
@@ -245,19 +294,44 @@ class Run:
         self.output = Path(args.output or ROOT / f"results/beam-{args.memory}-{args.split}")
         self.output.mkdir(parents=True, exist_ok=True)
         self.results = self.output / "results.jsonl"
+        tag_file = self.output / "scope-tag.txt"
+        self.tag = args.scope_tag or (tag_file.read_text().strip() if tag_file.exists()
+                                      else datetime.now(timezone.utc).strftime("%m%d-%H%M%S"))
+        self.lobu = Lobu(args.base_url) if args.memory in ("lobu", "fusion", "agent") else None
+        self.settings = self.scoring_settings()
+        check_resume(self.output, self.settings)  # before this run writes anything here
+        tag_file.write_text(self.tag)
         self.usage = beam_usage.open_log(self.output / "usage.jsonl")
         self.ledger_dir = self.output / "ledger"
         self.ledger_dir.mkdir(exist_ok=True)
-        tag_file = self.output / "scope-tag.txt"
-        if args.scope_tag:
-            tag_file.write_text(args.scope_tag)
-        if not tag_file.exists():
-            tag_file.write_text(datetime.now(timezone.utc).strftime("%m%d-%H%M%S"))
-        self.tag = tag_file.read_text().strip()
-        self.lobu = Lobu(args.base_url) if args.memory in ("lobu", "fusion", "agent") else None
         self.fts_dir = Path(args.fts_dir) if args.fts_dir else self.output / "fts"
         import tiktoken
         self.encoding = tiktoken.get_encoding("o200k_base")
+
+    def scoring_settings(self) -> dict:
+        """What a scored row depends on besides its question, as summary.json names it."""
+        args = self.args
+        injects = args.memory == "agent" and args.agent_recall == "inject"
+        return {
+            "split": args.split, "memorySystem": args.memory,
+            "lobuVersion": self.lobu.version() if self.lobu else None, "lobuBuild": args.lobu_build,
+            "answerModel": self.llm.MODEL, "reasoningEffort": self.llm.REASONING_EFFORT,
+            "extractionModel": (f"{codex_llm.MODEL} (ChatGPT subscription, codex exec)"
+                                if self.extract_llm is codex_llm else self.llm.MODEL) if args.facts else None,
+            "recall": {"tool": {"lobu": "search_memory ranking (later hits dropped client-side) + exact expansion"
+                                if args.evidence != "turns" else "read_knowledge search + exact expansion",
+                                "fts": "sqlite fts5 bm25",
+                                "fusion": "rrf(k=60) of read_knowledge search and sqlite fts5 bm25",
+                                "agent": "plugin-memory 27.0.0 replay: search_memory " + json.dumps(AGENT_RECALL)
+                                if injects else "plugin-memory search_memory ranking + exact read_knowledge expansion"
+                                }[args.memory],
+                       "searchLimit": AGENT_RECALL["content_limit"] if injects else SEARCH_LIMIT,
+                       "evidence": args.evidence,
+                       "maxEvidenceTokens": None if injects else args.recall_budget, "tokenizer": "o200k_base",
+                       "asOf": args.as_of, "categories": sorted(args.categories) if args.categories else "all"},
+            "facts": {"written": args.facts, "alwaysGuidance": args.always_guidance},
+            "scopeTag": self.tag, "harnessVersion": HARNESS_VERSION,
+        }
 
     def scope(self, conversation_id: str) -> str:
         return f"beam-{self.args.split}-{self.tag}-{conversation_id}"
@@ -639,7 +713,6 @@ def main() -> None:
         raise SystemExit("Set OPENROUTER_API_KEY, or pass --llm codex / --extract-llm codex")
 
     modules = load_upstream(args.upstream)
-    injects = args.memory == "agent" and args.agent_recall == "inject"
     run = Run(args, modules)
     dataset = run.dataset
     rows, revision = dataset.load_rows(args.split)
@@ -680,32 +753,22 @@ def main() -> None:
 
     rows_out = [row for row in run.saved_rows() if row["conversationId"] in {c.id for c in conversations}]
     end_times = {c.id: dataset.utc_iso(max(m.timestamp for m in c.messages)) for c in conversations}
+    settings = run.settings
     summary = {
         "dataset": "BEAM", "split": args.split, "datasetRevision": revision,
         "conversations": len(conversations), "memorySystem": args.memory,
-        "lobuVersion": run.lobu.version() if run.lobu else None, "lobuBuild": args.lobu_build,
+        "lobuVersion": settings["lobuVersion"], "lobuBuild": settings["lobuBuild"],
         "ftsDir": str(run.fts_dir) if args.memory in ("fts", "fusion") else None,
         **run.scoring.summarize(rows_out),
-        "answerModel": run.llm.MODEL, "judgeModel": run.llm.MODEL, "reasoningEffort": run.llm.REASONING_EFFORT,
-        "extractionModel": (f"{codex_llm.MODEL} (ChatGPT subscription, codex exec)" if run.extract_llm is codex_llm
-                            else run.llm.MODEL) if args.facts else None,
-        "recall": {"tool": {"lobu": "search_memory ranking (later hits dropped client-side) + exact expansion"
-                            if args.evidence != "turns" else "read_knowledge search + exact expansion",
-                            "fts": "sqlite fts5 bm25",
-                            "fusion": "rrf(k=60) of read_knowledge search and sqlite fts5 bm25",
-                            "agent": "plugin-memory 27.0.0 replay: search_memory " + json.dumps(AGENT_RECALL)
-                            if injects else "plugin-memory search_memory ranking + exact read_knowledge expansion"
-                            }[args.memory],
-                   "searchLimit": AGENT_RECALL["content_limit"] if injects else SEARCH_LIMIT,
-                   "evidence": args.evidence,
-                   "maxEvidenceTokens": None if injects else args.recall_budget, "tokenizer": "o200k_base",
-                   "asOf": args.as_of, "categories": sorted(args.categories) if args.categories else "all",
+        "answerModel": settings["answerModel"], "judgeModel": run.llm.MODEL,
+        "reasoningEffort": settings["reasoningEffort"], "extractionModel": settings["extractionModel"],
+        "recall": {**settings["recall"],
                    "questionsPastDevAsksEarlier": sum(1 for c in conversations for q in c.questions
                                                       if q.as_of != end_times[c.id])},
         "upstream": {"repository": "https://github.com/pastdotdev/benchmarks", "path": "beam",
                      "revision": upstream_revision(args.upstream), "sha256": run.digests},
         "prompts": {"source": run.prompts.SOURCE_URL, "sha256": run.prompts.SOURCE_SHA256},
-        "facts": {"written": args.facts, "alwaysGuidance": args.always_guidance,
+        "facts": {**settings["facts"],
                   "perConversation": json.loads((run.output / "facts-stats.json").read_text())
                   if (run.output / "facts-stats.json").exists() else None},
         "usage": beam_usage.totals(run.usage.path, {c.id for c in conversations},
