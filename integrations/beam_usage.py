@@ -1,8 +1,8 @@
 """Token use of every model call a BEAM run makes: one JSON line per call in usage.jsonl.
 
-Each record names the call's kind (answer, judge, extract; "other" if a call site
-set none), its transport and model, its conversation, its question (answers and
-judges) or window (fact extraction), and the tokens the transport reported:
+Each record names the call's kind (answer or judge; "other" if a call site set
+none), its transport and model, its conversation and question, and the tokens
+the transport reported:
 
 - openrouter: the `usage` object of each completed chat-completions response.
   past.dev's llm.py already asks for it (`usage: {include: true}`) and drops it;
@@ -20,10 +20,9 @@ also reports what it charged for the call (reportedCostUsd).
 
 A resumed run appends to the same file; each record carries its invocation's
 `attempt`. totals() counts a call once: a conversation's answer and judge calls
-count from the attempt that wrote its scored rows, and an extraction window's
-call from the last attempt that asked it (an earlier one whose reply was lost
-before the facts ledger kept it was replaced). The rest are reported apart as
-discarded, never added to the per-kind totals.
+count from the attempt that wrote its scored rows, and any other call from the
+last attempt that made it. The rest are reported apart as discarded, never
+added to the per-kind totals.
 """
 from __future__ import annotations
 
@@ -60,15 +59,15 @@ def open_log(path: Path) -> UsageLog:
     return _log
 
 
-def calling(kind: str, conversation_id: str, question_id: str | None = None, window: int | None = None) -> None:
+def calling(kind: str, conversation_id: str, question_id: str | None = None) -> None:
     """Attribute the model calls that follow in this task (each question and conversation runs in its own)."""
-    _call.set({"kind": kind, "conversationId": conversation_id, "questionId": question_id, "window": window})
+    _call.set({"kind": kind, "conversationId": conversation_id, "questionId": question_id})
 
 
 def record(transport: str, model: str, tokens: dict | None) -> None:
     if _log is None:
         return
-    call = _call.get() or {"kind": "other", "conversationId": None, "questionId": None, "window": None}
+    call = _call.get() or {"kind": "other", "conversationId": None, "questionId": None}
     tokens = tokens or {}
     missing = tokens.get("inputTokens") is None or tokens.get("outputTokens") is None
     _log.write({**call, "transport": transport, "model": model,
@@ -130,7 +129,7 @@ def totals(path: Path, conversations: set[str], scored: set[str]) -> dict | None
     def output(r: dict) -> tuple:
         if r["kind"] in SCORING:
             return r["conversationId"], "rows"
-        return r["conversationId"], r["kind"], r["window"], r["questionId"]
+        return r["conversationId"], r["kind"], r["questionId"]
 
     latest = {output(r): r["attempt"] for r in records}  # lines are in call order, attempts one after another
     kept, discarded = defaultdict(list), []

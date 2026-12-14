@@ -608,55 +608,23 @@ class IntegrationTests(unittest.TestCase):
         def call(tool, args):
             calls.append(args)
             self.assertEqual(tool, 'read_knowledge')
-            if 'query' in args:  # 5 is a fact memory, 3 a turn
-                return {'content': [{'id': 3}] if args.get('semantic_type') == 'note' else [{'id': 5}, {'id': 3}]}
-            # An id read returns the whole chain: 4 is the memory 5 superseded.
-            return {'content': [{'id': i, 'semantic_type': 'fact', 'payload_text': f'text-{i}', 'metadata': {
+            if 'query' in args:  # 9 is not a turn: only a search for every kind ranks it
+                return {'content': [{'id': 5}, {'id': 3}] if args.get('semantic_type') == 'note'
+                        else [{'id': 9}, {'id': 5}, {'id': 3}]}
+            # An id read returns the whole chain: 4 is the turn 5 superseded.
+            return {'content': [{'id': i, 'payload_text': f'text-{i}', 'metadata': {
                 'agent_id': 'foreign' if foreign else 'beam-100k-t-7', 'source_id': f's{i}',
-                **({'memory_id': f'M{i}'} if i != 3 else {'role': 'user'})}} for i in (3, 4, 5)]}
+                'role': 'user'}} for i in (3, 4, 5)]}
         run = Run.__new__(Run)
-        run.args, run.tag = SimpleNamespace(split='100k', as_of='past', facts=True), 't'
+        run.args, run.tag = SimpleNamespace(split='100k', as_of='past'), 't'
         run.lobu = SimpleNamespace(call=call)
         items = run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
-        self.assertEqual([i['eventId'] for i in items], [5, 3])
-        self.assertEqual((items[0]['kind'], items[1]['role']), ('fact', 'user'))
+        self.assertEqual([(i['eventId'], i['role']) for i in items], [(5, 'user'), (3, 'user')])
         self.assertEqual((calls[0]['until'], calls[0]['agent_id']), ('2024-04-05T12:00:00.000Z', 'beam-100k-t-7'))
         self.assertEqual(calls[1]['content_ids'], [5, 3])
-        # Without --facts the evidence is turns only, whatever else the load's scope holds.
-        run.args.facts = False
-        turns = run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
-        self.assertEqual([i['eventId'] for i in turns], [3])
         foreign = True
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
-
-    def test_beam_passages_drop_later_hits_and_replace_each_turn_with_its_passage(self):
-        from types import SimpleNamespace
-        from integrations.beam_lobu import Run
-        times = {1: '2024-04-05T11:00:00.000Z', 2: '2024-04-05T12:00:00.001Z', 3: '2024-04-05T10:00:00.000Z'}
-        calls, passages = [], {i: f'…passage-{i}…' for i in (1, 2, 3)}
-        def call(tool, args):
-            calls.append((tool, args))
-            if tool == 'search_memory':  # search_memory takes no date bound: 2 comes after the question
-                return {'content': [{'id': i, 'occurred_at': times[i], **({'text_content': passages[i]}
-                                                                           if passages[i] is not None else {})}
-                                    for i in (1, 2, 3)]}
-            return {'content': [{'id': i, 'occurred_at': times[i], 'payload_text': str(i) * 300, 'metadata': {
-                'agent_id': 'beam-100k-t-7', 'source_id': f's{i}', 'role': 'user'}} for i in args['content_ids']]}
-        run = Run.__new__(Run)
-        run.tag, run.lobu = 't', SimpleNamespace(call=call)
-        run.encoding = SimpleNamespace(encode=list, decode=''.join)  # one token per character
-        run.args = SimpleNamespace(split='100k', as_of='past', memory='lobu', evidence='passages',
-                                   always_guidance=False, claims=False, recall_budget=1000)
-        conversation, question = SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z')
-        recalled = run.recall(conversation, question)
-        self.assertEqual([r['content'] for r in recalled['results']], ['…passage-1…', '…passage-3…'])
-        self.assertEqual(recalled['searched'], 2)
-        self.assertNotIn('until', calls[0][1])
-        self.assertEqual(calls[1][1]['content_ids'], [1, 3])
-        passages[3] = None  # a hit without its passage fails the question instead of sending no text
-        with self.assertRaisesRegex(RuntimeError, r'no passage for events \[3\]'):
-            run.recall(conversation, question)
 
     def test_beam_turns_are_stored_a_millisecond_apart_and_asked_at_their_turn(self):
         from datetime import datetime, timedelta, timezone
@@ -712,8 +680,7 @@ class IntegrationTests(unittest.TestCase):
             return {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []}
         with tempfile.TemporaryDirectory() as raw:
             run = Run.__new__(Run)
-            run.args, run.tag = SimpleNamespace(split='100k', memory='agent', agent_recall='inject', always_guidance=False,
-                                             evidence='turns', claims=False), 't'
+            run.args, run.tag = SimpleNamespace(split='100k', memory='agent', agent_recall='inject'), 't'
             run.lobu, run.ledger_dir = SimpleNamespace(call=call), Path(raw)
             run.encoding = SimpleNamespace(encode=str.split, decode=' '.join)
             run.dataset = SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z'))
@@ -764,169 +731,19 @@ class IntegrationTests(unittest.TestCase):
                     asyncio.run(codex_llm.complete_json('judge', schema))
             self.assertFalse(codex_llm.stops_the_run(caught.exception))  # it fails one verdict, not the run
 
-    def test_beam_fact_writer_resumes_a_cut_window_from_its_recorded_reply(self):
-        import asyncio
-        from datetime import datetime, timezone
-        from types import SimpleNamespace
-        from integrations.beam_facts import FactWriter
-        turns = [SimpleNamespace(message_id=f't{i}', role='user' if i % 2 == 0 else 'assistant', author='Ann',
-                                 content='word ' * 10, timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc))
-                 for i in range(20)]
-        replies = [{'memories': [{'kind': 'fact', 'text': 'Ann uses Flask 2.', 'turn': 't0', 'replaces': None}]},
-                   {'memories': [{'kind': 'fact', 'text': 'Ann upgraded to Flask 3 (previously 2).', 'turn': 't16',
-                                  'replaces': 'M1'},
-                                 {'kind': 'guidance', 'text': 'Answer in bullet points.', 'turn': 'nope',
-                                  'replaces': None}]}]
-        with tempfile.TemporaryDirectory() as raw:
-            saves, asked, cut = {}, [], []
-            def call(tool, args):
-                if len(saves) == 2 and args['idempotency_key'] not in saves and not cut:
-                    cut.append(True)
-                    raise RuntimeError('cut off')
-                saves.setdefault(args['idempotency_key'], (100 + len(saves), args))
-                return {'id': saves[args['idempotency_key']][0]}
-            async def complete_json(prompt, schema):
-                asked.append(prompt)
-                return replies[len(asked) - 1]
-            run = SimpleNamespace(scope=lambda cid: f'scope-{cid}', output=Path(raw),
-                                  encoding=SimpleNamespace(encode=str.split), lobu=SimpleNamespace(call=call),
-                                  extract_llm=SimpleNamespace(complete_json=complete_json),
-                                  dataset=SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z')))
-            conversation = SimpleNamespace(id='9', messages=turns)
-            events = {t.message_id: i + 1 for i, t in enumerate(turns)}
-            with self.assertRaisesRegex(RuntimeError, 'cut off'):
-                asyncio.run(FactWriter(run, conversation, events).write())
-            writer = FactWriter(run, conversation, events)
-            current = asyncio.run(writer.write())
-        self.assertEqual(len(asked), 2)  # the cut window replayed its recorded reply
-        self.assertEqual(len(saves), 3)
-        self.assertEqual(sorted(args['content'] for args, _ in current),
-                         ['Ann upgraded to Flask 3 (previously 2).', 'Answer in bullet points.'])
-        upgraded = next(args for args, _ in current if args['semantic_type'] == 'fact')
-        self.assertEqual((upgraded['supersedes_event_id'], upgraded['parent_event_id']), (100, 17))
-        self.assertEqual(writer.stats()['retired'], 1)
-        self.assertEqual(writer.stats()['fixedCitations'], 1)
-
-    def test_beam_claim_writer_files_changed_values_under_one_key_without_supersede_links(self):
-        import asyncio
-        from datetime import datetime, timezone
-        from types import SimpleNamespace
-        from integrations.beam_claims import ClaimWriter
-        turns = [SimpleNamespace(message_id=f't{i}', role='user' if i % 2 == 0 else 'assistant', author='Ann',
-                                 content='word ' * 10, timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc))
-                 for i in range(20)]
-        def claim(subject, attribute, value, turn, effective=None):
-            return {'subject': subject, 'attribute': attribute, 'value': value, 'effective': effective, 'turn': turn}
-        replies = [{'claims': [claim('Project Gallery', 'number of cards', '8 cards', 't0'),
-                               claim('first sprint', 'end', 'March 29, 2024', 't1', '2024-03-29')]},
-                   {'claims': [claim('project  gallery', 'Number of cards.', '10 cards.', 't16'),
-                               claim('deploy', '', 'Fly.io', 't16'),
-                               claim('deploy', 'target', 'Fly.io', 'nope')]}]
-        with tempfile.TemporaryDirectory() as raw:
-            saves, asked, cut = {}, [], []
-            def call(tool, args):
-                if len(saves) == 2 and args['idempotency_key'] not in saves and not cut:
-                    cut.append(True)
-                    raise RuntimeError('cut off')
-                saves.setdefault(args['idempotency_key'], (100 + len(saves), args))
-                return {'id': saves[args['idempotency_key']][0]}
-            async def complete_json(prompt, schema):
-                asked.append(prompt)
-                return replies[len(asked) - 1]
-            run = SimpleNamespace(scope=lambda cid: f'scope-{cid}', output=Path(raw),
-                                  encoding=SimpleNamespace(encode=str.split), lobu=SimpleNamespace(call=call),
-                                  extract_llm=SimpleNamespace(complete_json=complete_json),
-                                  dataset=SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z')))
-            conversation = SimpleNamespace(id='9', messages=turns)
-            events = {t.message_id: i + 1 for i, t in enumerate(turns)}
-            with self.assertRaisesRegex(RuntimeError, 'cut off'):
-                asyncio.run(ClaimWriter(run, conversation, events).write())
-            writer = ClaimWriter(run, conversation, events)
-            written = asyncio.run(writer.write())
-        self.assertEqual(len(asked), 2)  # the cut window replayed its recorded reply
-        self.assertIn('Project Gallery | number of cards | 8 cards', asked[1])  # the key to reuse
-        self.assertEqual([args['content'] for args, _ in written], [
-            'Ann: Project Gallery number of cards: 8 cards.',
-            'Assistant (proposed): first sprint end: March 29, 2024. Effective 2024-03-29.',
-            'Ann: project gallery Number of cards: 10 cards.',
-            'Ann: deploy target: Fly.io.'])
-        self.assertEqual({args['semantic_type'] for args, _ in written}, {'fact'})
-        self.assertFalse(any('supersedes_event_id' in args for args, _ in written))
-        ten = written[2][0]
-        self.assertEqual((ten['parent_event_id'], ten['occurred_at']), (17, '2024-03-17T00:00:00.000Z'))
-        self.assertEqual(written[3][0]['parent_event_id'], 19)  # an unknown turn id cites the window's last user turn
-        self.assertEqual(writer.stats(), {'claims': 4, 'keys': 3, 'keysWithLaterValues': 1, 'fixedCitations': 1})
-
-    def test_beam_claim_recall_stamps_values_replaced_by_the_as_of_time_and_puts_claims_first(self):
-        from types import SimpleNamespace
-        from integrations.beam_lobu import Run
-        scope = 'beam-100k-t-7'
-        def record(event_id, key, day, content):
-            return {'claimId': f'C{event_id}', 'eventId': event_id, 'key': key, 'args': {
-                'content': content, 'occurred_at': f'2024-03-{day:02d}T00:00:00.000Z',
-                'metadata': {'agent_id': scope, 'source_id': f's{event_id}'}}}
-        cards, sprint = ['gallery', 'cards'], ['sprint', 'end']
-        ledger = [{'window': 0, 'saved': [record(201, cards, 1, 'Ann: gallery cards: 8.'),
-                                          record(204, sprint, 2, 'Ann: sprint end: March 29.')]},
-                  {'window': 1, 'saved': [record(202, cards, 10, 'Ann: gallery cards: 10.')]},
-                  {'window': 2, 'saved': [record(203, cards, 20, 'Ann: gallery cards: 12.')]}]
-        searches, hits = [], [201, 204, 202]
-        def call(tool, args):
-            searches.append(args)
-            if args.get('semantic_type') == 'fact':
-                return {'content': [{'id': i} for i in hits]}
-            if 'query' in args:
-                return {'content': [{'id': 5}]}
-            return {'content': [{'id': 5, 'occurred_at': '2024-03-03T00:00:00Z', 'text_content': 'turn',
-                                 'metadata': {'agent_id': scope, 'source_id': 't5', 'role': 'user'}}]}
-        with tempfile.TemporaryDirectory() as raw:
-            (Path(raw) / 'claims').mkdir()
-            (Path(raw) / 'claims/7.jsonl').write_text(''.join(json.dumps(line) + '\n' for line in ledger))
-            run = Run.__new__(Run)
-            run.args = SimpleNamespace(split='100k', memory='lobu', as_of='past', evidence='turns', claims=True,
-                                       facts=False, always_guidance=False, recall_budget=8000)
-            run.tag, run.output, run.claims = 't', Path(raw), {}
-            run.lobu, run.encoding = SimpleNamespace(call=call), SimpleNamespace(encode=str.split, decode=' '.join)
-            conversation = SimpleNamespace(id='7')
-            def recalled(as_of):
-                return [(r.get('kind'), r['content'], r.get('supersededAt'))
-                        for r in run.recall(conversation, SimpleNamespace(text='q', as_of=as_of))['results']]
-            # As of March 15 the 10-card claim is current and the 12-card claim does not exist yet.
-            self.assertEqual(recalled('2024-03-15T00:00:00Z'), [
-                ('claim', 'Ann: gallery cards: 8.', '2024-03-10T00:00:00.000Z'),
-                ('claim', 'Ann: gallery cards: 10.', None),
-                ('claim', 'Ann: sprint end: March 29.', None),
-                (None, 'turn', None)])
-            kinds = {args.get('semantic_type'): args for args in searches if 'query' in args}
-            self.assertEqual(kinds['fact'], {'query': 'q', 'agent_id': scope, 'semantic_type': 'fact', 'limit': 12,
-                                             'until': '2024-03-15T00:00:00.000Z'})
-            self.assertEqual(sorted(kinds, key=str), ['fact', 'note'])  # the turn search leaves claims out
-            run.args.as_of = 'end'  # at the end the 12-card claim replaces both earlier values
-            self.assertEqual(recalled('2024-03-15T00:00:00Z')[:4], [
-                ('claim', 'Ann: gallery cards: 8.', '2024-03-10T00:00:00.000Z'),
-                ('claim', 'Ann: gallery cards: 12.', None),
-                ('claim', 'Ann: sprint end: March 29.', None),
-                ('claim', 'Ann: gallery cards: 10.', '2024-03-20T00:00:00.000Z')])
-            hits.append(999)
-            with self.assertRaisesRegex(RuntimeError, 'no claims ledger holds'):
-                recalled('2024-03-15T00:00:00Z')
-
     def test_beam_usage_records_codex_calls_and_counts_a_resumed_run_once(self):
         import asyncio
         from datetime import datetime, timezone
         from types import SimpleNamespace
         from unittest.mock import patch
         from integrations import beam_usage, codex_llm
-        from integrations.beam_facts import FactWriter
         from integrations.beam_lobu import Run
         # What codex-cli 0.171.0 printed for a one-word reply, with a reply both callers can parse.
         reply = {'type': 'item.completed', 'item': {'id': 'item_0', 'type': 'agent_message', 'text': '{"score": 1}'}}
         done = {'type': 'turn.completed', 'usage': {'input_tokens': 6732, 'cached_input_tokens': 4480,
                                                     'cache_write_input_tokens': 0, 'output_tokens': 5,
                                                     'reasoning_output_tokens': 0}}
-        turns = [SimpleNamespace(message_id=f't{i}', role='user', author='Ann', content='word ' * 10,
-                                 timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc)) for i in range(20)]
-        conversation = SimpleNamespace(id='9', messages=turns)  # two extraction windows
+        conversation = SimpleNamespace(id='9')
         questions = [SimpleNamespace(id=f'9_abstention_{i}', text='q', category='abstention', annotations={},
                                      as_of=None, gold_answers=[]) for i in range(2)]
         with tempfile.TemporaryDirectory() as raw:
@@ -945,47 +762,37 @@ class IntegrationTests(unittest.TestCase):
             run.recall = lambda conversation, question: {'results': []}
             run.prompts = SimpleNamespace(answer_prompt=lambda *args: 'answer')
             run.llm, run.scoring = codex_llm, SimpleNamespace(score_question=judge)
-            facts = SimpleNamespace(scope=lambda cid: f'scope-{cid}', output=Path(raw), extract_llm=codex_llm,
-                                    encoding=SimpleNamespace(encode=str.split), lobu=None,
-                                    dataset=SimpleNamespace(utc_iso=lambda t: t.isoformat()))
             async def answer(questions):
                 return [await run.answer(conversation, q, asyncio.Semaphore(1)) for q in questions]
             path = Path(raw) / 'usage.jsonl'
             with patch.object(codex_llm, 'RETRY_DELAYS_SECONDS', ()):
-                # The first attempt stops on the second extraction window and on the second question.
+                # The first attempt stops on the second question.
                 with patch.object(beam_usage, '_log', beam_usage.UsageLog(path)):
-                    with patch.dict(os.environ, codex('extract-1', succeeding=1)):
-                        with self.assertRaises(codex_llm.CodexStop):
-                            asyncio.run(FactWriter(facts, conversation, {}).write())
                     with patch.dict(os.environ, codex('score-1', succeeding=2)):
                         self.assertEqual(asyncio.run(answer(questions[:1]))[0]['score'], 1)
                         with self.assertRaises(codex_llm.CodexStop):
                             asyncio.run(answer(questions[1:]))
-                # The resumed attempt reuses the first window's recorded reply and asks the conversation again.
+                # The resumed attempt asks the conversation again.
                 with patch.object(beam_usage, '_log', beam_usage.UsageLog(path)), \
                         patch.dict(os.environ, codex('resume')):
-                    asyncio.run(FactWriter(facts, conversation, {}).write())
                     self.assertEqual([row['score'] for row in asyncio.run(answer(questions))], [1, 1])
             records = [json.loads(line) for line in path.read_text().splitlines()]
             totals = beam_usage.totals(path, {'9'}, scored={'9'})
-        self.assertEqual([(r['kind'], r['window'], r['questionId'], r['usageMissing']) for r in records], [
-            ('extract', 0, None, False), ('extract', 1, None, True),
-            ('answer', None, '9_abstention_0', False), ('judge', None, '9_abstention_0', False),
-            ('answer', None, '9_abstention_1', True),
-            ('extract', 1, None, False),
-            ('answer', None, '9_abstention_0', False), ('judge', None, '9_abstention_0', False),
-            ('answer', None, '9_abstention_1', False), ('judge', None, '9_abstention_1', False)])
+        self.assertEqual([(r['kind'], r['questionId'], r['usageMissing']) for r in records], [
+            ('answer', '9_abstention_0', False), ('judge', '9_abstention_0', False),
+            ('answer', '9_abstention_1', True),
+            ('answer', '9_abstention_0', False), ('judge', '9_abstention_0', False),
+            ('answer', '9_abstention_1', False), ('judge', '9_abstention_1', False)])
         self.assertEqual({key: records[0][key] for key in ('transport', 'model', 'conversationId', 'inputTokens',
                                                             'cachedInputTokens', 'outputTokens', 'reasoningTokens')},
                          {'transport': 'codex', 'model': 'gpt-5.6-luna', 'conversationId': '9', 'inputTokens': 6732,
                           'cachedInputTokens': 4480, 'outputTokens': 5, 'reasoningTokens': 0})
         self.assertEqual(totals['attempts'], 2)
-        # Kept: the resumed attempt's scoring, and each window from the attempt whose reply the ledger kept.
+        # Kept: the resumed attempt's scoring; the stopped attempt's calls are discarded.
         self.assertEqual({kind: (t['calls'], t['inputTokens'], t['cachedInputTokens'], t['outputTokens'])
                           for kind, t in totals['byKind'].items()},
-                         {'answer': (2, 13464, 8960, 10), 'extract': (2, 13464, 8960, 10),
-                          'judge': (2, 13464, 8960, 10)})
-        self.assertEqual((totals['discarded']['calls'], totals['discarded']['usageMissing']), (4, 2))
+                         {'answer': (2, 13464, 8960, 10), 'judge': (2, 13464, 8960, 10)})
+        self.assertEqual((totals['discarded']['calls'], totals['discarded']['usageMissing']), (3, 1))
         self.assertEqual(totals['scoredConversationsWithUsage'], 1)
 
     def test_beam_refuses_to_resume_an_output_directory_with_other_scoring_settings(self):
@@ -1049,13 +856,21 @@ class IntegrationTests(unittest.TestCase):
             # leaves out as the harness's only behaviour then, and is recorded once it resumes.
             (output / 'run-settings.json').unlink()
             older = json.loads(summary.read_text())
-            del older['recall']['evidence'], older['lobuBuild']
+            del older['recall']['categories'], older['lobuBuild']
             summary.write_text(json.dumps(older))
             with self.assertRaises(SystemExit) as refused:
                 run('--recall-budget', '6000', '--as-of', 'past')
             self.assertIn('recall.asOf', str(refused.exception))
             run('--recall-budget', '6000')
             self.assertTrue((output / 'run-settings.json').exists())
+            # Rows scored with a mode this runner no longer has are refused, not resumed without it.
+            recorded = json.loads((output / 'run-settings.json').read_text())
+            (output / 'run-settings.json').write_text(json.dumps({**recorded, 'claims': {'written': True}}))
+            with self.assertRaises(SystemExit) as refused:
+                run('--recall-budget', '6000')
+            self.assertIn('claims.written True there, False now', str(refused.exception))
+            (output / 'run-settings.json').write_text(json.dumps({**recorded, 'claims': {'written': False}}))
+            run('--recall-budget', '6000')
             # Rows with neither a record nor a summary have no settings to resume with.
             (output / 'run-settings.json').unlink()
             summary.unlink()
