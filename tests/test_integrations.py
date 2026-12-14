@@ -608,20 +608,24 @@ class IntegrationTests(unittest.TestCase):
         def call(tool, args):
             calls.append(args)
             self.assertEqual(tool, 'read_knowledge')
-            if 'query' in args:
-                return {'content': [{'id': 5}, {'id': 3}]}
+            if 'query' in args:  # 5 is a fact memory, 3 a turn
+                return {'content': [{'id': 3}] if args.get('semantic_type') == 'note' else [{'id': 5}, {'id': 3}]}
             # An id read returns the whole chain: 4 is the memory 5 superseded.
             return {'content': [{'id': i, 'semantic_type': 'fact', 'payload_text': f'text-{i}', 'metadata': {
                 'agent_id': 'foreign' if foreign else 'beam-100k-t-7', 'source_id': f's{i}',
                 **({'memory_id': f'M{i}'} if i != 3 else {'role': 'user'})}} for i in (3, 4, 5)]}
         run = Run.__new__(Run)
-        run.args, run.tag = SimpleNamespace(split='100k', as_of='past', claims=False), 't'
+        run.args, run.tag = SimpleNamespace(split='100k', as_of='past', facts=True), 't'
         run.lobu = SimpleNamespace(call=call)
         items = run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
         self.assertEqual([i['eventId'] for i in items], [5, 3])
         self.assertEqual((items[0]['kind'], items[1]['role']), ('fact', 'user'))
         self.assertEqual((calls[0]['until'], calls[0]['agent_id']), ('2024-04-05T12:00:00.000Z', 'beam-100k-t-7'))
         self.assertEqual(calls[1]['content_ids'], [5, 3])
+        # Without --facts the evidence is turns only, whatever else the load's scope holds.
+        run.args.facts = False
+        turns = run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
+        self.assertEqual([i['eventId'] for i in turns], [3])
         foreign = True
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
@@ -880,7 +884,7 @@ class IntegrationTests(unittest.TestCase):
             (Path(raw) / 'claims/7.jsonl').write_text(''.join(json.dumps(line) + '\n' for line in ledger))
             run = Run.__new__(Run)
             run.args = SimpleNamespace(split='100k', memory='lobu', as_of='past', evidence='turns', claims=True,
-                                       always_guidance=False, recall_budget=8000)
+                                       facts=False, always_guidance=False, recall_budget=8000)
             run.tag, run.output, run.claims = 't', Path(raw), {}
             run.lobu, run.encoding = SimpleNamespace(call=call), SimpleNamespace(encode=str.split, decode=' '.join)
             conversation = SimpleNamespace(id='7')

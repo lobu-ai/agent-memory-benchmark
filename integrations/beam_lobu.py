@@ -18,8 +18,9 @@ differ:
   one microsecond apart, Lobu keeps milliseconds, so they are one millisecond
   apart here, in the same order and on the same day);
 - wait: every event has a completed public indexing receipt (adapters/lobu_ready);
-- recall: one public read_knowledge search with the question (the same hybrid
-  ranking search_memory returns), then exact read_knowledge expansion by id,
+- recall: one public read_knowledge search with the question for `note` events,
+  the turns (the same hybrid ranking search_memory returns; `--facts` searches
+  every kind), then exact read_knowledge expansion by id,
   filled in rank order into the same 8,000-token evidence budget past.dev asks
   its own recall for.
 
@@ -493,8 +494,8 @@ class Run:
     def lobu_items(self, conversation, question) -> list[dict]:
         scope = self.scope(conversation.id)
         search = {"query": question.text, "agent_id": scope, "limit": SEARCH_LIMIT, "min_similarity": 0.3}
-        if self.args.claims:
-            search["semantic_type"] = "note"  # the turns; claims come from their own search
+        if not self.args.facts:  # the turns only, also on a load that holds claims (they have their own search)
+            search["semantic_type"] = "note"
         if self.until(question):
             search["until"] = self.until(question)
         return self.expanded(scope, [hit["id"] for hit in self.lobu.call("read_knowledge", search).get("content", [])])
@@ -760,6 +761,9 @@ def main() -> None:
     args = parser.parse_args()
     if (args.facts or args.always_guidance or args.claims) and args.memory != "lobu":
         raise SystemExit("--facts, --always-guidance and --claims need --memory lobu")
+    if args.llm == "codex" and args.extract_llm == "openrouter":
+        raise SystemExit("--llm codex moves the upstream client, extraction included, to the subscription: "
+                         "drop --extract-llm openrouter, or pass --llm openrouter")
     if args.claims and (args.facts or args.always_guidance):
         raise SystemExit("--claims replaces --facts and --always-guidance: pass one of them")
     if args.evidence != "turns" and (args.memory != "lobu" or args.facts or args.always_guidance or args.claims):
