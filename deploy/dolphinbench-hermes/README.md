@@ -35,9 +35,10 @@ k wait pod/dolphinbench-runner --for=condition=Ready --timeout=10m
 The pod is privileged because it runs its own Docker daemon. Agent turns run in
 containers inside it, so they cannot read the controller's files.
 
-The volume uses the `local-path` storage class that k3s ships. On another
-cluster, set `storageClassName` in `runner.yaml` to a class whose reclaim
-policy is `Delete`, so removing the runner also frees its disk (step 5).
+The volume holds everything the runner needs: tools, images, logins and run
+data. Set `storageClassName` in `runner.yaml` to a class your cluster has
+(k3s ships `local-path`). Ours has a `Retain` reclaim policy, so the data
+survives even a deleted claim until you remove it on purpose (step 5).
 
 ## 2. Copy the benchmark repository and prepare the pod
 
@@ -99,19 +100,26 @@ goes into `docs/` through a pull request; raw run directories stay local:
 k cp dolphinbench-runner:/data/runs/<name> results/<name>
 ```
 
-To free the node's CPU and memory but keep the logins, images and runs, delete
-only the pod. `k apply -f deploy/dolphinbench-hermes/runner.yaml` brings it
-back on the same volume without another bootstrap; start `lobu.sh` and
-`deploy/locomo-pod/start.sh` again after, since nothing inside restarts on its
-own.
+Between rounds, delete only the pod. That frees the node's CPU and memory and
+keeps the logins, images and runs on the volume. Stop the services inside first
+so their databases shut down cleanly:
 
 ```bash
+pod 'docker ps -q | xargs -r docker stop -t 60'
 k delete pod dolphinbench-runner
 ```
 
-To remove everything, including the volume and its data:
+`k apply -f deploy/dolphinbench-hermes/runner.yaml` brings the pod back on the
+same volume without another bootstrap. Nothing inside restarts on its own, so
+start `lobu.sh` or `deploy/locomo-pod/start.sh` again when you need them.
+
+To remove everything, including the volume and its data, switch the volume to
+`Delete` first. With a `Retain` class, deleting the claim alone leaves the data
+on the node's disk:
 
 ```bash
+kubectl --context "$CONTEXT" patch pv "$(k get pvc dolphinbench-data -o jsonpath='{.spec.volumeName}')" \
+  -p '{"spec":{"persistentVolumeReclaimPolicy":"Delete"}}'
 kubectl --context "$CONTEXT" delete -f deploy/dolphinbench-hermes/runner.yaml
 ```
 
