@@ -626,6 +626,34 @@ class IntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             run.lobu_items(SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z'))
 
+    def test_beam_passages_drop_later_hits_and_replace_each_turn_with_its_passage(self):
+        from types import SimpleNamespace
+        from integrations.beam_lobu import Run
+        times = {1: '2024-04-05T11:00:00.000Z', 2: '2024-04-05T12:00:00.001Z', 3: '2024-04-05T10:00:00.000Z'}
+        calls, passages = [], {i: f'…passage-{i}…' for i in (1, 2, 3)}
+        def call(tool, args):
+            calls.append((tool, args))
+            if tool == 'search_memory':  # search_memory takes no date bound: 2 comes after the question
+                return {'content': [{'id': i, 'occurred_at': times[i], **({'text_content': passages[i]}
+                                                                           if passages[i] is not None else {})}
+                                    for i in (1, 2, 3)]}
+            return {'content': [{'id': i, 'occurred_at': times[i], 'payload_text': str(i) * 300, 'metadata': {
+                'agent_id': 'beam-100k-t-7', 'source_id': f's{i}', 'role': 'user'}} for i in args['content_ids']]}
+        run = Run.__new__(Run)
+        run.tag, run.lobu = 't', SimpleNamespace(call=call)
+        run.encoding = SimpleNamespace(encode=list, decode=''.join)  # one token per character
+        run.args = SimpleNamespace(split='100k', as_of='past', memory='lobu', evidence='passages',
+                                   always_guidance=False, recall_budget=1000)
+        conversation, question = SimpleNamespace(id='7'), SimpleNamespace(text='q', as_of='2024-04-05T12:00:00Z')
+        recalled = run.recall(conversation, question)
+        self.assertEqual([r['content'] for r in recalled['results']], ['…passage-1…', '…passage-3…'])
+        self.assertEqual(recalled['searched'], 2)
+        self.assertNotIn('until', calls[0][1])
+        self.assertEqual(calls[1][1]['content_ids'], [1, 3])
+        passages[3] = None  # a hit without its passage fails the question instead of sending no text
+        with self.assertRaisesRegex(RuntimeError, r'no passage for events \[3\]'):
+            run.recall(conversation, question)
+
     def test_beam_turns_are_stored_a_millisecond_apart_and_asked_at_their_turn(self):
         from datetime import datetime, timedelta, timezone
         from types import SimpleNamespace
@@ -680,7 +708,8 @@ class IntegrationTests(unittest.TestCase):
             return {'content': [{'id': 101, 'text_content': 'snippet'}], 'entities': []}
         with tempfile.TemporaryDirectory() as raw:
             run = Run.__new__(Run)
-            run.args, run.tag = SimpleNamespace(split='100k', memory='agent', agent_recall='inject', always_guidance=False), 't'
+            run.args, run.tag = SimpleNamespace(split='100k', memory='agent', agent_recall='inject', always_guidance=False,
+                                             evidence='turns'), 't'
             run.lobu, run.ledger_dir = SimpleNamespace(call=call), Path(raw)
             run.encoding = SimpleNamespace(encode=str.split, decode=' '.join)
             run.dataset = SimpleNamespace(utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z'))

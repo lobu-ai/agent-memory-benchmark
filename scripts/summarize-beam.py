@@ -9,7 +9,9 @@ Each NAME=DIR is a directory holding results.jsonl (and, for this harness's runs
 summary.json). Every arm is paired with the reference by questionId, and each
 --pair ARM:OTHER adds one more pairing: the mean difference, wins and losses,
 and a two-sided Wilcoxon signed-rank p-value over the per-question score
-differences, as scripts/compare-beam.py reports them.
+differences, as scripts/compare-beam.py reports them. An arm that scored fewer
+conversations than the reference is marked partial, with the conversations it
+scored.
 
 An arm whose summary.json has token use (summary["usage"], written by
 integrations/beam_usage) is priced per call kind at the list prices of
@@ -35,7 +37,7 @@ PRICE_SNAPSHOT = {
 }
 BASE_RATE_MAX_INPUT = 272_000  # longer prompts have their own, higher rates in the snapshot
 
-FINGERPRINT = ("memorySystem", "lobuVersion", "datasetRevision", "answerModel", "judgeModel", "reasoningEffort",
+FINGERPRINT = ("memorySystem", "lobuVersion", "lobuBuild", "datasetRevision", "answerModel", "judgeModel", "reasoningEffort",
                "extractionModel", "recall", "facts", "upstream", "prompts", "scopeTag",
                "harnessVersion", "failedQuestions", "failedVerdicts", "finishedAt")
 
@@ -50,6 +52,10 @@ def fingerprint(summary: dict) -> dict:
     if kept.get("facts"):  # per-conversation counts cover only the invocation that wrote them; the run log has all
         kept["facts"] = {key: value for key, value in kept["facts"].items() if key != "perConversation"}
     return kept
+
+
+def conversation_ids(rows: list[dict]) -> list[str]:
+    return sorted({row["conversationId"] for row in rows}, key=lambda cid: (len(cid), cid))
 
 
 def means(rows: list[dict]) -> dict:
@@ -117,11 +123,15 @@ def main() -> None:
     reference = runs[reference_name]
     report = {"reference": reference_name, "prices": PRICE_SNAPSHOT, "arms": {}, "pairs": [],
               "cases": defaultdict(dict)}
+    every_conversation = set(conversation_ids(list(reference.values())))
     for name, path in arms.items():
         summary_file = Path(path) / "summary.json"
         summary = json.loads(summary_file.read_text()) if summary_file.exists() else {}
+        scored = conversation_ids(list(runs[name].values()))
         report["arms"][name] = {
             "fingerprint": fingerprint(summary),
+            # An arm that scored fewer conversations than the reference covers only part of the tier.
+            "partial": set(scored) != every_conversation, "conversations": scored,
             **means(list(runs[name].values())),
             **({} if name == reference_name else {"pairedWithReference": paired(runs[name], reference)}),
             "cost": cost(name, summary.get("usage")),
