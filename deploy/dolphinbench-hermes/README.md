@@ -20,7 +20,7 @@ the upstream pull request contains.
 ## 1. Create the runner
 
 Any Kubernetes cluster that allows privileged pods and has an x86-64 node
-works. Two shell functions keep the commands short; define them in each shell
+works; the manifest schedules the pod only on such a node. Two shell functions keep the commands short; define them in each shell
 you use (bash or zsh):
 
 ```bash
@@ -98,6 +98,8 @@ goes into `docs/` through a pull request; raw run directories stay local:
 
 ```bash
 k cp dolphinbench-runner:/data/runs/<name> results/<name>
+# LoCoMo and LongMemEval reports, if you ran deploy/locomo-pod
+k cp dolphinbench-runner:/data/locomo/agent-memory-benchmark/results results/locomo-pod
 ```
 
 Between rounds, delete only the pod. That frees the node's CPU and memory and
@@ -111,7 +113,8 @@ k delete pod dolphinbench-runner
 
 `k apply -f deploy/dolphinbench-hermes/runner.yaml` brings the pod back on the
 same volume without another bootstrap. Nothing inside restarts on its own, so
-start `lobu.sh` or `deploy/locomo-pod/start.sh` again when you need them.
+start `lobu.sh` again when you need it. If you set up the LoCoMo stack, put its
+key back first and then run `deploy/locomo-pod/start.sh`.
 
 To remove everything, including the volume and its data, switch the volume to
 `Delete` first. With a `Retain` class, deleting the claim alone leaves the data

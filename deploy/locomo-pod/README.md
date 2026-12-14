@@ -56,6 +56,9 @@ pod 'git clone https://github.com/lobu-ai/agent-memory-benchmark /data/locomo/ag
 pod /data/locomo/agent-memory-benchmark/deploy/locomo-pod/start.sh
 ```
 
+The proxy reads the key when it starts, so after replacing the key run
+`start.sh --restart`.
+
 `start.sh` installs what is missing (bun, the checksummed Supermemory binary,
 the Mem0 venv, images) and starts whatever is not running; `--restart`
 restarts this stack's services. It touches only `locomo-*` containers, the
@@ -84,6 +87,6 @@ their files when sourced. Run one system per config; reports land in
 `results/locomo-1540/`.
 
 When you are done, remove the key with `pod 'rm -f /data/auth/opencode-go.key'`,
-then stop or remove the runner as
+then copy out the reports and stop or remove the runner as
 [step 5 of the runner guide](../dolphinbench-hermes/README.md#5-stop-or-remove-the-runner)
 describes.

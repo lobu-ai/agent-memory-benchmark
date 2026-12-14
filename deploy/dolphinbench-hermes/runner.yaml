@@ -31,6 +31,9 @@ metadata:
     app.kubernetes.io/name: dolphinbench-runner
 spec:
   restartPolicy: Always
+  # bootstrap.sh installs linux-x64 binaries.
+  nodeSelector:
+    kubernetes.io/arch: amd64
   terminationGracePeriodSeconds: 60
   containers:
     - name: runner
