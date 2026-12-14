@@ -880,5 +880,81 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual((totals['discarded']['calls'], totals['discarded']['usageMissing']), (4, 2))
         self.assertEqual(totals['scoredConversationsWithUsage'], 1)
 
+    def test_beam_refuses_to_resume_an_output_directory_with_other_scoring_settings(self):
+        import contextlib
+        import io
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from integrations import beam_lobu, beam_usage
+        turns = [SimpleNamespace(message_id=f't{i}', role='user', author='Ann', content=f'budget turn {i}',
+                                 session_id='s', timestamp=datetime(2024, 3, 1 + i, tzinfo=timezone.utc))
+                 for i in range(2)]
+        question = SimpleNamespace(id='1_abstention_0', text='budget', category='abstention', annotations={},
+                                   as_of='2024-03-01T00:00:00Z', gold_answers=[])
+        conversation = SimpleNamespace(id='1', title='c', messages=turns, questions=[question])
+
+        async def answered(*args):
+            return 'answer'
+
+        async def judged(question, answer):
+            return 1.0, {'method': 'fake'}
+
+        async def nothing(*args):
+            return {}
+        # past.dev's modules, without a model: one conversation, one question, answered and judged in process.
+        upstream = (SimpleNamespace(load_rows=lambda split: ([conversation], 'rev'), build_conversation=lambda row: row,
+                                    utc_iso=lambda t: t.isoformat().replace('+00:00', 'Z')),
+                    SimpleNamespace(answer_prompt=lambda *args: 'prompt', SOURCE_URL='u', SOURCE_SHA256='h'),
+                    SimpleNamespace(MODEL='m', REASONING_EFFORT=None, complete_text=answered, _post_once=nothing,
+                                    stops_the_run=lambda error: False, close=nothing),
+                    SimpleNamespace(score_question=judged, summarize=lambda rows: {
+                        'categories': {}, 'questions': len(rows), 'microAverage': 1.0}),
+                    {})
+        tokenizer = SimpleNamespace(get_encoding=lambda name: SimpleNamespace(encode=str.split, decode=' '.join))
+        with tempfile.TemporaryDirectory() as raw:
+            output = Path(raw) / 'out'
+            summary, rows = output / 'summary.json', output / 'results.jsonl'
+
+            def run(*flags):
+                argv = ['beam_lobu.py', '--upstream', raw, '--memory', 'fts', '--output', str(output), *flags]
+                with patch.object(sys, 'argv', argv), patch.object(beam_lobu, 'load_upstream', lambda path: upstream), \
+                        patch.dict(sys.modules, {'tiktoken': tokenizer}), \
+                        patch.dict(os.environ, {'OPENROUTER_API_KEY': 'unused'}), \
+                        patch.object(beam_usage, '_log', None), contextlib.redirect_stdout(io.StringIO()):
+                    beam_lobu.main()
+                return json.loads(summary.read_text())
+
+            first = run('--recall-budget', '6000')
+            self.assertEqual((first['questions'], first['recall']['maxEvidenceTokens']), (1, 6000))
+            # A changed setting is refused before the run writes anything, and the refusal names the way out.
+            with self.assertRaises(SystemExit) as refused:
+                run('--recall-budget', '4000')
+            self.assertIn('recall.maxEvidenceTokens', str(refused.exception))
+            self.assertIn('--output', str(refused.exception))
+            self.assertEqual(json.loads(summary.read_text())['recall']['maxEvidenceTokens'], 6000)
+            # The same settings resume: nothing is left to score, and the one row stays.
+            self.assertEqual(run('--recall-budget', '6000')['questions'], 1)
+            self.assertEqual(len(rows.read_text().splitlines()), 1)
+
+            # A directory from before the record is read as its summary says, a setting an older summary
+            # leaves out as the harness's only behaviour then, and is recorded once it resumes.
+            (output / 'run-settings.json').unlink()
+            older = json.loads(summary.read_text())
+            del older['recall']['evidence'], older['lobuBuild']
+            summary.write_text(json.dumps(older))
+            with self.assertRaises(SystemExit) as refused:
+                run('--recall-budget', '6000', '--as-of', 'past')
+            self.assertIn('recall.asOf', str(refused.exception))
+            run('--recall-budget', '6000')
+            self.assertTrue((output / 'run-settings.json').exists())
+            # Rows with neither a record nor a summary have no settings to resume with.
+            (output / 'run-settings.json').unlink()
+            summary.unlink()
+            with self.assertRaises(SystemExit) as refused:
+                run('--recall-budget', '6000')
+            self.assertIn('--output', str(refused.exception))
+            self.assertFalse(summary.exists())
+
 if __name__ == '__main__':
     unittest.main()
