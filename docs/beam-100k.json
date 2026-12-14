@@ -2094,6 +2094,142 @@
      "listPriceUsd": 0.0
     }
    }
+  },
+  "lobu28-load2": {
+   "fingerprint": {
+    "memorySystem": "lobu",
+    "lobuVersion": "28.0.0",
+    "lobuBuild": null,
+    "datasetRevision": "3205395e897e7318c7b094ef4e6047b9b82dbb03",
+    "answerModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "judgeModel": "gpt-5.6-luna (ChatGPT subscription, codex exec)",
+    "reasoningEffort": "none",
+    "extractionModel": null,
+    "recall": {
+     "tool": "read_knowledge search + exact expansion",
+     "searchLimit": 50,
+     "evidence": "turns",
+     "maxEvidenceTokens": 8000,
+     "tokenizer": "o200k_base",
+     "asOf": "past",
+     "categories": "all",
+     "questionsPastDevAsksEarlier": 16
+    },
+    "facts": {
+     "written": false,
+     "alwaysGuidance": false
+    },
+    "upstream": {
+     "repository": "https://github.com/pastdotdev/benchmarks",
+     "path": "beam",
+     "revision": "b3971de539aac109448f00ca124b023f2a89a7cb",
+     "sha256": {
+      "dataset.py": "f3107e51bc2eb70fb7203ed1fe22c4c582c19ca652a3fcb3104168a1ff93a189",
+      "exabase_prompts.py": "7c958668ebcebcfddb1209fd73aab1d530c4b6be6422d6a9ed1121d39051e457",
+      "llm.py": "131f96a6792dc8ff9577b39424a0261d58cff5726a1608ab45a4ad806e55fea4",
+      "scoring.py": "009ee6f014885354b645d2fd9486c1ef0b86f152e3cbab9a767237d0b5572788",
+      "log.py": "7dc21126ff99bf10674b87e3738e9d87183050e1f46dfee33ab11da8749ebcd1"
+     }
+    },
+    "prompts": {
+     "source": "https://fabric.so/p/beam-3VjBcqEVRofZyA5CeazeX",
+     "sha256": "584b672d957f3e6f75e96f881ec31da22e1039da1df5fbedb53dc6a9145cfc43"
+    },
+    "scopeTag": "1213-195948",
+    "harnessVersion": "beam-lobu-2",
+    "failedQuestions": 0,
+    "failedVerdicts": 0,
+    "finishedAt": "2026-12-14T09:46:36.307993Z"
+   },
+   "partial": true,
+   "conversations": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "questions": 160,
+   "mean": 0.8818,
+   "failed": 0,
+   "categories": {
+    "abstention": 1.0,
+    "contradiction_resolution": 0.6875,
+    "event_ordering": 0.9833,
+    "information_extraction": 0.7917,
+    "instruction_following": 1.0,
+    "knowledge_update": 0.9844,
+    "multi_session_reasoning": 0.449,
+    "preference_following": 1.0,
+    "summarization": 0.9375,
+    "temporal_reasoning": 0.9844
+   },
+   "pairedWithReference": {
+    "questions": 160,
+    "difference": -0.0461,
+    "wins": 5,
+    "losses": 32,
+    "wilcoxonP": 0.0009911287256281435
+   },
+   "cost": {
+    "recorded": true,
+    "scoredConversations": 8,
+    "scoredConversationsWithUsage": 8,
+    "byKind": {
+     "answer": {
+      "calls": 161,
+      "usageMissing": 1,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 2402137,
+      "cachedInputTokens": 756736,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 24189,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.3732
+     },
+     "judge": {
+      "calls": 423,
+      "usageMissing": 4,
+      "transports": [
+       "codex"
+      ],
+      "models": [
+       "gpt-5.6-luna"
+      ],
+      "inputTokens": 3116515,
+      "cachedInputTokens": 2231936,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 16115,
+      "reasoningTokens": 0,
+      "reportedCostUsd": null,
+      "listPriceUsd": 0.2409
+     }
+    },
+    "listPriceUsd": 0.6141,
+    "usageMissing": 5,
+    "discarded": {
+     "calls": 0,
+     "usageMissing": 0,
+     "transports": [],
+     "models": [],
+     "inputTokens": 0,
+     "cachedInputTokens": 0,
+     "cacheWriteInputTokens": 0,
+     "outputTokens": 0,
+     "reasoningTokens": 0,
+     "reportedCostUsd": null,
+     "listPriceUsd": 0.0
+    }
+   }
   }
  },
  "pairs": [
@@ -2267,6 +2403,33 @@
    "wins": 8,
    "losses": 14,
    "wilcoxonP": 0.18698152921859812
+  },
+  {
+   "arm": "lobu28-load2",
+   "against": "lobu28",
+   "questions": 160,
+   "difference": -0.014,
+   "wins": 5,
+   "losses": 13,
+   "wilcoxonP": 0.07204494778999437
+  },
+  {
+   "arm": "lobu28-passages",
+   "against": "lobu28-load2",
+   "questions": 120,
+   "difference": -0.0219,
+   "wins": 12,
+   "losses": 12,
+   "wilcoxonP": 0.4479665684588755
+  },
+  {
+   "arm": "lobu28-textonly",
+   "against": "lobu28-load2",
+   "questions": 160,
+   "difference": -0.0038,
+   "wins": 14,
+   "losses": 12,
+   "wilcoxonP": 0.7214607969604219
   }
  ],
  "cases": {
@@ -5948,7 +6111,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_abstention_1": {
    "category": "abstention",
@@ -5968,7 +6132,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 0.5,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_contradiction_resolution_0": {
    "category": "contradiction_resolution",
@@ -5988,7 +6153,8 @@
    "agent-expand2k-fullturns": 0.5,
    "lobu28": 0.875,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.5
+   "lobu28-textonly": 0.5,
+   "lobu28-load2": 0.75
   },
   "1_contradiction_resolution_1": {
    "category": "contradiction_resolution",
@@ -6008,7 +6174,8 @@
    "agent-expand2k-fullturns": 0.625,
    "lobu28": 0.5,
    "lobu28-passages": 0.375,
-   "lobu28-textonly": 0.625
+   "lobu28-textonly": 0.625,
+   "lobu28-load2": 0.625
   },
   "1_event_ordering_0": {
    "category": "event_ordering",
@@ -6028,7 +6195,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_event_ordering_1": {
    "category": "event_ordering",
@@ -6048,7 +6216,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_information_extraction_0": {
    "category": "information_extraction",
@@ -6068,7 +6237,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_information_extraction_1": {
    "category": "information_extraction",
@@ -6088,7 +6258,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 0.4166666666666667,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_instruction_following_0": {
    "category": "instruction_following",
@@ -6108,7 +6279,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_instruction_following_1": {
    "category": "instruction_following",
@@ -6128,7 +6300,8 @@
    "agent-expand2k-fullturns": 0.5,
    "lobu28": 1.0,
    "lobu28-passages": 0.5,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_knowledge_update_0": {
    "category": "knowledge_update",
@@ -6151,7 +6324,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_knowledge_update_1": {
    "category": "knowledge_update",
@@ -6174,7 +6348,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -6194,7 +6369,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 0.5
+   "lobu28-textonly": 0.5,
+   "lobu28-load2": 1.0
   },
   "1_multi_session_reasoning_1": {
    "category": "multi_session_reasoning",
@@ -6214,7 +6390,8 @@
    "agent-expand2k-fullturns": 0.25,
    "lobu28": 0.0,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.0
   },
   "1_preference_following_0": {
    "category": "preference_following",
@@ -6234,7 +6411,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_preference_following_1": {
    "category": "preference_following",
@@ -6254,7 +6432,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_summarization_0": {
    "category": "summarization",
@@ -6274,7 +6453,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 0.9
   },
   "1_summarization_1": {
    "category": "summarization",
@@ -6294,7 +6474,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_temporal_reasoning_0": {
    "category": "temporal_reasoning",
@@ -6314,7 +6495,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "1_temporal_reasoning_1": {
    "category": "temporal_reasoning",
@@ -6334,7 +6516,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "20_abstention_0": {
    "category": "abstention",
@@ -6720,7 +6903,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_abstention_1": {
    "category": "abstention",
@@ -6740,7 +6924,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_contradiction_resolution_0": {
    "category": "contradiction_resolution",
@@ -6760,7 +6945,8 @@
    "agent-expand2k-fullturns": 0.625,
    "lobu28": 0.75,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.75
   },
   "2_contradiction_resolution_1": {
    "category": "contradiction_resolution",
@@ -6780,7 +6966,8 @@
    "agent-expand2k-fullturns": 0.5,
    "lobu28": 0.75,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.75
   },
   "2_event_ordering_0": {
    "category": "event_ordering",
@@ -6800,7 +6987,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_event_ordering_1": {
    "category": "event_ordering",
@@ -6820,7 +7008,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_information_extraction_0": {
    "category": "information_extraction",
@@ -6840,7 +7029,8 @@
    "agent-expand2k-fullturns": 0.16666666666666666,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_information_extraction_1": {
    "category": "information_extraction",
@@ -6860,7 +7050,8 @@
    "agent-expand2k-fullturns": 0.6666666666666666,
    "lobu28": 0.8333333333333334,
    "lobu28-passages": 0.8333333333333334,
-   "lobu28-textonly": 0.8333333333333334
+   "lobu28-textonly": 0.8333333333333334,
+   "lobu28-load2": 0.8333333333333334
   },
   "2_instruction_following_0": {
    "category": "instruction_following",
@@ -6880,7 +7071,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_instruction_following_1": {
    "category": "instruction_following",
@@ -6900,7 +7092,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_knowledge_update_0": {
    "category": "knowledge_update",
@@ -6923,7 +7116,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_knowledge_update_1": {
    "category": "knowledge_update",
@@ -6946,7 +7140,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -6966,7 +7161,8 @@
    "agent-expand2k-fullturns": 0.0,
    "lobu28": 0.0,
    "lobu28-passages": 0.0,
-   "lobu28-textonly": 0.0
+   "lobu28-textonly": 0.0,
+   "lobu28-load2": 0.0
   },
   "2_multi_session_reasoning_1": {
    "category": "multi_session_reasoning",
@@ -6986,7 +7182,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 0.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_preference_following_0": {
    "category": "preference_following",
@@ -7006,7 +7203,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_preference_following_1": {
    "category": "preference_following",
@@ -7026,7 +7224,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_summarization_0": {
    "category": "summarization",
@@ -7046,7 +7245,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_summarization_1": {
    "category": "summarization",
@@ -7066,7 +7266,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_temporal_reasoning_0": {
    "category": "temporal_reasoning",
@@ -7086,7 +7287,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "2_temporal_reasoning_1": {
    "category": "temporal_reasoning",
@@ -7106,7 +7308,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_abstention_0": {
    "category": "abstention",
@@ -7126,7 +7329,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_abstention_1": {
    "category": "abstention",
@@ -7146,7 +7350,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_contradiction_resolution_0": {
    "category": "contradiction_resolution",
@@ -7166,7 +7371,8 @@
    "agent-expand2k-fullturns": 0.75,
    "lobu28": 0.625,
    "lobu28-passages": 0.625,
-   "lobu28-textonly": 0.625
+   "lobu28-textonly": 0.625,
+   "lobu28-load2": 0.5
   },
   "3_contradiction_resolution_1": {
    "category": "contradiction_resolution",
@@ -7186,7 +7392,8 @@
    "agent-expand2k-fullturns": 0.5,
    "lobu28": 0.5,
    "lobu28-passages": 0.25,
-   "lobu28-textonly": 0.5
+   "lobu28-textonly": 0.5,
+   "lobu28-load2": 0.5
   },
   "3_event_ordering_0": {
    "category": "event_ordering",
@@ -7206,7 +7413,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_event_ordering_1": {
    "category": "event_ordering",
@@ -7226,7 +7434,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_information_extraction_0": {
    "category": "information_extraction",
@@ -7246,7 +7455,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_information_extraction_1": {
    "category": "information_extraction",
@@ -7266,7 +7476,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_instruction_following_0": {
    "category": "instruction_following",
@@ -7286,7 +7497,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_instruction_following_1": {
    "category": "instruction_following",
@@ -7306,7 +7518,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_knowledge_update_0": {
    "category": "knowledge_update",
@@ -7329,7 +7542,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_knowledge_update_1": {
    "category": "knowledge_update",
@@ -7352,7 +7566,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 0.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -7372,7 +7587,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 0.0
   },
   "3_multi_session_reasoning_1": {
    "category": "multi_session_reasoning",
@@ -7392,7 +7608,8 @@
    "agent-expand2k-fullturns": 0.625,
    "lobu28": 0.5,
    "lobu28-passages": 0.5,
-   "lobu28-textonly": 0.625
+   "lobu28-textonly": 0.625,
+   "lobu28-load2": 0.375
   },
   "3_preference_following_0": {
    "category": "preference_following",
@@ -7412,7 +7629,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_preference_following_1": {
    "category": "preference_following",
@@ -7432,7 +7650,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_summarization_0": {
    "category": "summarization",
@@ -7452,7 +7671,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 0.875,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_summarization_1": {
    "category": "summarization",
@@ -7472,7 +7692,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_temporal_reasoning_0": {
    "category": "temporal_reasoning",
@@ -7492,7 +7713,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "3_temporal_reasoning_1": {
    "category": "temporal_reasoning",
@@ -7512,7 +7734,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_abstention_0": {
    "category": "abstention",
@@ -7532,7 +7755,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_abstention_1": {
    "category": "abstention",
@@ -7552,7 +7776,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_contradiction_resolution_0": {
    "category": "contradiction_resolution",
@@ -7572,7 +7797,8 @@
    "agent-expand2k-fullturns": 0.75,
    "lobu28": 0.75,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.875
+   "lobu28-textonly": 0.875,
+   "lobu28-load2": 0.75
   },
   "4_contradiction_resolution_1": {
    "category": "contradiction_resolution",
@@ -7592,7 +7818,8 @@
    "agent-expand2k-fullturns": 0.5,
    "lobu28": 0.5,
    "lobu28-passages": 0.25,
-   "lobu28-textonly": 0.5
+   "lobu28-textonly": 0.5,
+   "lobu28-load2": 0.5
   },
   "4_event_ordering_0": {
    "category": "event_ordering",
@@ -7612,7 +7839,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_event_ordering_1": {
    "category": "event_ordering",
@@ -7632,7 +7860,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_information_extraction_0": {
    "category": "information_extraction",
@@ -7652,7 +7881,8 @@
    "agent-expand2k-fullturns": 0.5,
    "lobu28": 1.0,
    "lobu28-passages": 0.8333333333333334,
-   "lobu28-textonly": 0.6666666666666666
+   "lobu28-textonly": 0.6666666666666666,
+   "lobu28-load2": 0.5
   },
   "4_information_extraction_1": {
    "category": "information_extraction",
@@ -7672,7 +7902,8 @@
    "agent-expand2k-fullturns": 0.5,
    "lobu28": 0.75,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.5
   },
   "4_instruction_following_0": {
    "category": "instruction_following",
@@ -7692,7 +7923,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_instruction_following_1": {
    "category": "instruction_following",
@@ -7712,7 +7944,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_knowledge_update_0": {
    "category": "knowledge_update",
@@ -7735,7 +7968,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_knowledge_update_1": {
    "category": "knowledge_update",
@@ -7758,7 +7992,8 @@
    "fts-ku": 0.75,
    "lobu28": 0.75,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.75
   },
   "4_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -7778,7 +8013,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_multi_session_reasoning_1": {
    "category": "multi_session_reasoning",
@@ -7798,7 +8034,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_preference_following_0": {
    "category": "preference_following",
@@ -7818,7 +8055,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_preference_following_1": {
    "category": "preference_following",
@@ -7838,7 +8076,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_summarization_0": {
    "category": "summarization",
@@ -7858,7 +8097,8 @@
    "agent-expand2k-fullturns": 0.9,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_summarization_1": {
    "category": "summarization",
@@ -7878,7 +8118,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_temporal_reasoning_0": {
    "category": "temporal_reasoning",
@@ -7898,7 +8139,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "4_temporal_reasoning_1": {
    "category": "temporal_reasoning",
@@ -7918,7 +8160,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_abstention_0": {
    "category": "abstention",
@@ -7938,7 +8181,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_abstention_1": {
    "category": "abstention",
@@ -7958,7 +8202,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_contradiction_resolution_0": {
    "category": "contradiction_resolution",
@@ -7978,7 +8223,8 @@
    "agent-expand2k-fullturns": 0.75,
    "lobu28": 0.75,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.75
   },
   "5_contradiction_resolution_1": {
    "category": "contradiction_resolution",
@@ -7998,7 +8244,8 @@
    "agent-expand2k-fullturns": 0.75,
    "lobu28": 0.75,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.75
   },
   "5_event_ordering_0": {
    "category": "event_ordering",
@@ -8018,7 +8265,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 0.7333333333333333
   },
   "5_event_ordering_1": {
    "category": "event_ordering",
@@ -8038,7 +8286,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_information_extraction_0": {
    "category": "information_extraction",
@@ -8058,7 +8307,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_information_extraction_1": {
    "category": "information_extraction",
@@ -8078,7 +8328,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_instruction_following_0": {
    "category": "instruction_following",
@@ -8098,7 +8349,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_instruction_following_1": {
    "category": "instruction_following",
@@ -8118,7 +8370,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_knowledge_update_0": {
    "category": "knowledge_update",
@@ -8141,7 +8394,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_knowledge_update_1": {
    "category": "knowledge_update",
@@ -8164,7 +8418,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 0.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -8184,7 +8439,8 @@
    "agent-expand2k-fullturns": 0.0,
    "lobu28": 0.0,
    "lobu28-passages": 0.0,
-   "lobu28-textonly": 0.0
+   "lobu28-textonly": 0.0,
+   "lobu28-load2": 0.0
   },
   "5_multi_session_reasoning_1": {
    "category": "multi_session_reasoning",
@@ -8204,7 +8460,8 @@
    "agent-expand2k-fullturns": 0.0,
    "lobu28": 0.0,
    "lobu28-passages": 0.0,
-   "lobu28-textonly": 0.0
+   "lobu28-textonly": 0.0,
+   "lobu28-load2": 0.0
   },
   "5_preference_following_0": {
    "category": "preference_following",
@@ -8224,7 +8481,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_preference_following_1": {
    "category": "preference_following",
@@ -8244,7 +8502,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_summarization_0": {
    "category": "summarization",
@@ -8264,7 +8523,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 0.9
   },
   "5_summarization_1": {
    "category": "summarization",
@@ -8284,7 +8544,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 0.9,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 0.9
+   "lobu28-textonly": 0.9,
+   "lobu28-load2": 0.9
   },
   "5_temporal_reasoning_0": {
    "category": "temporal_reasoning",
@@ -8304,7 +8565,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "5_temporal_reasoning_1": {
    "category": "temporal_reasoning",
@@ -8324,7 +8586,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_abstention_0": {
    "category": "abstention",
@@ -8343,7 +8606,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_abstention_1": {
    "category": "abstention",
@@ -8362,7 +8626,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_contradiction_resolution_0": {
    "category": "contradiction_resolution",
@@ -8381,7 +8646,8 @@
    "agent-expand8k-fullturns": 0.75,
    "agent-expand2k-fullturns": 0.75,
    "lobu28": 0.75,
-   "lobu28-textonly": 0.5
+   "lobu28-textonly": 0.5,
+   "lobu28-load2": 0.75
   },
   "6_contradiction_resolution_1": {
    "category": "contradiction_resolution",
@@ -8400,7 +8666,8 @@
    "agent-expand8k-fullturns": 0.75,
    "agent-expand2k-fullturns": 0.5,
    "lobu28": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.75
   },
   "6_event_ordering_0": {
    "category": "event_ordering",
@@ -8419,7 +8686,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_event_ordering_1": {
    "category": "event_ordering",
@@ -8438,7 +8706,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_information_extraction_0": {
    "category": "information_extraction",
@@ -8457,7 +8726,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_information_extraction_1": {
    "category": "information_extraction",
@@ -8476,7 +8746,8 @@
    "agent-expand8k-fullturns": 0.6666666666666666,
    "agent-expand2k-fullturns": 0.6666666666666666,
    "lobu28": 0.6666666666666666,
-   "lobu28-textonly": 0.6666666666666666
+   "lobu28-textonly": 0.6666666666666666,
+   "lobu28-load2": 0.6666666666666666
   },
   "6_instruction_following_0": {
    "category": "instruction_following",
@@ -8495,7 +8766,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_instruction_following_1": {
    "category": "instruction_following",
@@ -8514,7 +8786,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_knowledge_update_0": {
    "category": "knowledge_update",
@@ -8536,7 +8809,8 @@
    "lobu28-ku-oldtimes": 1.0,
    "fts-ku": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 0.0
+   "lobu28-textonly": 0.0,
+   "lobu28-load2": 1.0
   },
   "6_knowledge_update_1": {
    "category": "knowledge_update",
@@ -8558,7 +8832,8 @@
    "lobu28-ku-oldtimes": 0.0,
    "fts-ku": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -8577,7 +8852,8 @@
    "agent-expand8k-fullturns": 0.2,
    "agent-expand2k-fullturns": 0.2,
    "lobu28": 0.2,
-   "lobu28-textonly": 0.2
+   "lobu28-textonly": 0.2,
+   "lobu28-load2": 0.4
   },
   "6_multi_session_reasoning_1": {
    "category": "multi_session_reasoning",
@@ -8596,7 +8872,8 @@
    "agent-expand8k-fullturns": 0.75,
    "agent-expand2k-fullturns": 0.75,
    "lobu28": 0.875,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.625
   },
   "6_preference_following_0": {
    "category": "preference_following",
@@ -8615,7 +8892,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_preference_following_1": {
    "category": "preference_following",
@@ -8634,7 +8912,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_summarization_0": {
    "category": "summarization",
@@ -8653,7 +8932,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_summarization_1": {
    "category": "summarization",
@@ -8672,7 +8952,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "6_temporal_reasoning_0": {
    "category": "temporal_reasoning",
@@ -8691,7 +8972,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 1.0
   },
   "6_temporal_reasoning_1": {
    "category": "temporal_reasoning",
@@ -8710,7 +8992,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_abstention_0": {
    "category": "abstention",
@@ -8730,7 +9013,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_abstention_1": {
    "category": "abstention",
@@ -8750,7 +9034,8 @@
    "agent-expand2k-fullturns": 0.0,
    "lobu28": 1.0,
    "lobu28-passages": 0.0,
-   "lobu28-textonly": 0.0
+   "lobu28-textonly": 0.0,
+   "lobu28-load2": 1.0
   },
   "7_contradiction_resolution_0": {
    "category": "contradiction_resolution",
@@ -8770,7 +9055,8 @@
    "agent-expand2k-fullturns": 0.875,
    "lobu28": 1.0,
    "lobu28-passages": 0.875,
-   "lobu28-textonly": 0.875
+   "lobu28-textonly": 0.875,
+   "lobu28-load2": 0.875
   },
   "7_contradiction_resolution_1": {
    "category": "contradiction_resolution",
@@ -8790,7 +9076,8 @@
    "agent-expand2k-fullturns": 0.75,
    "lobu28": 0.75,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.75
   },
   "7_event_ordering_0": {
    "category": "event_ordering",
@@ -8810,7 +9097,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_event_ordering_1": {
    "category": "event_ordering",
@@ -8830,7 +9118,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_information_extraction_0": {
    "category": "information_extraction",
@@ -8850,7 +9139,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_information_extraction_1": {
    "category": "information_extraction",
@@ -8870,7 +9160,8 @@
    "agent-expand2k-fullturns": 0.0,
    "lobu28": 0.16666666666666666,
    "lobu28-passages": 0.5,
-   "lobu28-textonly": 0.0
+   "lobu28-textonly": 0.0,
+   "lobu28-load2": 0.16666666666666666
   },
   "7_instruction_following_0": {
    "category": "instruction_following",
@@ -8890,7 +9181,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_instruction_following_1": {
    "category": "instruction_following",
@@ -8910,7 +9202,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_knowledge_update_0": {
    "category": "knowledge_update",
@@ -8933,7 +9226,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_knowledge_update_1": {
    "category": "knowledge_update",
@@ -8956,7 +9250,8 @@
    "fts-ku": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -8976,7 +9271,8 @@
    "agent-expand2k-fullturns": 0.5,
    "lobu28": 0.6,
    "lobu28-passages": 0.6,
-   "lobu28-textonly": 0.5
+   "lobu28-textonly": 0.5,
+   "lobu28-load2": 0.7
   },
   "7_multi_session_reasoning_1": {
    "category": "multi_session_reasoning",
@@ -8996,7 +9292,8 @@
    "agent-expand2k-fullturns": 0.25,
    "lobu28": 0.25,
    "lobu28-passages": 0.25,
-   "lobu28-textonly": 0.0
+   "lobu28-textonly": 0.0,
+   "lobu28-load2": 0.25
   },
   "7_preference_following_0": {
    "category": "preference_following",
@@ -9016,7 +9313,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 0.5,
-   "lobu28-textonly": 0.5
+   "lobu28-textonly": 0.5,
+   "lobu28-load2": 1.0
   },
   "7_preference_following_1": {
    "category": "preference_following",
@@ -9036,7 +9334,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_summarization_0": {
    "category": "summarization",
@@ -9056,7 +9355,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 0.8
   },
   "7_summarization_1": {
    "category": "summarization",
@@ -9076,7 +9376,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_temporal_reasoning_0": {
    "category": "temporal_reasoning",
@@ -9096,7 +9397,8 @@
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
    "lobu28-passages": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "7_temporal_reasoning_1": {
    "category": "temporal_reasoning",
@@ -9116,7 +9418,8 @@
    "agent-expand2k-fullturns": 0.75,
    "lobu28": 0.75,
    "lobu28-passages": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.75
   },
   "8_abstention_0": {
    "category": "abstention",
@@ -9135,7 +9438,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_abstention_1": {
    "category": "abstention",
@@ -9154,7 +9458,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_contradiction_resolution_0": {
    "category": "contradiction_resolution",
@@ -9173,7 +9478,8 @@
    "agent-expand8k-fullturns": 0.625,
    "agent-expand2k-fullturns": 0.25,
    "lobu28": 0.375,
-   "lobu28-textonly": 0.5
+   "lobu28-textonly": 0.5,
+   "lobu28-load2": 0.5
   },
   "8_contradiction_resolution_1": {
    "category": "contradiction_resolution",
@@ -9192,7 +9498,8 @@
    "agent-expand8k-fullturns": 0.75,
    "agent-expand2k-fullturns": 0.75,
    "lobu28": 0.75,
-   "lobu28-textonly": 0.75
+   "lobu28-textonly": 0.75,
+   "lobu28-load2": 0.75
   },
   "8_event_ordering_0": {
    "category": "event_ordering",
@@ -9211,7 +9518,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_event_ordering_1": {
    "category": "event_ordering",
@@ -9230,7 +9538,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_information_extraction_0": {
    "category": "information_extraction",
@@ -9249,7 +9558,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_information_extraction_1": {
    "category": "information_extraction",
@@ -9268,7 +9578,8 @@
    "agent-expand8k-fullturns": 0.0,
    "agent-expand2k-fullturns": 0.0,
    "lobu28": 0.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 0.0
   },
   "8_instruction_following_0": {
    "category": "instruction_following",
@@ -9287,7 +9598,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_instruction_following_1": {
    "category": "instruction_following",
@@ -9306,7 +9618,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_knowledge_update_0": {
    "category": "knowledge_update",
@@ -9328,7 +9641,8 @@
    "lobu28-ku-oldtimes": 1.0,
    "fts-ku": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_knowledge_update_1": {
    "category": "knowledge_update",
@@ -9350,7 +9664,8 @@
    "lobu28-ku-oldtimes": 1.0,
    "fts-ku": 0.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 0.0
+   "lobu28-textonly": 0.0,
+   "lobu28-load2": 1.0
   },
   "8_multi_session_reasoning_0": {
    "category": "multi_session_reasoning",
@@ -9369,7 +9684,8 @@
    "agent-expand8k-fullturns": 0.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 0.0,
-   "lobu28-textonly": 0.0
+   "lobu28-textonly": 0.0,
+   "lobu28-load2": 0.0
   },
   "8_multi_session_reasoning_1": {
    "category": "multi_session_reasoning",
@@ -9388,7 +9704,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 0.8333333333333334,
-   "lobu28-textonly": 0.8333333333333334
+   "lobu28-textonly": 0.8333333333333334,
+   "lobu28-load2": 0.8333333333333334
   },
   "8_preference_following_0": {
    "category": "preference_following",
@@ -9407,7 +9724,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_preference_following_1": {
    "category": "preference_following",
@@ -9426,7 +9744,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_summarization_0": {
    "category": "summarization",
@@ -9445,7 +9764,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 0.625,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 0.5
   },
   "8_summarization_1": {
    "category": "summarization",
@@ -9464,7 +9784,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_temporal_reasoning_0": {
    "category": "temporal_reasoning",
@@ -9483,7 +9804,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "8_temporal_reasoning_1": {
    "category": "temporal_reasoning",
@@ -9502,7 +9824,8 @@
    "agent-expand8k-fullturns": 1.0,
    "agent-expand2k-fullturns": 1.0,
    "lobu28": 1.0,
-   "lobu28-textonly": 1.0
+   "lobu28-textonly": 1.0,
+   "lobu28-load2": 1.0
   },
   "9_abstention_0": {
    "category": "abstention",
