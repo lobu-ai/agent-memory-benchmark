@@ -730,6 +730,13 @@ class IntegrationTests(unittest.TestCase):
                 with self.assertRaises(codex_llm.CodexToolUse) as caught:
                     asyncio.run(codex_llm.complete_json('judge', schema))
             self.assertFalse(codex_llm.stops_the_run(caught.exception))  # it fails one verdict, not the run
+            path = Path(raw) / 'codex'
+            path.write_text(f'#!/bin/sh\necho "$@" > {raw}/args\n' + path.read_text().split('\n', 1)[1])
+            with patch.dict(os.environ, {'BENCH_CODEX_BIN': str(path), 'BEAM_CODEX_DEBUG_DIR': raw}), \
+                    patch.object(codex_llm, 'EXTRA_CONFIG', ('web_search="disabled"',)), \
+                    patch.object(codex_llm, 'RETRY_DELAYS_SECONDS', ()), self.assertRaises(codex_llm.CodexToolUse):
+                asyncio.run(codex_llm.complete_json('judge', schema))
+            self.assertIn('-c web_search="disabled" --json', (Path(raw) / 'args').read_text())
 
     def test_beam_usage_records_codex_calls_and_counts_a_resumed_run_once(self):
         import asyncio
