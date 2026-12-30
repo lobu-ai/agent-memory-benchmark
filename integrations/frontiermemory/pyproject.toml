@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lobu-frontiermemory"
+version = "0.1.0"
+description = "Lobu as a memory generator for FrontierMemory"
+requires-python = ">=3.12"
+dependencies = ["frontier-memory"]
+
+[project.entry-points."frontier_memory.hosted_generators"]
+lobu = "lobu_frontiermemory_entry:GENERATOR"
+
+[tool.setuptools]
+py-modules = ["lobu_frontiermemory", "lobu_frontiermemory_entry"]

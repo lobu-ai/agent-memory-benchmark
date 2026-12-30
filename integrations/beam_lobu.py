@@ -76,6 +76,7 @@ import asyncio
 import hashlib
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -180,16 +181,20 @@ class Lobu:
         self.calls = 0
         self._lock = threading.Lock()
 
-    def call(self, tool: str, args: dict, attempts: int = 5):
+    def call(self, tool: str, args: dict, attempts: int = 5, deadline: float = math.inf):
+        """`deadline` is a time.monotonic() moment after which no request starts, waits or is retried."""
         with self._lock:
             self.calls += 1
         for attempt in range(1, attempts + 1):
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise RuntimeError(f"Lobu {tool} did not finish before the deadline")
             request = urllib.request.Request(
                 f"{self.base}/api/{self.org}/{tool}", data=json.dumps(args).encode(),
                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + self.token,
                          "X-Lobu-Client": "lobu-cli"})
             try:
-                with urllib.request.urlopen(request, timeout=300) as response:
+                with urllib.request.urlopen(request, timeout=min(300, left)) as response:
                     return json.load(response)
             except urllib.error.HTTPError as exc:
                 body = exc.read().decode("utf-8", "replace")[:500]
@@ -199,7 +204,7 @@ class Lobu:
             except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
                 if attempt == attempts:
                     raise RuntimeError(f"Lobu {tool} request failed: {exc}") from exc
-            time.sleep(2 * attempt)
+            time.sleep(max(0, min(2 * attempt, deadline - time.monotonic())))
 
     def version(self) -> str | None:
         try:

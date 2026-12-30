@@ -33,6 +33,7 @@ TOOL_FEATURES = ("shell_tool", "unified_exec", "plugins", "apps", "browser_use",
                  "in_app_browser", "computer_use", "image_generation", "view_image", "memories", "multi_agent",
                  "goals", "hooks", "skill_search", "tool_suggest")
 RETRY_DELAYS_SECONDS = (2, 8, 30)
+EXTRA_CONFIG: tuple[str, ...] = ()  # more `-c key=value` settings a caller wants on every exec
 SLOTS = int(os.environ.get("BEAM_CODEX_SLOTS", "6"))
 _slots: dict[int, asyncio.Semaphore] = {}  # one per event loop
 
@@ -63,7 +64,8 @@ async def _exec_once(prompt: str, schema: dict | None) -> str:
                 *(flag for feature in TOOL_FEATURES for flag in ("--disable", feature)),
                 "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "--cd", cwd,
                 "-c", f'model_reasoning_effort="{REASONING_EFFORT}"',
-                "-c", f'model_instructions_file="{instructions}"', "--json"]
+                "-c", f'model_instructions_file="{instructions}"',
+                *(part for setting in EXTRA_CONFIG for part in ("-c", setting)), "--json"]
         if schema is not None:
             path = Path(cwd) / "schema.json"
             path.write_text(json.dumps(schema))

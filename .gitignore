@@ -4,6 +4,7 @@ results/*.md
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 .DS_Store
 datasets/cache/
 .bench-*/
