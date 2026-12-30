@@ -3,7 +3,10 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import threading
+import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'integrations/frontiermemory')]
@@ -20,7 +23,7 @@ class FakeLobu:
     def __init__(self, truncated=()):
         self.rows, self.truncated = {}, truncated
 
-    def call(self, tool, args):
+    def call(self, tool, args, deadline):
         if tool == 'save_memory':
             event_id = len(self.rows) + 1
             self.rows[event_id] = {'id': event_id, 'metadata': args['metadata'], 'payload_text': args['content'],
@@ -89,6 +92,50 @@ class FrontierMemoryTests(unittest.TestCase):
         self.assertEqual((summary['lessons'], summary['topics'], summary['skipped']), (2, 2, []))
         self.assertEqual({row['metadata']['agent_id'] for row in lobu.rows.values()}, {'scope'})
         self.assertEqual(lobu.rows[1]['occurred_at'], '2026-10-23T00:00:00.000Z')
+
+    def test_a_topic_too_long_for_one_page_has_its_rules_reconciled_in_order(self):
+        lessons = [lesson('repo', 'Use npm. ' + 'x' * 300), lesson('repo', 'Use bun, not npm. ' + 'y' * 300)]
+
+        def page(prompt):
+            if 'PERIOD 1' in prompt:
+                self.assertLess(prompt.index('- Use npm.'), prompt.index('- Use bun.'))
+                return {'rules': ['Use bun.']}
+            return {'rules': ['Use npm.' if 'Use npm.' in prompt else 'Use bun.'], 'details_markdown': 'more'}
+        with patch.object(fm, 'TOPIC_CHARS', 800):
+            summary, files = self.build(FakeModel({'lessons': lessons}, page))
+        self.assertIn('- Use bun.', files['MEMORY.md'])
+        self.assertNotIn('Use npm.', files['MEMORY.md'])
+        self.assertLess(files['topics/repo.md'].index('## Period 1'), files['topics/repo.md'].index('## Period 2'))
+        self.assertEqual(summary['skipped'], [])
+        with patch.object(fm, 'TOPIC_CHARS', 800):
+            _, files = self.build(FakeModel({'lessons': lessons}, {'rules': ['Use bun.'], 'details_markdown': ''}))
+        self.assertEqual(sorted(files), ['MEMORY.md'])  # no page that holds only the note about periods
+
+    def test_only_a_bounded_number_of_trajectories_is_open_at_once(self):
+        now, most = 0, 0
+
+        class Slow(FakeModel):
+            async def complete_json(self, prompt, schema):
+                nonlocal now, most
+                now += 1
+                most = max(most, now)
+                await asyncio.sleep(0.001)
+                now -= 1
+                return await super().complete_json(prompt, schema)
+        model = Slow({'lessons': [lesson('repo', 'x')]}, {'rules': ['x'], 'details_markdown': ''})
+        summary, _ = self.build(model, sources=[f't{n}' for n in range(40)])
+        self.assertEqual((summary['lessons'], most), (40, fm.OPEN_TRAJECTORIES))
+
+    def test_lobu_calls_stop_at_the_deadline(self):
+        from integrations.beam_lobu import Lobu
+        lobu = Lobu.__new__(Lobu)
+        lobu.base, lobu.org, lobu.token, lobu.calls, lobu._lock = 'http://127.0.0.1:1', 'o', 't', 0, threading.Lock()
+        started = time.monotonic()
+        with patch('urllib.request.urlopen', side_effect=TimeoutError) as opened:
+            with self.assertRaisesRegex(RuntimeError, 'before the deadline'):
+                lobu.call('save_memory', {}, deadline=started + 0.2)
+            self.assertLessEqual(opened.call_args.kwargs['timeout'], 0.2)
+        self.assertLess(time.monotonic() - started, 1)
 
     def test_a_failed_reply_is_recorded_and_its_lessons_are_kept(self):
         def extracted(prompt):

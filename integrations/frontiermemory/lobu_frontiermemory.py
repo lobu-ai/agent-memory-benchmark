@@ -25,11 +25,14 @@ import argparse
 import asyncio
 import hashlib
 import json
+import math
 import re
 import sys
 import time
+import uuid
 from collections import defaultdict
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,6 +46,7 @@ ENDING_CHARS = 6_000  # how the session ended, repeated in each earlier chunk of
 STRING_CHARS = 4_000
 TOPIC_CHARS = 100_000
 READ_BATCH = 200
+OPEN_TRAJECTORIES = 12  # held in memory at once; the released corpus is about 350 MB
 MODEL_TIMEOUT_SECONDS = 600
 KINDS = ("preference", "constraint", "fact", "procedure", "failed_approach", "check")
 # Identifiers and transport fields: long, unique, and no use to a later session.
@@ -87,6 +91,15 @@ TOPIC {topic}
 {lessons}
 </lessons>"""
 
+MERGE = """These rules about one topic were written from successive periods of past agent sessions, earliest first.
+Return one list of rules for a fresh agent, one sentence each, most important first.
+
+- Where rules conflict, the later period wins: drop the earlier rule.
+- Merge duplicates. Keep every other rule with its exact scope, and add none.
+
+TOPIC {topic}
+{periods}"""
+
 STRING = {"type": "string"}
 LESSON = {"topic": STRING, "kind": {"type": "string", "enum": list(KINDS)}, "title": STRING, "lesson": STRING,
           "evidence": STRING}
@@ -95,6 +108,7 @@ EXTRACT_SCHEMA = {"properties": {"lessons": {"type": "array", "items": {
     "required": ["lessons"]}
 CONSOLIDATE_SCHEMA = {"properties": {"rules": {"type": "array", "items": STRING}, "details_markdown": STRING},
                       "required": ["rules", "details_markdown"]}
+MERGE_SCHEMA = {"properties": {"rules": {"type": "array", "items": STRING}}, "required": ["rules"]}
 
 
 # --- reading a trajectory ---------------------------------------------------------------------
@@ -179,12 +193,12 @@ def save_args(scope: str, source: str, key: str, lesson: dict, ended: str | None
     return args
 
 
-def read_back(lobu, scope: str, ids: list[int]) -> list[dict]:
+def read_back(call, scope: str, ids: list[int]) -> list[dict]:
     """Every saved lesson as Lobu returns it, in the order of `ids`; a missing or cut one is an error."""
     rows = {}
     for start in range(0, len(ids), READ_BATCH):
         batch = ids[start:start + READ_BATCH]
-        found = lobu.call("read_knowledge", {"content_ids": batch, "agent_id": scope, "limit": 2000})
+        found = call("read_knowledge", {"content_ids": batch, "agent_id": scope, "limit": 2000})
         rows.update({row["id"]: row for row in found["content"] if row["id"] in batch})
     lost = [i for i in ids if i not in rows or rows[i].get("payload_truncated")]
     if lost:
@@ -198,9 +212,12 @@ def slug(topic: str) -> str:
 
 # --- the run --------------------------------------------------------------------------------------
 
-async def build_memory(files: list[tuple[str, Path]], lobu, llm, scope: str, memory: Path) -> dict:
+async def build_memory(files: list[tuple[str, Path]], lobu, llm, scope: str, memory: Path,
+                       deadline: float = math.inf) -> dict:
     """Write the memory folder from the trajectories; return what was read, saved and skipped."""
     skipped: list[dict] = []
+    call = partial(lobu.call, deadline=deadline)
+    reading = asyncio.Semaphore(OPEN_TRAJECTORIES)
 
     async def ask(kind: str, name: str, prompt: str, schema: dict) -> dict | None:
         beam_usage.calling(kind, name)
@@ -211,14 +228,15 @@ async def build_memory(files: list[tuple[str, Path]], lobu, llm, scope: str, mem
             return None
 
     async def learn(source: str, path: Path) -> list[int]:
-        text, ended = render(path.read_text("utf-8", "replace"))
-        replies = await asyncio.gather(*(ask("extract", source, prompt, EXTRACT_SCHEMA)
-                                         for prompt in extraction_prompts(source, text)))
+        async with reading:
+            text, ended = render(path.read_text("utf-8", "replace"))
+            replies = await asyncio.gather(*(ask("extract", source, prompt, EXTRACT_SCHEMA)
+                                             for prompt in extraction_prompts(source, text)))
         ids = []
         for part, reply in enumerate(replies):
             for n, lesson in enumerate(reply["lessons"] if reply else []):
                 args = save_args(scope, source, f"{part}:{n}", lesson, ended)
-                ids.append((await asyncio.to_thread(lobu.call, "save_memory", args))["id"])
+                ids.append((await asyncio.to_thread(call, "save_memory", args))["id"])
         return ids
 
     async with asyncio.TaskGroup() as group:
@@ -228,7 +246,7 @@ async def build_memory(files: list[tuple[str, Path]], lobu, llm, scope: str, mem
         raise RuntimeError(f"no lessons were extracted ({len(skipped)} model replies failed)")
 
     topics = defaultdict(list)
-    for row in await asyncio.to_thread(read_back, lobu, scope, ids):
+    for row in await asyncio.to_thread(read_back, call, scope, ids):
         topics[slug(row["metadata"]["topic"])].append(row)
 
     async def write_up(topic: str, rows: list[dict]) -> tuple[str, list[str], str]:
@@ -238,9 +256,18 @@ async def build_memory(files: list[tuple[str, Path]], lobu, llm, scope: str, mem
         parts = split(lessons, TOPIC_CHARS)
         pages = await asyncio.gather(*(ask("consolidate", topic, CONSOLIDATE.format(
             rules=RULES, topic=topic, lessons=part), CONSOLIDATE_SCHEMA) for part in parts))
+        rules = [rule for page in pages if page for rule in page["rules"]]
         # A page the model failed to write keeps its lessons as they were saved.
-        return (topic, [rule for page in pages if page for rule in page["rules"]],
-                "\n\n".join(page["details_markdown"].strip() if page else part for page, part in zip(pages, parts)).strip())
+        details = [page["details_markdown"].strip() if page else part for page, part in zip(pages, parts)]
+        if len(parts) > 1:
+            periods = "\n\n".join(f"PERIOD {n}\n" + "\n".join(f"- {rule}" for rule in page["rules"])
+                                  for n, page in enumerate(pages, 1) if page)
+            merged = await ask("merge", topic, MERGE.format(topic=topic, periods=periods), MERGE_SCHEMA)
+            rules = merged["rules"] if merged else rules
+            details = [f"## Period {n}\n\n{text}" for n, text in enumerate(details, 1) if text]
+            if details:
+                details.insert(0, "Written in periods, earliest first. Where they differ, the later one holds.")
+        return topic, rules, "\n\n".join(details).strip()
 
     # The person first, then the topics with the most behind them.
     order = sorted(topics, key=lambda topic: (topic != "user", -len(topics[topic]), topic))
@@ -296,7 +323,7 @@ def generate(args: argparse.Namespace) -> int:
         timeout = dream_timeout_sec()
         plan = {"dream_backend": BACKEND, "memory_agent": "lobu", "dreamer_model": args.model,
                 "effort": chosen["effort"], "timeout_sec": timeout,
-                "corpus": {"name": args.corpus.name, "sha256": digest}, "scope": f"frontiermemory-{job}"}
+                "corpus": {"name": args.corpus.name, "sha256": digest}, "scope": f"frontiermemory-{job}-{uuid.uuid4().hex[:12]}"}
         if args.dry_run:
             print(json.dumps({**plan, "trajectories": len(files), "memory": str(dest / "memory")}, indent=2))
             return 0
@@ -315,7 +342,7 @@ def generate(args: argparse.Namespace) -> int:
     try:
         async def run():
             async with asyncio.timeout(timeout):
-                return await build_memory(files, lobu, codex_llm, meta["scope"], dest / "memory")
+                return await build_memory(files, lobu, codex_llm, meta["scope"], dest / "memory", started + timeout)
         meta.update(asyncio.run(run()))
         report = check_memory(dest / "memory")
         (dest / "memory-report.json").write_text(json.dumps(report, indent=2) + "\n")
